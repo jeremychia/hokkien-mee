@@ -29,6 +29,8 @@ from geocoding import (
     save_cache,
 )
 from locations import extract_location_candidates
+from mentions import build_mention, write_mentions
+from posts import make_post_key
 from site_builder import build_site
 
 # ---------------------------------------------------------------------------
@@ -38,6 +40,7 @@ INPUT_FILE = "output/group_posts.json"
 OUTPUT_MAP = "docs/index.html"
 OUTPUT_CSS = "docs/map.css"
 OUTPUT_DATA = "docs/data.json"
+OUTPUT_MENTIONS = "output/derived/mentions.jsonl"
 CSS_FILE = os.path.join(os.path.dirname(__file__), "map.css")
 
 
@@ -73,6 +76,7 @@ def main():
 
     # Geocode each post
     geocoded = []
+    mentions = []
     skipped = 0
     for i, post in enumerate(posts):
         post_id = post.get("post_id", "?")
@@ -80,9 +84,11 @@ def main():
 
         if not candidates:
             skipped += 1
+            mentions.append(build_mention(make_post_key(post), candidates, None))
             continue
 
         result = geocode_post(post, token, cache)
+        mentions.append(build_mention(make_post_key(post), candidates, result))
         if result:
             lat, lng, query, address = result
             geocoded.append({
@@ -96,8 +102,10 @@ def main():
         else:
             print(f"  ✗ [{i+1}/{len(posts)}] {post_id}: no match for {candidates[:2]}")
 
-    # Save cache
+    # Save cache and the per-post decisions
     save_cache(cache)
+    os.makedirs(os.path.dirname(OUTPUT_MENTIONS), exist_ok=True)
+    write_mentions(OUTPUT_MENTIONS, mentions)
 
     print(f"\nGeocoded: {len(geocoded)}/{len(posts)} posts ({skipped} had no location info)")
 
