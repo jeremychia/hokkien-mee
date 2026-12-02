@@ -153,6 +153,7 @@ class Post:
     comments: Tuple[Comment, ...]
     reaction_count: Optional[int]  # None = unknown (see parse_reaction_count)
     post_link: str
+    age_label: str  # Facebook's relative age as displayed ("4d"); goes stale, see created_at
     extracted_at: datetime
     created_at: Optional[datetime]  # estimated; accurate only to `created_precision`
     created_precision: Optional[str]  # "minute" | "hour" | "day" | "week"
@@ -188,6 +189,7 @@ def parse_post(raw: dict) -> Post:
         ),
         reaction_count=parse_reaction_count(raw.get("reactions", "")),
         post_link=raw.get("post_link", ""),
+        age_label=raw.get("timestamp", ""),
         extracted_at=extracted_at,
         created_at=created_at,
         created_precision=precision,

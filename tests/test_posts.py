@@ -80,6 +80,11 @@ class ParsePost(unittest.TestCase):
         )
         self.assertEqual(p.created_precision, "week")
 
+    def test_keeps_facebooks_displayed_age_label_verbatim(self):
+        self.assertEqual(parse_post(self.RAW).age_label, "2w")
+        self.assertEqual(parse_post(dict(self.RAW, timestamp="")).age_label, "")
+        self.assertEqual(parse_post({k: v for k, v in self.RAW.items() if k != "timestamp"}).age_label, "")
+
     def test_fields(self):
         p = parse_post(self.RAW)
         self.assertEqual(p.reaction_count, 3)
