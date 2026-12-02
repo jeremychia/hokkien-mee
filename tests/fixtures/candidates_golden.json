@@ -74,7 +74,9 @@
 "504 BISHAN STREET 11 SINGAPORE 570504"
 ],
 [],
-[],
+[
+"43 NORTH CANAL ROAD SINGAPORE 059299"
+],
 [],
 [],
 [],
@@ -190,6 +192,7 @@
 [
 "540338",
 "338 Anchorvale Cres",
+"big fat boy fried hokkien mee",
 "7-Stars"
 ],
 [
@@ -373,7 +376,8 @@
 "408722",
 "3014B Ubi Rd 1",
 "3014B Ubi Rd",
-"golden mile"
+"golden mile",
+"Golden Mile Food Centre"
 ],
 [
 "330068",
@@ -411,7 +415,8 @@
 "409 AMK AVE"
 ],
 [
-"Golden mile"
+"Golden mile",
+"Golden Mile Food Centre"
 ],
 [
 "443 kopitiam Tast",
@@ -483,7 +488,7 @@
 ],
 [
 "Chuan Fried Hokkien Prawn Mee",
-"Chuan Fried Hokkien Prawn Mee 川炒福建虾面"
+"chuan fried hokkien prawn mee 川炒福建虾面"
 ],
 [
 "10 mins walk"
@@ -540,7 +545,9 @@
 "9 Not many st",
 "Block 618, Yishun Ring Road, Singapore 760618"
 ],
-[],
+[
+"43 NORTH CANAL ROAD SINGAPORE 059299"
+],
 [
 "153 Serangoon North",
 "153 Serangoon North Ave",
@@ -551,7 +558,9 @@
 [
 "Chuan Fried Hokkien Prawn Mee 川炒福建虾面"
 ],
-[],
+[
+"43 NORTH CANAL ROAD SINGAPORE 059299"
+],
 [],
 [
 "3 HKM st"
@@ -633,7 +642,8 @@
 "435 Hougang Ave 8"
 ],
 [
-"Chuan Fried Hokkien Prawn Mee"
+"Chuan Fried Hokkien Prawn Mee",
+"chuan fried hokkien prawn mee 川炒福建虾面"
 ],
 [
 "69 Bedok South Avenue 3"
@@ -661,7 +671,8 @@
 "Block 211, New Upper Changi Road, #01-763, Singapore 460211"
 ],
 [
-"Try Ah Ong Hokkien Mee"
+"Try Ah Ong Hokkien Mee",
+"ah ong hokkien mee"
 ],
 [
 "050335",
@@ -728,7 +739,8 @@
 [
 "530105",
 "105 Hougang ave 1",
-"105 Hougang ave"
+"105 Hougang ave",
+"hainanese village centre"
 ],
 [
 "760618",
@@ -787,7 +799,8 @@
 "600130",
 "130 Jurong Gateway Rd",
 "130 Jurong",
-"Shiok Hokkien Mee"
+"Shiok Hokkien Mee",
+"335 SMITH STREET SINGAPORE 050335"
 ],
 [
 "310127",
@@ -826,7 +839,8 @@
 [
 "844 TAMPINES",
 "whole coffee shop",
-"enny at Tampines st 82 Blk 844 Kopitiam"
+"enny at Tampines st 82 Blk 844 Kopitiam",
+"tampines st 82 blk 844 kopitiam"
 ],
 [
 "AhJie Hokkien Mee"
@@ -841,7 +855,8 @@
 [
 "059299",
 "43 North Canal Road",
-"43 North Canal Road, Singapore 059299"
+"43 North Canal Road, Singapore 059299",
+"43 NORTH CANAL ROAD SINGAPORE 059299"
 ],
 [
 "ay Shiok at Bishan blk 504 S11 coffee shop"
@@ -902,17 +917,20 @@
 "44 Owen Road, Singapore 210044"
 ],
 [
-"t crave for this any more as coffee shop"
+"t crave for this any more as coffee shop",
+"bedok 69 hokkien mee"
 ],
 [
 "68 Geylang",
-"Jeremy Ah Ong Hokkien Mee"
+"Jeremy Ah Ong Hokkien Mee",
+"ah ong hokkien mee"
 ],
 [
 "12 Serangoon"
 ],
 [
-"July Jeremy Ah Ong Hokkien Mee"
+"July Jeremy Ah Ong Hokkien Mee",
+"ah ong hokkien mee"
 ],
 [
 "Golden Mile Food Centre"
@@ -921,12 +939,15 @@
 "208953",
 "290 Jalan Besar",
 "290 Jalan",
-"Pork Rib Prawn Noodles"
+"Pork Rib Prawn Noodles",
+"290 JALAN BESAR SINGAPORE 208858"
 ],
 [
 "chinatown"
 ],
-[],
+[
+"335 SMITH STREET SINGAPORE 050335"
+],
 [
 "vendors were moved into indoor hawker centre",
 "Likely Fried Hokkien Mee"
@@ -1060,7 +1081,9 @@
 [
 "some comments here"
 ],
-[],
+[
+"shiok hokkien mee"
+],
 [
 "560162",
 "162 Ang Mo Kio Ave 4",
@@ -1078,7 +1101,8 @@
 ],
 [
 "2 thin st",
-"U FU fhkm at Chinatown Complex Food center"
+"U FU fhkm at Chinatown Complex Food center",
+"335 SMITH STREET SINGAPORE 050335"
 ],
 [
 "503 Jurong West",
@@ -1175,7 +1199,9 @@
 "Mayflower Food Center",
 "Food Centre Singapore 560162 Mon- Sun",
 "Ho Ji Hokkien Mee",
-"one at Mayflower Hawker Ctr"
+"mayflower food centre",
+"one at Mayflower Hawker Ctr",
+"mayflower hawker ctr"
 ],
 [],
 [
@@ -1239,7 +1265,8 @@
 "530209",
 "209 hougang st 21",
 "209 hougang st",
-"NEW SHIOK HOKKIEN MEE AT KOVAN MARKET"
+"NEW SHIOK HOKKIEN MEE AT KOVAN MARKET",
+"shiok hokkien mee"
 ],
 [
 "309 Hougang"
@@ -1268,6 +1295,7 @@
 "Blk 378 Clementi Avenue 5"
 ],
 [
+"43 NORTH CANAL ROAD SINGAPORE 059299",
 "2 Havelock Rd"
 ],
 [
@@ -1304,7 +1332,8 @@
 [
 "370080",
 "80 Circuit Road",
-"Block 80 Circuit Road, #02-05, Singapore 370080… See more"
+"Block 80 Circuit Road, #02-05, Singapore 370080… See more",
+"Circuit Road Hawker Centre"
 ],
 [
 "Kovan 209 Market & Food Centre"
@@ -1443,7 +1472,8 @@
 ],
 [
 "Chuan Hokkien Mee",
-"Fungyi Hokkien Mee"
+"Fungyi Hokkien Mee",
+"43 NORTH CANAL ROAD SINGAPORE 059299"
 ],
 [
 "Kovan Hawker Centre",

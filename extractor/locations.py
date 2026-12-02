@@ -146,6 +146,49 @@ SG_ABBREVIATIONS = {
 }
 
 
+# Known-name matching: find names we already have curated entries for.
+_MIN_KNOWN_NAME_LEN = 6
+
+
+def make_name_finder(names):
+    """Build a function that finds known place names inside free text.
+
+    Matching is case-insensitive and whole-word, but the function returns
+    each name in its *canonical* spelling (as given in `names`), because
+    apply_location_overrides looks names up case-sensitively. Names shorter
+    than _MIN_KNOWN_NAME_LEN or made only of digits are skipped: too many
+    false positives.
+    """
+    by_fold = {}
+    for name in names:
+        if len(name) >= _MIN_KNOWN_NAME_LEN and not re.fullmatch(r"[\d\s]+", name):
+            by_fold.setdefault(name.casefold(), name)
+    if not by_fold:
+        return lambda text: []
+    # longest first so "chinatown complex" wins over "chinatown"
+    alternation = "|".join(re.escape(k) for k in sorted(by_fold, key=len, reverse=True))
+    pattern = re.compile(rf"(?<!\w)(?:{alternation})(?!\w)", re.I)
+
+    def find(text):
+        found = []
+        for m in pattern.finditer(text):
+            canonical = by_fold[m.group(0).casefold()]
+            if canonical not in found:
+                found.append(canonical)
+        return found
+
+    return find
+
+
+# An explicit exclude beats an inferred match, in any letter case: the
+# exclude list is exact-case, so without this 'Chinatown' (excluded as too
+# vague) would sneak back in via the lowercase 'chinatown' alias.
+_EXCLUDED_FOLDED = {e.casefold() for e in _OVERRIDES.get("excludes", [])}
+_find_known_names = make_name_finder(
+    n for n in LOCATION_ALIASES if n.casefold() not in _EXCLUDED_FOLDED
+)
+
+
 
 # ---------------------------------------------------------------------------
 # Query cleaning
@@ -385,6 +428,9 @@ def _extract_from_text(text, candidates):
         addr_text = addr_match.group(1).strip().rstrip('.')
         if len(addr_text) > 5 and len(addr_text) < 100:
             candidates.append(addr_text)
+
+    # 7. Names we already have curated entries for (lowest priority in text)
+    candidates.extend(_find_known_names(text))
 
 
 def extract_location_candidates(post):
