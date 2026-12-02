@@ -319,7 +319,7 @@ hokkien-mee/
 │   ├── extract_group.py    ← extracts posts + comments to JSON
 │   ├── download_images.py  ← downloads images locally
 │   ├── classify_images.py  ← classifies images (noodles / storefront / other)
-│   ├── posts.py            ← typed Post model; parses relative ages / reaction labels once
+│   ├── posts.py            ← typed Post model: the one place raw scraper JSON is parsed and cleaned
 │   ├── locations.py        ← pure location-candidate extraction (no network)
 │   ├── geocoding.py        ← OneMap / Nominatim lookups + on-disk cache (all network I/O)
 │   ├── places.py           ← place identity: coord grouping, canonical address, place_id
@@ -327,7 +327,7 @@ hokkien-mee/
 │   ├── worklist.py         ← ranks unresolved place names by posts affected
 │   ├── sentiment.py        ← keyword sentiment scoring per location
 │   ├── site_builder.py     ← groups posts into locations and renders the site
-│   ├── map_posts.py        ← orchestrates the stages above (config + main)
+│   ├── map_posts.py        ← orchestrates the stages above (config + main); stages after load_posts() only see Post objects
 │   ├── map_template.html   ← HTML/CSS/JS template for the map
 │   └── location_overrides.json ← curated stall name → address mappings
 ├── docs/
