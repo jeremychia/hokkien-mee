@@ -10,6 +10,8 @@ import os
 import re
 from typing import List, NamedTuple
 
+from posts import strip_leading_age
+
 
 def load_location_overrides():
     """Load manual location overrides from JSON file."""
@@ -517,15 +519,14 @@ def extract_candidate_tiers(post):
         explicit.append(location)
 
     # Extract from comments (lower priority — appended after post candidates)
-    comments = post.get("comments", [])
-    for comment in comments:
-        comment_text = comment.get("text", "")
+    comment_texts = [strip_leading_age(c.get("text", "")) for c in post.get("comments", [])]
+    for comment_text in comment_texts:
         if comment_text:
             _extract_from_text(comment_text, explicit)
 
     inferred = _name_guesses(text)
-    for comment in comments:
-        inferred.extend(_name_guesses(comment.get("text", "")))
+    for comment_text in comment_texts:
+        inferred.extend(_name_guesses(comment_text))
 
     # Deduplicate across both tiers, keeping each name in the highest tier
     # it appears in, and apply the manual overrides.

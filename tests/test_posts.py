@@ -91,5 +91,40 @@ class ParsePost(unittest.TestCase):
         self.assertEqual(parse_post(raw).extracted_at.year, 2026)
 
 
+
+class LeakedAgeLabel(unittest.TestCase):
+    """The scraper captures a comment's age label ("4w") as the start of its
+    text: 34% of real comments begin with one."""
+
+    def test_strips_a_leading_age_label(self):
+        from posts import strip_leading_age
+
+        self.assertEqual(strip_leading_age("4w Bedok blk 69?"), "Bedok blk 69?")
+        self.assertEqual(strip_leading_age("1d Steady"), "Steady")
+        self.assertEqual(strip_leading_age("39h Great"), "Great")
+
+    def test_leaves_real_text_alone(self):
+        from posts import strip_leading_age
+
+        for text in ("69 Bedok South", "5D noodles", "4 weeks ago I went", "Went 4w ago", "", "w4 x"):
+            self.assertEqual(strip_leading_age(text), text, text)
+
+    def test_label_only_comment_becomes_empty(self):
+        from posts import strip_leading_age
+
+        self.assertEqual(strip_leading_age("2w"), "")
+
+    def test_parse_comment_applies_it(self):
+        from posts import parse_comment
+
+        self.assertEqual(parse_comment({"text": "4w Bedok blk 69?"}).text, "Bedok blk 69?")
+
+    def test_location_extraction_no_longer_sees_the_label(self):
+        from locations import extract_location_candidates
+
+        post = {"text": "", "location": "", "comments": [{"text": "4w Bedok blk 69?"}]}
+        self.assertFalse([c for c in extract_location_candidates(post) if c.startswith("4w")])
+
+
 if __name__ == "__main__":
     unittest.main()

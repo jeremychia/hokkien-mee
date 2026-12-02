@@ -74,6 +74,17 @@ def parse_reaction_count(label: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+# The scraper captures a comment's age label ("4w", "1d") as the start of the
+# comment's text; 34% of real comments begin with one. Lowercase unit, and it
+# must be a whole token, so "5D noodles" and "4 weeks ago" are left alone.
+_LEADING_AGE_RE = re.compile(r"^\s*\d{1,2}[mhdwy](?:\s+|$)")
+
+
+def strip_leading_age(text: str) -> str:
+    """Remove a leaked relative-age label from the start of comment text."""
+    return _LEADING_AGE_RE.sub("", text or "", count=1)
+
+
 def make_post_key(raw: dict) -> str:
     """A stable, unique identifier for a raw post.
 
@@ -117,7 +128,7 @@ def parse_comment(raw: dict) -> Comment:
     return Comment(
         author=raw.get("author", ""),
         author_link=raw.get("author_link", ""),
-        text=raw.get("text", ""),
+        text=strip_leading_age(raw.get("text", "")),
         images=tuple(raw.get("images", [])),
     )
 
