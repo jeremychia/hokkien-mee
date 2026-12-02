@@ -205,6 +205,8 @@ Each location candidate is geocoded with caching to avoid redundant API calls:
 
 Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at.
 
+To see which unresolved names to fix first, run `python3 extractor/worklist.py`. It ranks them by how many posts each affects; one verified entry in `extractor/location_overrides.json` (`"merges": {"Name": "full address"}`) resolves them all.
+
 Results outside Singapore's bounding box (lat 1.15–1.47, lng 103.60–104.05) are rejected.
 
 #### Map generation
@@ -322,6 +324,7 @@ hokkien-mee/
 │   ├── geocoding.py        ← OneMap / Nominatim lookups + on-disk cache (all network I/O)
 │   ├── places.py           ← place identity: coord grouping, canonical address, place_id
 │   ├── mentions.py         ← per-post outcome record written to output/derived/
+│   ├── worklist.py         ← ranks unresolved place names by posts affected
 │   ├── sentiment.py        ← keyword sentiment scoring per location
 │   ├── site_builder.py     ← groups posts into locations and renders the site
 │   ├── map_posts.py        ← orchestrates the stages above (config + main)
