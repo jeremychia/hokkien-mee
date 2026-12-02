@@ -6,6 +6,7 @@
 #   ./run.sh extract      Extract posts only
 #   ./run.sh images       Download images only
 #   ./run.sh classify     Classify images only
+#   ./run.sh names        Find stall names (text + storefront signage)
 #   ./run.sh map          Generate map only
 #   ./run.sh all          Run all steps above (same as no argument), does not publish
 #   ./run.sh publish      Commit and push changes to GitHub 
@@ -65,6 +66,12 @@ step_classify_images() {
     ok "Images classified → output/image_labels.json"
 }
 
+step_names() {
+    info "Finding stall names (text + storefront signage)..."
+    uv run python extractor/stall_names.py "$@"
+    ok "Stall names → output/derived/stall_names.json"
+}
+
 step_map() {
     info "Geocoding locations and building map..."
     uv run python extractor/map_posts.py
@@ -107,6 +114,10 @@ main() {
             preflight
             step_classify_images
             ;;
+        names)
+            preflight
+            step_names "$@"
+            ;;
         map)
             preflight
             step_map
@@ -123,6 +134,8 @@ main() {
             echo
             step_classify_images
             echo
+            step_names
+            echo
             step_map
             ;;
         -h|--help|help)
@@ -130,7 +143,7 @@ main() {
             ;;
         *)
             err "Unknown command: $cmd"
-            echo "Usage: ./run.sh [extract|images|map|all|help]"
+            echo "Usage: ./run.sh [extract|images|classify|names|map|publish|all|help]"
             exit 1
             ;;
     esac

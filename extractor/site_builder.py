@@ -9,8 +9,10 @@ import os
 import re
 from datetime import datetime, timezone
 
+from geocoding import postal_in
 from places import canonical_addresses, coord_key, place_id
 from sentiment import compute_location_sentiment
+from stall_names import consolidate_stalls
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
 
@@ -85,11 +87,16 @@ def _clean_post_text(text):
 # ---------------------------------------------------------------------------
 # Map generation
 # ---------------------------------------------------------------------------
-def build_site(geocoded_posts, total_posts):
+def build_site(geocoded_posts, total_posts, stall_names=None, postals=None):
     """Generate an interactive HTML map from the template and geocoded data.
 
-    `geocoded_posts` items hold a typed `Post` under "post".
+    `geocoded_posts` items hold a typed `Post` under "post". `stall_names`
+    maps post key -> name records (stall_names.load_stall_names); each place
+    shows the stalls its posts name most. `postals` maps coord_key -> postal
+    code for places whose address has none (geocoding.postal_for).
     """
+    stall_names = stall_names or {}
+    postals = postals or {}
     # Group posts by location
     canonical = canonical_addresses(
         (i["lat"], i["lng"], i["address"]) for i in geocoded_posts
@@ -145,11 +152,15 @@ def build_site(geocoded_posts, total_posts):
             "negative": sentiment["negative"],
             "rated_comments": sentiment["rated_comments"],
         }
+        loc["stalls"] = consolidate_stalls(
+            (stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"])
         del loc["_raw_posts"]  # don't include raw posts in output
 
     # Assign a stable ID to each location (short hash of address)
-    for loc in location_groups.values():
+    for key, loc in location_groups.items():
         loc["id"] = place_id(loc["address"])
+        # Shown separately from the address so the ID above is unaffected.
+        loc["postal"] = postal_in(loc["address"]) or postals.get(key)
 
     # Sort locations: most posts first, then alphabetically
     locations = sorted(
@@ -193,6 +204,8 @@ def build_site(geocoded_posts, total_posts):
             "lng": loc["lng"],
             "address": loc["address"],
             "sentiment": loc.get("sentiment"),
+            "stalls": loc.get("stalls", []),
+            "postal": loc.get("postal"),
             "post_count": len(posts),
             "reactions": reactions,
             "thumb": first_img,

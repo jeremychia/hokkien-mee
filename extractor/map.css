@@ -381,6 +381,16 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+.loc-address {
+  display: flex;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  min-width: 0;
+}
+.loc-address-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.loc-postal { flex: none; white-space: nowrap; }
+.loc-address-text + .loc-postal { margin-left: 4px; }
 .loc-meta {
   font-size: 12px;
   color: var(--text-secondary);
@@ -767,6 +777,11 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .tp-rating-score { font-size: 12px; font-weight: 700; }
 .tp-rating-basis { font-weight: 500; color: var(--coffee); font-size: 12px; }
 .tp-head { padding: 10px 14px 0; }
+.tp-address { margin: 3px 0 0; font: 13px/1.4 var(--font); color: var(--text-secondary); }
+.tp-stalls { margin: 4px 0 0; font: 13px/1.5 var(--font); color: var(--ink); }
+.tp-stalls-label { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); }
+.tp-stall { display: inline-block; margin-right: 10px; font-weight: 600; }
+.tp-stall-count { font-weight: 400; color: var(--text-secondary); }
 .tp-name { font: 700 17px/1.25 var(--font); letter-spacing: -0.2px; color: var(--ink); margin: 0; }
 .tp-meta { margin: 3px 0 0; font: 500 12px/1.35 var(--font); color: var(--coffee); }
 .tp-cta {

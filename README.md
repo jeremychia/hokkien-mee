@@ -52,7 +52,7 @@ onemap = {
 
 ## Quick start
 
-Once setup is complete, run the full pipeline (extract → download images → map):
+Once setup is complete, run the full pipeline (extract → download images → classify → names → map):
 
 ```bash
 ./run.sh
@@ -64,6 +64,9 @@ Or run individual steps:
 ./run.sh extract           # extract posts only
 ./run.sh extract --pages 20  # extract with options
 ./run.sh images            # download images only
+./run.sh classify          # classify images only
+./run.sh names             # find stall names (text + storefront signs)
+./run.sh names --limit 20  # try it on 20 images first
 ./run.sh map               # generate map only
 ./run.sh help              # show usage
 ```
@@ -186,7 +189,24 @@ Downloads all referenced images locally before Facebook CDN URLs expire (typical
 - Downloads each image to `output/images/` with deduplication
 - Skips already-downloaded images on subsequent runs
 
-### Step 3: Geocoding & mapping (`map_posts.py`)
+### Step 3: Stall names (`stall_names.py`)
+
+Runs after `classify` and before `map`, and finds the name of the stall each post is about:
+
+1. **Text names** — names the location code already recognises in the post ("Shiok HKM", curated aliases). Free.
+2. **Sign reads** — for posts with no text name and at least one image labelled `storefront`, a vision model reads the signage. It reports a name only if it can actually read it on a sign, banner, menu or receipt (never from the look of the food), with a confidence. Only `medium`/`high` reads are kept, and generic dish names such as "Hokkien Mee" are discarded.
+
+By default the reads go through the `claude` CLI (`--backend cli`), so they use your Claude Code login and need **no API key**. The binary is found via `$CLAUDE_BIN`, then your `PATH`, then the VS Code extension. The CLI runs from an empty directory with no MCP servers or skills; without that each call loads this project's whole context and costs roughly 200x more (about $0.38 versus $0.002). Use `--backend api` to call the Anthropic API directly instead (needs `ANTHROPIC_API_KEY`, or `anthropic = {"api_key": "..."}` in `secrets/secrets.py`). Reads run 4 at a time (`--workers`), and a full first run is about 650 images, a few dollars at most. Every read is cached in `output/derived/sign_reads.json`, so re-running only reads new images and an interrupted run resumes. `--dry-run` counts what would be read without calling anything.
+
+Results go to `output/derived/stall_names.json`, one record per post: each name with its `source` (`text` or `sign`) and, for signs, the confidence, image and evidence.
+
+How the names are used:
+
+- **Geocoding.** A sign name is one more location candidate (`source: "sign"` in `mentions.jsonl`). It is in the *inferred* tier, tried before the "X HKM" guesses but only after every explicit candidate fails. A sign names a stall but not which outlet, and a chain like Shiok has many; as an explicit candidate it displaced real check-ins.
+- **Chains.** A stall with several outlets (Shiok Hokkien Mee) cannot be located from its name: a sign says "Shiok", not which Shiok. Chains are listed under `"chains"` in `extractor/location_overrides.json`, and a sign read of a chain name is never used as a geocoding candidate. Without this, every such photo was pinned to one arbitrary outlet (Beauty World), which inflated that place. The name is still recorded and shown, so a chain appears at every outlet where a check-in, address or text places a post. Add a name to `"chains"` when it turns out to have more than one outlet. Posts that are left with only a chain name end up `unresolved` in `mentions.jsonl`, so `worklist.py` lists them for a manual look.
+- **Display.** Each place is titled by the stall its posts name most; up to three stalls are kept per place (the others show as "Also named" in the popup). Spelling variants merge ("Chuan Fried Hokkien Prawn Mee" and "Chuan Hokkien Mee"; "AhJie" and "Ah Jie"). Names that are only an address or repeat the venue ("Golden Mile" at Golden Mile Food Centre) are dropped, and a second or third stall needs at least two posts. Each stall's count is the number of posts naming it.
+
+### Step 4: Geocoding & mapping (`map_posts.py`)
 
 Transforms raw posts into an interactive map through a multi-stage pipeline:
 
@@ -197,13 +217,14 @@ For each post, extracts location candidates from multiple sources:
 3. **Known stall aliases** — a curated dictionary mapping colloquial names (e.g. "Kim Keat Hokkien Mee") to geocodable addresses
 4. **Street addresses** — regex patterns for Singapore address formats (Block/Blk + street, Lorong patterns)
 5. **Singapore abbreviations** — expands common shorthand (AMK → Ang Mo Kio, TPY → Toa Payoh, etc.)
+6. **Sign names** — stall names read off storefront photos by Step 3 (inferred tier; see above)
 
 #### Geocoding (two-phase)
 Each location candidate is geocoded with caching to avoid redundant API calls:
 1. **OneMap API** (primary) — Singapore government geocoder, accurate for local addresses, HDB blocks, and hawker centres
 2. **Nominatim/OpenStreetMap** (fallback) — knows POIs, restaurants, and landmarks that OneMap may not index
 
-Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at. A resolved row also carries a `source`: whether the place that matched came from the post's `text`, its `checkin`, a `comment` (comments may only supply addresses, never bare names) or a `guess` (a name inferred from the text, tried only after every explicit candidate fails).
+Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at. A resolved row also carries a `source`: whether the place that matched came from the post's `text`, its `checkin`, a `comment` (comments may only supply addresses, never bare names), a `sign` (a name read off a photo) or a `guess` (a name inferred from the text). Signs and guesses are tried only after every explicit candidate fails.
 
 To see which unresolved names to fix first, run `python3 extractor/worklist.py`. It ranks them by how many posts each affects; one verified entry in `extractor/location_overrides.json` (`"merges": {"Name": "full address"}`) resolves them all.
 
@@ -212,7 +233,7 @@ Results outside Singapore's bounding box (lat 1.15–1.47, lng 103.60–104.05) 
 #### Map generation
 1. **Groups** posts by geocoded lat/lng into unique stall locations
 2. **Sorts** locations by post count (most discussed first), then alphabetically
-3. **Builds** a JSON data payload with metadata and all locations/posts
+3. **Builds** a JSON data payload with metadata and all locations/posts, each location with its consolidated `stalls` (`[{"name", "count"}]`) and its `postal` code. OneMap addresses already contain the postal code; for the rest (Nominatim results) it is looked up from the coordinates with OneMap's reverse geocoder and cached in `output/postal_cache.json`. That lookup returns the nearest building within 40 m, so it is best-effort: usually the venue itself, occasionally a neighbouring building. The `address` text, and so the place ID, is never changed by it
 4. **Injects** the data into `extractor/map_template.html` by replacing placeholders:
    - `__MAP_DATA__` → JSON payload with all locations and posts
    - `__GROUP_URL__` → Facebook group URL for attribution links
@@ -225,7 +246,8 @@ The generated map (`docs/index.html`) includes:
 - 🗺️ **Interactive map** — Leaflet 1.9.4 with OneMap Singapore tiles and MarkerCluster
 - 📍 **Custom markers** — Hokkien Mee bowl icon for each stall location
 - ⭐ **Sentiment ratings** — star ratings (1-5) based on comment sentiment analysis
-- 🔍 **Location search** — filter sidebar by location name
+- 🏷️ **Stall name first, address second** — a place is titled by the stall its posts name most (e.g. "Chuan Fried Hokkien Prawn Mee"), with the address and **postal code** underneath ("Singapore 370080" in the popup, the shorter "(S) 370080" on the narrow sidebar card), since the postal code is what people navigate by. Other stalls named there appear in the popup ("Also named"). Places with no stall name fall back to the venue name from the address.
+- 🔍 **Location search** — filter sidebar by location or stall name
 - 📡 **"Near me" geolocation** — uses browser Geolocation API with haversine distance calculation, sorts stalls by proximity
 - 🖼️ **Photo thumbnails** — sidebar cards show actual food photos from posts
 - 💬 **Rich popups** — click a marker to see all posts for that location with images, reactions, and Facebook links
@@ -309,7 +331,7 @@ Every time you push an updated `docs/index.html`, the site is automatically rede
 hokkien-mee/
 ├── README.md
 ├── pyproject.toml
-├── run.sh                  ← run pipeline (extract → images → map)
+├── run.sh                  ← run pipeline (extract → images → classify → names → map)
 ├── label_server.py         ← web UI for manual image labeling
 ├── .gitignore
 ├── facebook_cookies.txt    ← you create this (git-ignored)
@@ -319,6 +341,7 @@ hokkien-mee/
 │   ├── extract_group.py    ← extracts posts + comments to JSON
 │   ├── download_images.py  ← downloads images locally
 │   ├── classify_images.py  ← classifies images (noodles / storefront / other)
+│   ├── stall_names.py      ← finds each post's stall name (text, or signage read from storefront photos) and consolidates names per place
 │   ├── posts.py            ← typed Post model: the one place raw scraper JSON is parsed and cleaned
 │   ├── locations.py        ← pure location-candidate extraction (no network)
 │   ├── geocoding.py        ← OneMap / Nominatim lookups + on-disk cache (all network I/O)
@@ -337,6 +360,9 @@ hokkien-mee/
 └── output/                 ← created automatically
     ├── group_posts.json    ← raw extracted data (version controlled, never edited by later stages)
     ├── derived/mentions.jsonl ← one row per post: resolved / unresolved / no_candidates + candidates
+    ├── derived/stall_names.json ← stall names found per post (text and sign), read by the map step
+    ├── derived/sign_reads.json  ← cache of every storefront image read (so re-runs cost nothing)
+    ├── postal_cache.json   ← reverse-geocoded postal codes for places whose address has none
     ├── geocode_cache.json  ← cached geocoding results (git-ignored)
     └── images/             ← downloaded images (git-ignored)
 ```

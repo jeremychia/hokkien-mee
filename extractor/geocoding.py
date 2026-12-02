@@ -167,20 +167,78 @@ def nominatim_search(query):
 # ---------------------------------------------------------------------------
 # Geocoding with cache
 # ---------------------------------------------------------------------------
-def load_cache():
+ONEMAP_REVGEOCODE_URL = "https://www.onemap.gov.sg/api/public/revgeocode"
+POSTAL_CACHE = "output/postal_cache.json"
+POSTAL_RE = re.compile(r"\b\d{6}\b")
+
+
+def postal_in(address):
+    """The 6-digit postal code in an address string, or None."""
+    m = POSTAL_RE.search(address or "")
+    return m.group(0) if m else None
+
+
+def postal_for(lat, lng, token, cache, get=requests.get):
+    """Postal code of the building nearest (lat, lng), or None.
+
+    For places whose geocoded address has none (Nominatim results). It is the
+    *nearest* building within 40 m, so best-effort: usually the venue itself,
+    occasionally a neighbour. Cached by coordinate, misses included, in `cache`.
+    """
+    key = f"{lat:.6f},{lng:.6f}"
+    if key in cache:
+        return cache[key]
+    postal = None
+    try:
+        resp = get(
+            ONEMAP_REVGEOCODE_URL,
+            params={"location": f"{lat},{lng}", "buffer": 40,
+                    "addressType": "All", "otherFeatures": "N"},
+            headers={"Authorization": token}, timeout=10,
+        )
+        if resp.status_code == 200:
+            best = None
+            for g in resp.json().get("GeocodeInfo", []):
+                try:
+                    d = (float(g["LATITUDE"]) - lat) ** 2 + (float(g["LONGITUDE"]) - lng) ** 2
+                except (KeyError, TypeError, ValueError):
+                    continue
+                code = g.get("POSTALCODE")
+                if code and POSTAL_RE.fullmatch(str(code)) and (best is None or d < best[0]):
+                    best = (d, str(code))
+            postal = best[1] if best else None
+        else:
+            return None  # not cached: a failed request may succeed next run
+    except Exception as e:
+        print(f"    OneMap reverse-geocode error for {key}: {e}")
+        return None
+    cache[key] = postal
+    return postal
+
+
+def load_postal_cache():
+    return load_cache(POSTAL_CACHE)
+
+
+def save_postal_cache(cache):
+    save_cache(cache, POSTAL_CACHE)
+
+
+def load_cache(path=None):
     """Load geocode cache from disk."""
-    if os.path.exists(GEOCODE_CACHE):
+    path = path or GEOCODE_CACHE
+    if os.path.exists(path):
         try:
-            with open(GEOCODE_CACHE, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except (json.JSONDecodeError, IOError):
             pass
     return {}
 
 
-def save_cache(cache):
+def save_cache(cache, path=None):
     """Save geocode cache to disk."""
-    with open(GEOCODE_CACHE, "w", encoding="utf-8") as f:
+    with open(path or GEOCODE_CACHE, "w", encoding="utf-8") as f:
         json.dump(cache, f, ensure_ascii=False, indent=2)
 
 

@@ -355,6 +355,35 @@ function stallName(loc) {
   return loc._name;
 }
 
+/** Stalls the posts at this place name, e.g. "Chuan Fried Hokkien Prawn Mee". [] if none. */
+function stallList(loc) {
+  return Array.isArray(loc.stalls) ? loc.stalls : [];
+}
+
+/** What to call a place: its most-named stall, else the venue read from its address. */
+function displayName(loc) {
+  const top = stallList(loc)[0];
+  return top ? top.name : stallName(loc);
+}
+
+/** The address people navigate by: readable address plus postal code. */
+function addressLine(loc) {
+  const addr = stallName(loc);
+  const postal = loc.postal && !addr.includes(loc.postal) ? `Singapore ${loc.postal}` : '';
+  // With no stall name the title already is the address, so only the postal code is new
+  if (!stallList(loc).length) return postal;
+  return [addr, postal].filter(Boolean).join(', ');
+}
+
+/** Card address: the text shrinks with an ellipsis, the postal code never does. */
+function cardAddressHtml(loc) {
+  const postal = loc.postal ? `(S) ${loc.postal}` : '';  // short form: the card is narrow
+  // With no stall name the title already is the address, so only the postal code is new
+  const text = stallList(loc).length ? stallName(loc) : '';
+  return `<span class="loc-address">${text ? `<span class="loc-address-text">${escapeHtml(text)}</span>` : ''}` +
+    `${postal ? `<span class="loc-postal">${escapeHtml(text ? '· ' : '')}${escapeHtml(postal)}</span>` : ''}</span>`;
+}
+
 function setAria(el, attrs) {
   if (!el) return;
   Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
@@ -598,7 +627,7 @@ function buildPopupHtml(loc) {
     heroImgHtml = `<img class="tp-hero-img popup-photo" tabindex="0" role="button"
       onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLightboxFromImg(this); }"
       src="${escapeHtml(srcs.primary)}"
-      alt="Featured photo of ${escapeHtml(stallName(loc))}. Open larger view"
+      alt="Featured photo of ${escapeHtml(displayName(loc))}. Open larger view"
       data-fallback="${escapeHtml(srcs.fallback || '')}"
       data-photo-id="${escapeHtml(photoDebugId(hero))}"
       data-author="${escapeHtml(hero._author || hero.author || '')}"
@@ -686,7 +715,10 @@ function buildPopupHtml(loc) {
   return `<article class="tp" aria-labelledby="tp-name-${reportAddr}">
     <div class="tp-hero">${heroImgHtml}${ratingChipHtml}</div>
     <header class="tp-head">
-      <h3 class="tp-name" id="tp-name-${reportAddr}" tabindex="-1">${escapeHtml(stallName(loc))}</h3>
+      <h3 class="tp-name" id="tp-name-${reportAddr}" tabindex="-1">${escapeHtml(displayName(loc))}</h3>
+      ${addressLine(loc) ? `<p class="tp-address">${escapeHtml(addressLine(loc))}</p>` : ''}
+      ${stallList(loc).length > 1 ? `<p class="tp-stalls"><span class="tp-stalls-label">Also named</span> ${stallList(loc).slice(1).map(s =>
+        `<span class="tp-stall">${escapeHtml(s.name)}${s.count > 1 ? ` <span class="tp-stall-count">×${s.count}</span>` : ''}</span>`).join('')}</p>` : ''}
       <p class="tp-meta">${count} post${count !== 1 ? 's' : ''}</p>
     </header>
     <a class="tp-cta" href="${gmapsUrl}" target="_blank" rel="noopener">
@@ -873,7 +905,7 @@ MAP_DATA.locations.forEach((loc, i) => {
 
   // Tooltip shows address + post count
   marker.bindTooltip(
-    `<b>${escapeHtml(stallName(loc))}</b><br>${postCountLabel(postCount)}`,
+    `<b>${escapeHtml(displayName(loc))}</b><br>${postCountLabel(postCount)}`,
     { direction: 'top', offset: [0, -12] }
   );
 
@@ -885,7 +917,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   // Markers are focusable buttons; give them the stall name (re-applied each time the cluster re-adds them)
   marker.on('add', () => {
     const el = marker.getElement();
-    if (el) el.setAttribute('aria-label', `${stallName(loc)}, ${postCountLabel(postCount)}`);
+    if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${postCountLabel(postCount)}`);
   });
   cluster.addLayer(marker);
   markerMap[i] = marker;
@@ -894,7 +926,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   const card = document.createElement('div');
   card.className = 'loc-card';
   card.dataset.idx = i;
-  card.dataset.search = (loc.address + ' ' + stallName(loc)).toLowerCase();
+  card.dataset.search = (loc.address + ' ' + stallName(loc) + ' ' + (loc.postal || '') + ' ' + stallList(loc).map(s => s.name).join(' ')).toLowerCase();
   card.setAttribute('role', 'listitem');
 
   // Get thumbnail from bootstrap (pre-selected first image) or fall back to scanning posts
@@ -925,7 +957,8 @@ MAP_DATA.locations.forEach((loc, i) => {
     <button type="button" class="loc-card-btn" tabindex="-1">
       ${thumbHtml}
       <span class="loc-card-body">
-        <span class="loc-name">${escapeHtml(stallName(loc))}</span>
+        <span class="loc-name">${escapeHtml(displayName(loc))}</span>
+        ${addressLine(loc) ? cardAddressHtml(loc) : ''}
         <span class="loc-meta"></span>
       </span>
     </button>`;
