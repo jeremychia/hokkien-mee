@@ -1,0 +1,570 @@
+{
+ "locations": {
+  "03d64536": {
+   "address": "PLACE 34 A",
+   "lat": 1.334,
+   "lng": 103.834,
+   "post_count": 2,
+   "posts_sha": "da4dbbeec4274ac0",
+   "sentiment": {
+    "negative": 2,
+    "positive": 8,
+    "rated_comments": 5,
+    "score": 4.0
+   }
+  },
+  "06cd51f6": {
+   "address": "PLACE 39 A",
+   "lat": 1.339,
+   "lng": 103.839,
+   "post_count": 5,
+   "posts_sha": "73be101f5b442e43",
+   "sentiment": {
+    "negative": 2,
+    "positive": 13,
+    "rated_comments": 11,
+    "score": 4.5
+   }
+  },
+  "1087f76d": {
+   "address": "PLACE 27 A",
+   "lat": 1.327,
+   "lng": 103.827,
+   "post_count": 6,
+   "posts_sha": "8254533ee5bfe768",
+   "sentiment": {
+    "negative": 1,
+    "positive": 12,
+    "rated_comments": 6,
+    "score": 4.5
+   }
+  },
+  "16a9b8a1": {
+   "address": "PLACE 12 A",
+   "lat": 1.312,
+   "lng": 103.812,
+   "post_count": 5,
+   "posts_sha": "8b37a8f9c447e9c3",
+   "sentiment": {
+    "negative": 1,
+    "positive": 11,
+    "rated_comments": 9,
+    "score": 4.5
+   }
+  },
+  "18afacc5": {
+   "address": "PLACE 10 A",
+   "lat": 1.31,
+   "lng": 103.81,
+   "post_count": 8,
+   "posts_sha": "b75bf07147fbe134",
+   "sentiment": {
+    "negative": 2,
+    "positive": 10,
+    "rated_comments": 6,
+    "score": 4.5
+   }
+  },
+  "1aec0d70": {
+   "address": "PLACE 14 A",
+   "lat": 1.314,
+   "lng": 103.814,
+   "post_count": 8,
+   "posts_sha": "88361d38b5e1fe68",
+   "sentiment": {
+    "negative": 7,
+    "positive": 14,
+    "rated_comments": 13,
+    "score": 3.5
+   }
+  },
+  "1e405d5b": {
+   "address": "PLACE 2 A",
+   "lat": 1.302,
+   "lng": 103.80199999999999,
+   "post_count": 3,
+   "posts_sha": "443a6c7427096101",
+   "sentiment": {
+    "negative": 3,
+    "positive": 5,
+    "rated_comments": 3,
+    "score": 3.5
+   }
+  },
+  "21536619": {
+   "address": "PLACE 28 A",
+   "lat": 1.328,
+   "lng": 103.828,
+   "post_count": 6,
+   "posts_sha": "6fb3f7a03f8be2c7",
+   "sentiment": {
+    "negative": 1,
+    "positive": 10,
+    "rated_comments": 7,
+    "score": 4.5
+   }
+  },
+  "2311ff22": {
+   "address": "PLACE 22 A",
+   "lat": 1.322,
+   "lng": 103.822,
+   "post_count": 8,
+   "posts_sha": "c37da81d6f217d75",
+   "sentiment": {
+    "negative": 7,
+    "positive": 28,
+    "rated_comments": 13,
+    "score": 4.0
+   }
+  },
+  "3cd0da5a": {
+   "address": "PLACE 15 A",
+   "lat": 1.315,
+   "lng": 103.815,
+   "post_count": 5,
+   "posts_sha": "f7bee68341ca219b",
+   "sentiment": {
+    "negative": 1,
+    "positive": 5,
+    "rated_comments": 5,
+    "score": 4.5
+   }
+  },
+  "3d92621b": {
+   "address": "PLACE 18 A",
+   "lat": 1.318,
+   "lng": 103.818,
+   "post_count": 6,
+   "posts_sha": "41b80c6e79f3ee29",
+   "sentiment": {
+    "negative": 0,
+    "positive": 14,
+    "rated_comments": 9,
+    "score": 5.0
+   }
+  },
+  "3d9d6103": {
+   "address": "PLACE 0 A",
+   "lat": 1.3,
+   "lng": 103.8,
+   "post_count": 4,
+   "posts_sha": "c4e4c4aceeca9f9e",
+   "sentiment": {
+    "negative": 1,
+    "positive": 7,
+    "rated_comments": 4,
+    "score": 4.5
+   }
+  },
+  "3df8fd2b": {
+   "address": "PLACE 6 A",
+   "lat": 1.306,
+   "lng": 103.806,
+   "post_count": 7,
+   "posts_sha": "38e225589b853482",
+   "sentiment": {
+    "negative": 1,
+    "positive": 6,
+    "rated_comments": 6,
+    "score": 4.5
+   }
+  },
+  "550e130c": {
+   "address": "PLACE 35 A",
+   "lat": 1.335,
+   "lng": 103.835,
+   "post_count": 9,
+   "posts_sha": "48ab5e16d591fa78",
+   "sentiment": {
+    "negative": 0,
+    "positive": 18,
+    "rated_comments": 10,
+    "score": 5.0
+   }
+  },
+  "5d210d38": {
+   "address": "PLACE 17 A",
+   "lat": 1.317,
+   "lng": 103.817,
+   "post_count": 10,
+   "posts_sha": "3f8f67d0de78dd39",
+   "sentiment": {
+    "negative": 1,
+    "positive": 19,
+    "rated_comments": 14,
+    "score": 5.0
+   }
+  },
+  "5f5733bd": {
+   "address": "PLACE 16 A",
+   "lat": 1.316,
+   "lng": 103.816,
+   "post_count": 7,
+   "posts_sha": "d65bdbefa8574e6c",
+   "sentiment": {
+    "negative": 3,
+    "positive": 13,
+    "rated_comments": 9,
+    "score": 4.0
+   }
+  },
+  "6273c75a": {
+   "address": "PLACE 32 A",
+   "lat": 1.332,
+   "lng": 103.832,
+   "post_count": 11,
+   "posts_sha": "e26d1a3374ea2e33",
+   "sentiment": {
+    "negative": 4,
+    "positive": 24,
+    "rated_comments": 12,
+    "score": 4.5
+   }
+  },
+  "645809f0": {
+   "address": "PLACE 9 A",
+   "lat": 1.309,
+   "lng": 103.809,
+   "post_count": 8,
+   "posts_sha": "2cd4e134b67dfc3b",
+   "sentiment": {
+    "negative": 2,
+    "positive": 23,
+    "rated_comments": 10,
+    "score": 4.5
+   }
+  },
+  "6a48b1ff": {
+   "address": "PLACE 7 A",
+   "lat": 1.307,
+   "lng": 103.807,
+   "post_count": 7,
+   "posts_sha": "54bddaa2bdb8dce1",
+   "sentiment": {
+    "negative": 10,
+    "positive": 27,
+    "rated_comments": 14,
+    "score": 4.0
+   }
+  },
+  "6e51bb74": {
+   "address": "PLACE 3 A",
+   "lat": 1.303,
+   "lng": 103.803,
+   "post_count": 8,
+   "posts_sha": "794988b719c674d6",
+   "sentiment": {
+    "negative": 0,
+    "positive": 13,
+    "rated_comments": 10,
+    "score": 5.0
+   }
+  },
+  "74ae4276": {
+   "address": "PLACE 36 A",
+   "lat": 1.336,
+   "lng": 103.836,
+   "post_count": 8,
+   "posts_sha": "ea7d3a07cadecd61",
+   "sentiment": {
+    "negative": 5,
+    "positive": 30,
+    "rated_comments": 14,
+    "score": 4.5
+   }
+  },
+  "8d92ff8d": {
+   "address": "PLACE 29 A",
+   "lat": 1.329,
+   "lng": 103.829,
+   "post_count": 6,
+   "posts_sha": "b3960bdc53a223dc",
+   "sentiment": {
+    "negative": 1,
+    "positive": 15,
+    "rated_comments": 10,
+    "score": 5.0
+   }
+  },
+  "8fd92466": {
+   "address": "PLACE 33 A",
+   "lat": 1.333,
+   "lng": 103.833,
+   "post_count": 9,
+   "posts_sha": "360acc973d23a510",
+   "sentiment": {
+    "negative": 6,
+    "positive": 23,
+    "rated_comments": 14,
+    "score": 4.0
+   }
+  },
+  "92217276": {
+   "address": "PLACE 5 A",
+   "lat": 1.305,
+   "lng": 103.80499999999999,
+   "post_count": 12,
+   "posts_sha": "04050a673fb73d77",
+   "sentiment": {
+    "negative": 3,
+    "positive": 29,
+    "rated_comments": 16,
+    "score": 4.5
+   }
+  },
+  "9238e8d7": {
+   "address": "PLACE 20 A",
+   "lat": 1.32,
+   "lng": 103.82,
+   "post_count": 4,
+   "posts_sha": "ca3b2ecd8e1e8237",
+   "sentiment": {
+    "negative": 0,
+    "positive": 14,
+    "rated_comments": 8,
+    "score": 5.0
+   }
+  },
+  "924daf1c": {
+   "address": "PLACE 11 A",
+   "lat": 1.311,
+   "lng": 103.81099999999999,
+   "post_count": 4,
+   "posts_sha": "7b5009166d56ca39",
+   "sentiment": {
+    "negative": 3,
+    "positive": 8,
+    "rated_comments": 5,
+    "score": 4.0
+   }
+  },
+  "98d342a7": {
+   "address": "PLACE 4 A",
+   "lat": 1.304,
+   "lng": 103.804,
+   "post_count": 10,
+   "posts_sha": "58f0788cf2d866d4",
+   "sentiment": {
+    "negative": 1,
+    "positive": 20,
+    "rated_comments": 13,
+    "score": 5.0
+   }
+  },
+  "9a97dd8a": {
+   "address": "PLACE 1 A",
+   "lat": 1.301,
+   "lng": 103.801,
+   "post_count": 3,
+   "posts_sha": "a19d3395d67a8fc1",
+   "sentiment": {
+    "negative": 1,
+    "positive": 9,
+    "rated_comments": 4,
+    "score": 4.5
+   }
+  },
+  "a76c47b7": {
+   "address": "PLACE 13 A",
+   "lat": 1.313,
+   "lng": 103.813,
+   "post_count": 7,
+   "posts_sha": "4030e532349d47cc",
+   "sentiment": {
+    "negative": 3,
+    "positive": 13,
+    "rated_comments": 8,
+    "score": 4.0
+   }
+  },
+  "a799ccfb": {
+   "address": "PLACE 31 A",
+   "lat": 1.331,
+   "lng": 103.831,
+   "post_count": 5,
+   "posts_sha": "524fc12a45b723f3",
+   "sentiment": {
+    "negative": 1,
+    "positive": 5,
+    "rated_comments": 4,
+    "score": 4.5
+   }
+  },
+  "aa42409b": {
+   "address": "PLACE 25 A",
+   "lat": 1.325,
+   "lng": 103.825,
+   "post_count": 8,
+   "posts_sha": "eecae4a821cec286",
+   "sentiment": {
+    "negative": 1,
+    "positive": 11,
+    "rated_comments": 9,
+    "score": 4.5
+   }
+  },
+  "b1c7ba16": {
+   "address": "PLACE 19 A",
+   "lat": 1.319,
+   "lng": 103.819,
+   "post_count": 8,
+   "posts_sha": "839c920cb382e9a1",
+   "sentiment": {
+    "negative": 2,
+    "positive": 25,
+    "rated_comments": 10,
+    "score": 4.5
+   }
+  },
+  "b6825b88": {
+   "address": "PLACE 24 A",
+   "lat": 1.324,
+   "lng": 103.824,
+   "post_count": 9,
+   "posts_sha": "3cc99f58b5e0ba07",
+   "sentiment": {
+    "negative": 5,
+    "positive": 19,
+    "rated_comments": 14,
+    "score": 4.0
+   }
+  },
+  "b7a671fb": {
+   "address": "PLACE 23 A",
+   "lat": 1.323,
+   "lng": 103.823,
+   "post_count": 5,
+   "posts_sha": "ebd92ce4d2d27efd",
+   "sentiment": {
+    "negative": 5,
+    "positive": 16,
+    "rated_comments": 7,
+    "score": 4.0
+   }
+  },
+  "b8c42cc2": {
+   "address": "PLACE 38 A",
+   "lat": 1.338,
+   "lng": 103.838,
+   "post_count": 6,
+   "posts_sha": "d90cd9faff4fe29e",
+   "sentiment": {
+    "negative": 8,
+    "positive": 8,
+    "rated_comments": 8,
+    "score": 3.0
+   }
+  },
+  "c7c49cac": {
+   "address": "PLACE 26 A",
+   "lat": 1.326,
+   "lng": 103.826,
+   "post_count": 11,
+   "posts_sha": "cdc36e76710b67d4",
+   "sentiment": {
+    "negative": 3,
+    "positive": 12,
+    "rated_comments": 11,
+    "score": 4.0
+   }
+  },
+  "ce762ccb": {
+   "address": "PLACE 8 A",
+   "lat": 1.308,
+   "lng": 103.80799999999999,
+   "post_count": 8,
+   "posts_sha": "c16def96f1e77f4b",
+   "sentiment": {
+    "negative": 4,
+    "positive": 17,
+    "rated_comments": 10,
+    "score": 4.0
+   }
+  },
+  "ef774b25": {
+   "address": "PLACE 30 A",
+   "lat": 1.33,
+   "lng": 103.83,
+   "post_count": 11,
+   "posts_sha": "56a41490d00da980",
+   "sentiment": {
+    "negative": 2,
+    "positive": 22,
+    "rated_comments": 12,
+    "score": 4.5
+   }
+  },
+  "f2743a03": {
+   "address": "PLACE 21 A",
+   "lat": 1.321,
+   "lng": 103.821,
+   "post_count": 9,
+   "posts_sha": "e2fbea32beae1324",
+   "sentiment": {
+    "negative": 3,
+    "positive": 20,
+    "rated_comments": 10,
+    "score": 4.5
+   }
+  },
+  "fa8a0c1f": {
+   "address": "PLACE 37 A",
+   "lat": 1.337,
+   "lng": 103.837,
+   "post_count": 10,
+   "posts_sha": "0e515c794e315802",
+   "sentiment": {
+    "negative": 7,
+    "positive": 18,
+    "rated_comments": 12,
+    "score": 4.0
+   }
+  }
+ },
+ "meta": {
+  "geocoded_count": 286,
+  "total_posts": 442
+ },
+ "order": [
+  "92217276",
+  "c7c49cac",
+  "ef774b25",
+  "6273c75a",
+  "5d210d38",
+  "fa8a0c1f",
+  "98d342a7",
+  "f2743a03",
+  "b6825b88",
+  "8fd92466",
+  "550e130c",
+  "18afacc5",
+  "1aec0d70",
+  "b1c7ba16",
+  "2311ff22",
+  "aa42409b",
+  "6e51bb74",
+  "74ae4276",
+  "ce762ccb",
+  "645809f0",
+  "a76c47b7",
+  "5f5733bd",
+  "3df8fd2b",
+  "6a48b1ff",
+  "3d92621b",
+  "1087f76d",
+  "21536619",
+  "8d92ff8d",
+  "b8c42cc2",
+  "16a9b8a1",
+  "3cd0da5a",
+  "b7a671fb",
+  "a799ccfb",
+  "06cd51f6",
+  "3d9d6103",
+  "924daf1c",
+  "9238e8d7",
+  "9a97dd8a",
+  "1e405d5b",
+  "03d64536"
+ ]
+}
