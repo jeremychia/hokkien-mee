@@ -336,20 +336,53 @@ def clean_query(query):
 # Same-line whitespace only: the scraper leaks the logged-in user's name onto
 # its own line above the text, and \s would glue it onto the stall name.
 _HKM_RE = re.compile(r"((?:[A-Z][\w'-]*[ \t]+){1,4})(?:HKM|Hkm)\b")
+# Words that can never begin a stall name, stripped from the front of a
+# candidate. Two groups:
+#  * closed-class English words (pronouns, prepositions, conjunctions,
+#    auxiliary verbs, adverbs, greetings): a fixed, small set, so listing all
+#    of them is a rule rather than a patch for the words seen so far. Check a
+#    word against the stall names before adding it: "You" is a pronoun but
+#    "You Fu" is a real stall, so "you" is deliberately absent;
+#  * open-class words that describe the noodles rather than name a stall.
 _HKM_FILLER = {
-    "the", "this", "that", "a", "an", "my", "his", "her", "our", "their",
-    "your", "its", "another", "any", "some", "one", "every", "best", "good",
-    "great", "nice", "delicious", "yummy", "tried", "huge", "born", "first",
-    "last", "singapore", "spanish", "wet", "dry", "fried", "complimentary",
-    "spicy", "crispy",
+    # determiners / pronouns
+    "the", "this", "that", "these", "those", "a", "an", "my", "his", "her",
+    "our", "their", "your", "its", "it's", "it", "i", "we", "he", "she",
+    "they", "me", "us", "another", "any", "some", "one", "every", "all", "both",
+    "more", "most", "other", "such",
+    # prepositions / conjunctions
+    "in", "on", "at", "to", "for", "of", "from", "with", "by", "about", "after",
+    "before", "near", "and", "or", "but", "so", "if", "when", "while", "because",
+    # auxiliary verbs
+    "is", "are", "was", "were", "be", "been", "am", "do", "does", "did", "have",
+    "has", "had", "can", "cannot", "could", "will", "would", "should", "may",
+    "might", "must", "make",
+    # adverbs / greetings
+    "definitely", "really", "very", "also", "just", "still", "even", "only",
+    "always", "never", "maybe", "probably", "actually", "hello", "hi", "hey",
+    "fellow",
+    # verbs that precede a dish: "Having HKM", "Ordered HKM"
+    "having", "ordered", "need", "tried", "trying", "try", "eating", "ate",
+    "went", "going", "love", "loved", "want", "wanted",
+    # adjectives / descriptions
+    "best", "good", "great", "nice", "delicious", "yummy", "huge", "born",
+    "first", "last", "singapore", "spanish", "wet", "dry", "fried",
+    "complimentary", "spicy", "crispy",
+}
+# Not a stall if nothing but these remains after the filler is stripped.
+_HKM_GENERIC = {
+    "worst", "tallest", "top", "standard", "street", "food", "court", "centre",
+    "center", "hawker", "chinese", "breakfast", "consistent", "michelin",
+    "presentation", "new", "damn", "high", "sg", "ai", "xd",
 }
 
 
 def hkm_stall_names(text):
     """Stall names written as '<Name> HKM', as '<Name> Hokkien Mee'.
 
-    Leading filler ("This", "Best", "The") is dropped; if nothing is left it
-    was a generic phrase, not a stall.
+    Leading filler ("This", "Best", "Definitely") is dropped. If nothing is
+    left, or only generic description remains ("Food Court", "Standard"), it
+    was a sentence fragment, not a stall.
     """
     names = []
     for m in _HKM_RE.finditer(text):
@@ -358,6 +391,10 @@ def hkm_stall_names(text):
             words.pop(0)
         if not words:
             continue
+        if all(w.casefold() in _HKM_GENERIC for w in words):
+            continue
+        if sum(ch.isalpha() for ch in "".join(words)) < 2:
+            continue  # a lone letter ("U") is not a name
         name = " ".join(words) + " Hokkien Mee"
         if 5 < len(name) < 60 and name not in names:
             names.append(name)
