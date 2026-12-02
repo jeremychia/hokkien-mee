@@ -24,6 +24,17 @@ class Rank(unittest.TestCase):
         self.assertEqual([(i.name, i.post_count) for i in out],
                          [("AhJie Hokkien Mee", 3), ("Ah Huat Hokkien Mee", 1)])
 
+    def test_folds_spacing_and_punctuation_variants_of_one_stall(self):
+        ms = [
+            unresolved("a", "AhJie Hokkien Mee"),
+            unresolved("b", "Ah Jie Hokkien Mee"),
+            unresolved("c", "Ah-Jie Hokkien Mee"),
+            unresolved("d", "Ah Huat Hokkien Mee"),
+        ]
+        out = rank_unresolved(ms, {})
+        self.assertEqual([i.post_count for i in out], [3, 1])
+        self.assertIn(out[0].name, {"AhJie Hokkien Mee", "Ah Jie Hokkien Mee", "Ah-Jie Hokkien Mee"})
+
     def test_ignores_resolved_and_candidate_less_mentions(self):
         ms = [
             build_mention("r", ["x"], (1.0, 2.0, "x", "ADDR")),

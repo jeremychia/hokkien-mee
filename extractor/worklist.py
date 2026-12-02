@@ -27,7 +27,10 @@ class WorkItem:
 
 
 def _norm(name: str) -> str:
-    return re.sub(r"\s+", " ", name).strip().casefold()
+    """Grouping key: ignores case, spacing and hyphens/apostrophes, so
+    "AhJie", "Ah Jie" and "Ah-Jie" count as one stall. Used only to group;
+    the name shown is always a spelling that really appeared."""
+    return re.sub(r"[\s\-'’]+", "", name).casefold()
 
 
 def rank_unresolved(
