@@ -542,10 +542,29 @@ class CandidateTiers(NamedTuple):
     inferred: List[str]
 
 
-def extract_candidate_tiers(post):
-    """Extract place-name candidates from a `Post`, split into trust tiers.
+EXPLICIT = "explicit"
+INFERRED = "inferred"
 
-    Within the explicit tier, candidates are ordered most to least specific:
+# Where in the post a candidate came from.
+SOURCE_TEXT = "text"  # matched from the post's own text
+SOURCE_CHECKIN = "checkin"  # the Facebook check-in location field
+SOURCE_COMMENT = "comment"  # an address-shaped clue in a comment
+SOURCE_GUESS = "guess"  # inferred from the post text (known name / "X HKM")
+
+
+class Candidate(NamedTuple):
+    """One location candidate and where it came from."""
+
+    text: str
+    tier: str  # EXPLICIT or INFERRED
+    source: str  # SOURCE_*
+
+
+def extract_candidates(post):
+    """Extract place-name candidates from a `Post`, each with its provenance.
+
+    Returns `Candidate`s in the order they should be tried: explicit first,
+    then inferred. Within the explicit tier, most to least specific:
       1. Singapore 6-digit postal code
       2. Block/Blk + street address
       3. Hawker centre / food court name
@@ -559,7 +578,6 @@ def extract_candidate_tiers(post):
     """
     text = post.text
     location = post.checkin
-    explicit = []
 
     # Apply location overrides to Facebook check-in location field
     if location:
@@ -568,30 +586,30 @@ def extract_candidate_tiers(post):
             location = processed_location
 
     # Extract from post text (highest priority)
-    _extract_from_text(text, explicit)
+    from_text = []
+    _extract_from_text(text, from_text)
 
     # Facebook check-in location field
-    if location:
-        explicit.append(location)
+    from_checkin = [location] if location else []
 
     # Extract from comments (lower priority — after the post's own candidates).
     # Kept apart from the post's so the stricter comment rule can be applied.
     comment_texts = [c.text for c in post.comments]  # already cleaned by parse_post
-    comment_explicit = []
+    from_comments = []
     for comment_text in comment_texts:
         if comment_text:
-            _extract_from_text(comment_text, comment_explicit)
+            _extract_from_text(comment_text, from_comments)
 
     # Guessed names come from the post only. A comment naming a stall or area
     # (even one we can expand to a curated address) is usually recommending or
     # comparing it, so comments contribute no inferred candidates at all.
-    inferred = _name_guesses(text)
+    guesses = _name_guesses(text)
 
     # Deduplicate across both tiers, keeping each name in the highest tier
-    # it appears in, and apply the manual overrides.
+    # (and the first source) it appears in, and apply the manual overrides.
     seen = set()
 
-    def clean(raw, from_comment=False):
+    def clean(raw, tier, source):
         unique = []
         for c in raw:
             processed = apply_location_overrides(c, _OVERRIDES)
@@ -600,19 +618,31 @@ def extract_candidate_tiers(post):
             # Checked on the final candidate (after overrides) and before it
             # claims a slot in `seen`, so a rejected comment name cannot block
             # the same name from a later tier of the post itself.
-            if from_comment and not _is_address_shaped(processed):
+            if source == SOURCE_COMMENT and not _is_address_shaped(processed):
                 continue
             key = processed.lower().strip()
             if key not in seen:
                 seen.add(key)
-                unique.append(processed)
+                unique.append(Candidate(processed, tier, source))
         return unique
 
-    explicit_clean = clean(explicit) + clean(comment_explicit, from_comment=True)
-    return CandidateTiers(explicit_clean, clean(inferred))
+    return (
+        clean(from_text, EXPLICIT, SOURCE_TEXT)
+        + clean(from_checkin, EXPLICIT, SOURCE_CHECKIN)
+        + clean(from_comments, EXPLICIT, SOURCE_COMMENT)
+        + clean(guesses, INFERRED, SOURCE_GUESS)
+    )
+
+
+def extract_candidate_tiers(post):
+    """The candidate strings of `extract_candidates`, split into trust tiers."""
+    cands = extract_candidates(post)
+    return CandidateTiers(
+        [c.text for c in cands if c.tier == EXPLICIT],
+        [c.text for c in cands if c.tier == INFERRED],
+    )
 
 
 def extract_location_candidates(post):
     """All candidates, explicit first and then inferred, as one flat list."""
-    tiers = extract_candidate_tiers(post)
-    return tiers.explicit + tiers.inferred
+    return [c.text for c in extract_candidates(post)]
