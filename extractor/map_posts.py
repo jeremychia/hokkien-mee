@@ -44,10 +44,6 @@ OUTPUT_MENTIONS = "output/derived/mentions.jsonl"
 CSS_FILE = os.path.join(os.path.dirname(__file__), "map.css")
 
 
-# Centre of Singapore for default map view
-SG_CENTRE = [1.3521, 103.8198]
-
-
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
