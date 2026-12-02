@@ -5,6 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
 
 from locations import hkm_stall_names  # noqa: E402
+from tests.helpers import make_post  # noqa: E402
 
 
 class HkmStallNames(unittest.TestCase):
@@ -31,7 +32,7 @@ class HkmStallNames(unittest.TestCase):
     def test_wired_into_candidate_extraction(self):
         from locations import extract_location_candidates
 
-        post = {"text": "Big Fat Boy HKM again", "location": "", "comments": []}
+        post = make_post("Big Fat Boy HKM again")
         self.assertIn("Big Fat Boy Hokkien Mee", extract_location_candidates(post))
 
 

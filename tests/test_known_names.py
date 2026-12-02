@@ -5,6 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
 
 from locations import make_name_finder  # noqa: E402
+from tests.helpers import make_post  # noqa: E402
 
 
 class KnownNames(unittest.TestCase):
@@ -33,13 +34,10 @@ class KnownNames(unittest.TestCase):
         self.assertEqual(make_name_finder([])("anything"), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class WiredIntoExtraction(unittest.TestCase):
     def _post(self, text):
-        return {"text": text, "location": "", "comments": []}
+        return make_post(text)
 
     def test_known_name_in_plain_text_now_yields_its_curated_address(self):
         from locations import extract_location_candidates
@@ -63,11 +61,11 @@ class NameGuessesNeverOutrankExplicitData(unittest.TestCase):
     def test_checkin_is_tried_before_inferred_names(self):
         from locations import extract_location_candidates
 
-        post = {
-            "text": "Shiok HKM was great today",
-            "location": "Golden Mile Food Centre",
-            "comments": [],
-        }
+        post = make_post("Shiok HKM was great today", "Golden Mile Food Centre")
         got = extract_location_candidates(post)
         self.assertIn("Shiok Hokkien Mee", got)
         self.assertLess(got.index("Golden Mile Food Centre"), got.index("Shiok Hokkien Mee"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -122,7 +122,7 @@ class LeakedAgeLabel(unittest.TestCase):
     def test_location_extraction_no_longer_sees_the_label(self):
         from locations import extract_location_candidates
 
-        post = {"text": "", "location": "", "comments": [{"text": "4w Bedok blk 69?"}]}
+        post = parse_post(dict(ParsePost.RAW, text="", location="", comments=[{"text": "4w Bedok blk 69?"}]))
         self.assertFalse([c for c in extract_location_candidates(post) if c.startswith("4w")])
 
 

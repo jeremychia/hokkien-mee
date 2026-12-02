@@ -30,7 +30,7 @@ from geocoding import (
 )
 from locations import extract_location_candidates
 from mentions import build_mention, with_canonical_places, write_mentions
-from posts import make_post_key
+from posts import parse_post
 from site_builder import build_site
 
 # ---------------------------------------------------------------------------
@@ -56,8 +56,8 @@ def main():
     with open(INPUT_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    posts = data.get("posts", data) if isinstance(data, dict) else data
-    print(f"Loaded {len(posts)} posts from {INPUT_FILE}")
+    raw_posts = data.get("posts", data) if isinstance(data, dict) else data
+    print(f"Loaded {len(raw_posts)} posts from {INPUT_FILE}")
 
     # Authenticate with OneMap
     print("Authenticating with OneMap...")
@@ -74,36 +74,37 @@ def main():
     geocoded = []
     mentions = []
     skipped = 0
-    for i, post in enumerate(posts):
-        post_id = post.get("post_id", "?")
+    for i, raw in enumerate(raw_posts):
+        post = parse_post(raw)  # the one place raw scraper dicts become typed
+        post_id = post.post_id or "?"
         candidates = extract_location_candidates(post)
 
         if not candidates:
             skipped += 1
-            mentions.append(build_mention(make_post_key(post), candidates, None))
+            mentions.append(build_mention(post.key, candidates, None))
             continue
 
         result = geocode_post(post, token, cache)
-        mentions.append(build_mention(make_post_key(post), candidates, result))
+        mentions.append(build_mention(post.key, candidates, result))
         if result:
             lat, lng, query, address = result
             geocoded.append({
-                "post": post,
+                "post": raw,  # site_builder still reads the raw dict (migrated next)
                 "lat": lat,
                 "lng": lng,
                 "query": query,
                 "address": address,
             })
-            print(f"  ✓ [{i+1}/{len(posts)}] {post_id}: {query} → {address}")
+            print(f"  ✓ [{i+1}/{len(raw_posts)}] {post_id}: {query} → {address}")
         else:
-            print(f"  ✗ [{i+1}/{len(posts)}] {post_id}: no match for {candidates[:2]}")
+            print(f"  ✗ [{i+1}/{len(raw_posts)}] {post_id}: no match for {candidates[:2]}")
 
     # Save cache and the per-post decisions
     save_cache(cache)
     os.makedirs(os.path.dirname(OUTPUT_MENTIONS), exist_ok=True)
     write_mentions(OUTPUT_MENTIONS, with_canonical_places(mentions))
 
-    print(f"\nGeocoded: {len(geocoded)}/{len(posts)} posts ({skipped} had no location info)")
+    print(f"\nGeocoded: {len(geocoded)}/{len(raw_posts)} posts ({skipped} had no location info)")
 
     if not geocoded:
         print("No posts could be geocoded. Nothing to map.")
@@ -111,7 +112,7 @@ def main():
 
     # Build and save site
     print("\nBuilding map...")
-    html, full_data = build_site(geocoded, len(posts))
+    html, full_data = build_site(geocoded, len(raw_posts))
 
     os.makedirs(os.path.dirname(OUTPUT_MAP), exist_ok=True)
     with open(OUTPUT_MAP, "w", encoding="utf-8") as f:

@@ -10,7 +10,6 @@ import os
 import re
 from typing import List, NamedTuple
 
-from posts import clean_comment_text
 
 
 def load_location_overrides():
@@ -490,7 +489,7 @@ class CandidateTiers(NamedTuple):
 
 
 def extract_candidate_tiers(post):
-    """Extract place-name candidates from a post, split into trust tiers.
+    """Extract place-name candidates from a `Post`, split into trust tiers.
 
     Within the explicit tier, candidates are ordered most to least specific:
       1. Singapore 6-digit postal code
@@ -501,8 +500,8 @@ def extract_candidate_tiers(post):
       6. Facebook check-in location field
       7. Location clues from comments (lower priority)
     """
-    text = post.get("text", "")
-    location = post.get("location", "")
+    text = post.text
+    location = post.checkin
     explicit = []
 
     # Apply location overrides to Facebook check-in location field
@@ -519,9 +518,7 @@ def extract_candidate_tiers(post):
         explicit.append(location)
 
     # Extract from comments (lower priority — appended after post candidates)
-    comment_texts = [
-        clean_comment_text(c, post.get("author", "")) for c in post.get("comments", [])
-    ]
+    comment_texts = [c.text for c in post.comments]  # already cleaned by parse_post
     for comment_text in comment_texts:
         if comment_text:
             _extract_from_text(comment_text, explicit)

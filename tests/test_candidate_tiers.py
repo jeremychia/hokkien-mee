@@ -1,4 +1,3 @@
-import json
 import os
 import sys
 import unittest
@@ -11,8 +10,7 @@ import locations  # noqa: E402
 from locations import extract_candidate_tiers, extract_location_candidates  # noqa: E402
 
 
-def post(text="", location="", comments=()):
-    return {"text": text, "location": location, "comments": [{"text": c} for c in comments]}
+from tests.helpers import load_fixture_posts, make_post as post  # noqa: E402
 
 
 class Tiers(unittest.TestCase):
@@ -36,9 +34,7 @@ class Tiers(unittest.TestCase):
     def test_explicit_tier_is_exactly_what_extraction_gave_before_guessing_existed(self):
         # Inferred sources may only ever ADD a second tier; they must not
         # change a single explicit candidate.
-        with open(os.path.join(HERE, "fixtures", "posts_sample.json"), encoding="utf-8") as f:
-            posts = json.load(f)
-        for i, p in enumerate(posts):
+        for i, p in enumerate(load_fixture_posts()):
             with mock.patch.object(locations, "_name_guesses", lambda text: []):
                 without = extract_location_candidates(p)
             self.assertEqual(extract_candidate_tiers(p).explicit, without, f"post #{i}")
