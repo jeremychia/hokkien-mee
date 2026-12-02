@@ -449,13 +449,17 @@ def extract_comments_for_post(context, post, debug=False):
                     cAuthor.toLowerCase(), 'like', 'reply', 'share',
                     'top contributor', 'follow', 'following',
                     'all-star contributor', 'new member',
-                    'rising star', 'group expert', 'moderator', 'admin',
+                    'rising star', 'rising contributor', 'group expert',
+                    'moderator', 'admin', 'author',
                 ]);
+                // The comment's age link ("4w") is also a [dir=auto] element; its
+                // value is already captured cleanly as `timestamp` from the aria-label.
+                const cAgeLabel = /^\\d{1,2}\\s?[mhdwy]$/;
 
                 for (const el of cTextEls) {
                     const t = el.innerText.trim();
                     if (!t || t.length <= 1) continue;
-                    if (cSkipLower.has(t.toLowerCase())) continue;
+                    if (cSkipLower.has(t.toLowerCase()) || cAgeLabel.test(t)) continue;
                     if (cSeen.has(t)) continue;
                     cSeen.add(t);
                     cParts.push(t);
@@ -813,13 +817,17 @@ def extract_posts_from_page(page, debug=False):
                         cAuthor.toLowerCase(), 'like', 'reply', 'share',
                         'top contributor', 'follow', 'following',
                         'all-star contributor', 'new member',
-                        'rising star', 'group expert', 'moderator', 'admin',
+                        'rising star', 'rising contributor', 'group expert',
+                        'moderator', 'admin', 'author',
                     ]);
+                    // The comment's age link ("4w") is also a [dir=auto] element; its
+                    // value is already captured cleanly as `timestamp` from the aria-label.
+                    const cAgeLabel = /^\\d{1,2}\\s?[mhdwy]$/;
 
                     for (const el of cTextEls) {
                         const t = el.innerText.trim();
                         if (!t || t.length <= 1) continue;
-                        if (cSkipLower.has(t.toLowerCase())) continue;
+                        if (cSkipLower.has(t.toLowerCase()) || cAgeLabel.test(t)) continue;
                         if (cSeen.has(t)) continue;
                         cSeen.add(t);
                         cParts.push(t);
