@@ -1,0 +1,440 @@
+"""Location extraction: turn a post into a list of place-name candidates.
+
+Pure text processing — no network access. Combines Facebook check-ins,
+postal codes, addresses, hawker-centre names and curated aliases/overrides.
+Geocoding the candidates lives in geocoding.py.
+"""
+
+import json
+import os
+import re
+
+
+def load_location_overrides():
+    """Load manual location overrides from JSON file."""
+    override_file = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    try:
+        with open(override_file, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        # Create default override file if it doesn't exist
+        default_overrides = {
+            "merges": {},
+            "renames": {},
+            "excludes": []
+        }
+        with open(override_file, 'w', encoding='utf-8') as f:
+            json.dump(default_overrides, f, indent=2)
+        print(f"Created default location override file: {override_file}")
+        return default_overrides
+    except json.JSONDecodeError as e:
+        print(f"Error parsing location overrides: {e}")
+        return {"merges": {}, "renames": {}, "excludes": []}
+
+
+def apply_location_overrides(location, overrides):
+    """Apply manual location overrides."""
+    if not location:
+        return location
+    
+    # Skip excluded locations
+    if location in overrides.get('excludes', []):
+        return None
+    
+    # Apply renames first
+    if location in overrides.get('renames', {}):
+        location = overrides['renames'][location]
+    
+    # Apply merges (redirect to canonical location)
+    if location in overrides.get('merges', {}):
+        location = overrides['merges'][location]
+    
+    return location
+
+
+# Load manual overrides and merge with existing aliases
+_OVERRIDES = load_location_overrides()
+
+
+# Known location aliases — map colloquial/variant names to canonical geocodable names
+LOCATION_ALIASES = {
+    # Manual merges from override file (highest priority)
+    **_OVERRIDES.get('merges', {}),
+    # Hawker centres / markets — colloquial → canonical
+    "tiong bahru food market": "Tiong Bahru Market",
+    "old airport market": "Old Airport Road Food Centre",
+    "old airport road market": "Old Airport Road Food Centre",
+    "berseh hawker centre": "Berseh Food Centre",
+    "berseh hawker center": "Berseh Food Centre",
+    "smith street market & hawker center": "Chinatown Complex",
+    "smith street market and hawker center": "Chinatown Complex",
+    "smith street market": "Chinatown Complex",
+    "mayflower hawker centre": "Mayflower food Center",
+    "mayflower hawker center": "Mayflower food Center",
+    "mayflower food center": "Mayflower food Center",
+    "mayflower food centre": "Mayflower food Center",
+    "mayflower hawker ctr": "Mayflower food Center",
+    # Area names → specific food venues (area names alone are too vague to geocode correctly)
+    "golden mile": "golden mile food centre",
+    "tiong bahru": "tiong bahru market",
+    "chinatown": "050335",  # Chinatown Complex postal code
+    "holland village": "44 holland drive",  # Holland Drive Market & Food Centre
+    "beauty world": "588177",  # Beauty World Centre postal code (digit query bypasses whitelist)
+    "beauty world centre": "588177",
+    "newton": "newton food center",
+    "tanjong pagar": "081006",  # Tanjong Pagar Plaza postal code
+    # Known stall → address mappings (stalls not indexed on geocoders)
+    "kim keat hokkien mee": "511 Bishan Street 13",
+    "kim keat hokkien mee - official": "511 Bishan Street 13",
+    "ahjie hokkien mee": "7 Lorong 8 Toa Payoh",
+    "ah ong hokkien mee": "4 Lorong 7 Toa Payoh",
+    "chuan fried hokkien prawn mee": "80 Circuit Road",  # unit # breaks OneMap
+    "chuan fried hokkien prawn mee 川炒福建虾面": "80 Circuit Road",
+    "shiok hokkien mee": "588177",  # Beauty World Centre (digit query bypasses whitelist)
+    "ho ji fried hokkien prawn noodles": "Mayflower food Center",
+    "big fat boy fried hokkien mee": "352 Clementi Avenue 2",
+    "bedok 69 hokkien mee": "69 Bedok South Avenue 3",
+    "uncle peter hokkien mee": "216 Bedok North Street 1",
+    "ah huat hokkien prawn mee": "216 Bedok North Street 1",
+    "old airport hawker ctr": "Old Airport Road Food Centre",
+    "old airport hawker centre": "Old Airport Road Food Centre",
+    "old airport hawker center": "Old Airport Road Food Centre",
+    "ah hak fish soup": "69 Bedok South Avenue 3",
+    "sheng cheng char kway teow": "665 Buffalo Road",
+    "yong heng hokkien mee": "155 Bukit Batok Street 11",
+    "hokkien man hokkien mee": "18 lorong 7 toa payoh",
+    # Stalls added from backfill geocoding failures
+    "tian tian lai fried hokkien mee": "127 Lorong 1 Toa Payoh",
+    "hong heng fried sotong prawn mee": "Tiong Bahru Market",
+    "hong heng hkm tiong bahru market": "Tiong Bahru Market",
+    "tian seng fried hokkien mee": "79A Circuit Road",
+    "chuan hokkien mee": "80 Circuit Road",
+    "hup seng hokkien mee": "505 Jurong West Street 52",
+    "com hokkien mee": "44 Owen Road",
+    "enjoy eating house and bar": "462 Crawford Lane",
+    "enjoy eating house": "462 Crawford Lane",
+    # Venue aliases (& character, parentheses break geocoders)
+    "tampines st 82 blk 844 kopitiam": "844 Tampines Street 82",
+    "clementi mall food court": "3155 Commonwealth Avenue West",
+    "clementi ave 2 food centre & market": "clementi avenue 2 food centre",
+    "bukit timah market & food centre": "bukit timah food centre",
+    "north bridge rd hawker centre": "north bridge road food centre",
+    "hainanese village centre (lorong ah soo market)": "105 hougang avenue 1",
+    "hainanese village centre": "105 hougang avenue 1",
+    "fortune centre 金隆大廈, 190 middle road": "190 middle road",
+    "bedok interchange food center": "bedok interchange hawker centre",
+    "redhill hawker center": "redhill food centre",
+    "tao payoh lorong 6 block 51": "310051",
+    "bedok south avenue 3 block 69": "69 bedok south avenue 3",
+    "mayflower market and hawker centre": "Mayflower food Center",
+    "mayflower market & hawker centre": "Mayflower food Center",
+    "mayflower market and food centre": "Mayflower food Center",
+    "mayflower market & food centre": "Mayflower food Center",
+}
+
+# Common Singapore abbreviations used in posts
+SG_ABBREVIATIONS = {
+    "amk": "Ang Mo Kio",
+    "tpy": "Toa Payoh",
+    "cck": "Choa Chu Kang",
+    "jw": "Jurong West",
+    "je": "Jurong East",
+    "bb": "Bukit Batok",
+    "bt": "Bukit",
+    "bm": "Bukit Merah",
+    "bp": "Bukit Panjang",
+}
+
+
+
+# ---------------------------------------------------------------------------
+# Query cleaning
+# ---------------------------------------------------------------------------
+def clean_query(query):
+    """Generate cleaned variations of a query for better geocoding."""
+    variations = []
+    q = query.strip()
+
+    # Check alias first (exact match on raw input)
+    alias = LOCATION_ALIASES.get(q.lower())
+    if alias:
+        variations.append(alias)
+
+    # Also check alias on ASCII-stripped version (for "Chuan Fried Hokkien Prawn Mee 川炒…")
+    q_ascii = re.sub(r'[^\x00-\x7F]+', ' ', q).strip()
+    q_ascii = re.sub(r'[.\-]+$', '', q_ascii).strip()  # strip trailing dots/dashes
+    q_ascii = re.sub(r'\s+', ' ', q_ascii).strip()
+    if q_ascii and q_ascii.lower() != q.lower():
+        alias_ascii = LOCATION_ALIASES.get(q_ascii.lower())
+        if alias_ascii and alias_ascii not in variations:
+            variations.append(alias_ascii)
+
+    # Iteratively strip leading junk words (handles chained artifacts like
+    # "ny times I reached Old Airport market" → "Old Airport market")
+    _JUNK = (
+        r'the|a|an|my|this|that|one|of|ny|at|in|I|to|very|towards|from|'
+        r'no one|only|just|every|many|some|few|have|had|has|went|'
+        r'go|going|was|been|am|is|are|tried|known|times|reached|'
+        r'like|love|stall|place|spot'
+    )
+    prev = None
+    while prev != q:
+        prev = q
+        q = re.sub(rf'^(?:{_JUNK})\s+', '', q, flags=re.I).strip()
+
+    # Filter false positives — generic phrases that aren't locations
+    if not q or len(q) < 4:
+        return variations
+    if re.search(r'\b(?:goal|say in|stay in|known place|have a say|better$|worse$|not very clean$)\b', q, re.I):
+        return variations
+    # Reject standalone generic terms
+    if q.lower() in {
+        'coffeeshop', 'coffee shop', 'market', 'food court', 'foodcourt',
+        'food centre', 'food center', 'hawker', 'hawker centre',
+        'hawker center', 'market and hawker centre', 'new hawker centre',
+        'stall', 'kopitiam', 'eating house', 'food house',
+    }:
+        return variations
+
+    variations.append(q)
+
+    # Check alias after cleaning too
+    alias2 = LOCATION_ALIASES.get(q.lower())
+    if alias2 and alias2 not in variations:
+        variations.append(alias2)
+
+    # Strip Chinese characters
+    ascii_only = re.sub(r'[^\x00-\x7F]+', ' ', q).strip()
+    ascii_only = re.sub(r'\s+', ' ', ascii_only).strip().rstrip('.')
+    if ascii_only and ascii_only != q and len(ascii_only) > 3:
+        variations.append(ascii_only)
+
+    # Strip trailing " - Official" or similar
+    no_suffix = re.sub(r'\s*[-–]\s*Official\s*$', '', q, flags=re.I).strip()
+    if no_suffix != q and no_suffix:
+        variations.append(no_suffix)
+
+    # S-11 prefix removal
+    s11_match = re.match(r'S-?11\s+(.+)', q, re.I)
+    if s11_match:
+        variations.append(s11_match.group(1))
+
+    # Split on " at " — try the location part after the preposition
+    if ' at ' in q.lower():
+        idx = q.lower().index(' at ')
+        after = q[idx + 4:].strip()
+        if after and len(after) > 5:
+            variations.append(after)
+            a_alias = LOCATION_ALIASES.get(after.lower())
+            if a_alias:
+                variations.append(a_alias)
+            # Expand abbreviations in the 'after' part too
+            after_words = after.split()
+            exp_after = []
+            changed_a = False
+            for w in after_words:
+                exp = SG_ABBREVIATIONS.get(w.lower())
+                if exp:
+                    exp_after.append(exp)
+                    changed_a = True
+                else:
+                    exp_after.append(w)
+            if changed_a:
+                variations.append(' '.join(exp_after))
+
+    # Strip "Coffee Shop"/"Coffeeshop" suffix (confuses address geocoding)
+    no_cs = re.sub(r'\s*(?:coffee\s*shop|coffeeshop)\s*$', '', q, flags=re.I).strip()
+    if no_cs != q and no_cs and len(no_cs) > 5:
+        variations.append(no_cs)
+
+    # Strip trailing stall numbers ("80 Circuit Road 27" → "80 Circuit Road")
+    no_stall = re.sub(r'\s+#?\d{1,2}\s*$', '', q).strip()
+    if no_stall != q and no_stall and len(no_stall) > 5:
+        variations.append(no_stall)
+
+    # Try without "Blk"/"Block" prefix
+    no_blk = re.sub(r'^(?:Blk|Block)\s+', '', q, flags=re.I).strip()
+    if no_blk != q and no_blk:
+        variations.append(no_blk)
+
+    # Expand common Singapore abbreviations (AMK → Ang Mo Kio, etc.)
+    words = q.split()
+    expanded_words = []
+    changed = False
+    for w in words:
+        exp = SG_ABBREVIATIONS.get(w.lower())
+        if exp:
+            expanded_words.append(exp)
+            changed = True
+        else:
+            expanded_words.append(w)
+    if changed:
+        variations.append(' '.join(expanded_words))
+
+    # Add "Singapore" suffix if not present
+    if 'singapore' not in q.lower():
+        variations.append(q + ' Singapore')
+
+    # Deduplicate while preserving order
+    seen = set()
+    unique = []
+    for v in variations:
+        key = v.lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(v)
+
+    return unique
+
+
+# ---------------------------------------------------------------------------
+# Location extraction from post text
+# ---------------------------------------------------------------------------
+def _extract_from_text(text, candidates):
+    """Extract location candidates from a block of text (post or comment)."""
+    # 1. Singapore postal codes (6 digits, typically starting with 0-8)
+    text_no_urls = re.sub(r'https?://\S+', '', text)
+    postal_codes = re.findall(
+        r'(?:singapore\s*)?(\d{6})\b', text_no_urls, re.I
+    )
+    for pc in postal_codes:
+        if pc[0] in '012345678' and not pc.startswith('000'):
+            candidates.append(pc)
+
+    # 2. Block + street address patterns
+    _ROAD_SUFFIX = (
+        r'(?:street|st|ave|avenue|road|rd|drive|dr|cres|crescent|walk|way|'
+        r'lane|lor|lorong|close|terrace|link|central|north|south|east|west)'
+    )
+    _AREA_NAMES = (
+        r'(?:ang mo kio|tampines|bedok|toa payoh|geylang|hougang|jurong|'
+        r'bukit|serangoon|yishun|woodlands|clementi|pasir|circuit|owen|'
+        r'adam|beach|smith|marine|kelantan|jalan|anchorvale|sengkang|'
+        r'punggol|bishan|commonwealth|queenstown|bendemeer|kallang|'
+        r'whampoa|balestier|novena|telok|changi|simei|kembangan|'
+        r'aljunied|mountbatten|macpherson|paya|upper|lower)'
+    )
+    block_patterns = [
+        # "Blk 308C Punggol Walk" or "Block 304, Woodlands Street 31"
+        rf'(?:blk|block)\s*(\d+[A-Za-z]?[\s,]+[A-Za-z\s]+{_ROAD_SUFFIX}(?:\s+\d+)?)',
+        # "290 Jalan Besar", "31 Jalan Kukoh" — "Jalan X" where X isn't a road suffix
+        r'(\d+[A-Za-z]?\s+[Jj]alan\s+[A-Za-z]+(?:\s+[A-Za-z]+)?)',
+        # "828 Tampines Ave 3" — number-first with known area name
+        rf'(\d+[A-Za-z]?\s+{_AREA_NAMES}\s*{_ROAD_SUFFIX}?(?:\s+\d+)?)',
+        # Standalone street address: "31 Kelantan Lane", "68 Geylang Bahru"
+        rf'(\d+[A-Za-z]?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+{_ROAD_SUFFIX})',
+    ]
+    for pat in block_patterns:
+        for m in re.findall(pat, text, re.I):
+            addr = re.sub(r'\s+', ' ', m).strip()
+            addr = re.split(r'[.!?\n]', addr)[0].strip().rstrip(',')
+            if len(addr) > 5:
+                candidates.append(addr)
+
+    # 3. Named hawker centres / food courts / markets / coffeeshops
+    hawker_patterns = [
+        r'([A-Z][\w\s\'\-]{2,30}(?:hawker\s*cent(?:re|er)|food\s*cent(?:re|er)|food\s*court|food\s*house|eating\s*house|market(?:\s*(?:&|and)\s*(?:food\s*cent(?:re|er)|hawker(?:\s*cent(?:re|er))?))?|coffee\s*shop|coffeeshop|kopitiam))',
+        r'((?:hawker\s*cent(?:re|er)|food\s*cent(?:re|er)|food\s*court)\s+[A-Z][\w\s\'\-]+)',
+        # "hawker Ctr" abbreviation
+        r'([A-Z][\w\s\'\-]{2,30}(?:hawker\s*ctr))',
+    ]
+    for pat in hawker_patterns:
+        matches = re.findall(pat, text, re.I)
+        for m in matches:
+            name = re.sub(r'\s+', ' ', m).strip()
+            name = re.sub(r'^(?:at|in|the|a|an|of|or|my|this|from)\s+', '', name, flags=re.I).strip()
+            if len(name) > 5 and len(name) < 80:
+                candidates.append(name)
+
+    # 4. Known area / neighbourhood names — "Beauty World", "Bukit Batok", etc.
+    area_pattern = re.findall(
+        r'\b(Beauty\s+World|Holland\s+Village|Tiong\s+Bahru|'
+        r'Golden\s+Mile|Tanjong\s+Pagar|Telok\s+Ayer|'
+        r'Chinatown|Geylang\s+Serai|Little\s+India|'
+        r'Bugis|Lavender|Bencoolen|Novena|Newton)\b',
+        text, re.I
+    )
+    for area in area_pattern:
+        candidates.append(area.strip())
+
+    # 5. Named stalls — proper-noun-like names before "Hokkien Mee" etc.
+    stall_patterns = re.findall(
+        r'((?:[A-Z][\w\'-]*\s+){1,4}(?:Fried\s+)?(?:Hokkien|Prawn)[\w\s\']*(?:Mee|Noodle|Mie)s?)',
+        text,
+    )
+    for m in stall_patterns:
+        name = re.sub(r'\s+', ' ', m).strip()
+        generic = {
+            'hokkien mee', 'fried hokkien mee', 'hkm', 'hokkien mie',
+            'the hokkien mee', 'a hokkien mee', 'my hokkien mee',
+            'this hokkien mee', 'good hokkien mee', 'nice hokkien mee',
+            'best hokkien mee', 'great hokkien mee', 'their hokkien mee',
+            'your hokkien mee', 'our hokkien mee', 'any hokkien mee',
+            'some hokkien mee', 'one hokkien mee', 'every hokkien mee',
+        }
+        if name.lower() in generic:
+            continue
+        if len(name) > 5 and len(name) < 60:
+            candidates.append(name)
+
+    # 6. "Address:" prefix — explicit address mention
+    addr_match = re.search(
+        r'[Aa]ddress\s*:?\s*(.+?)(?:\n|$)', text
+    )
+    if addr_match:
+        addr_text = addr_match.group(1).strip().rstrip('.')
+        if len(addr_text) > 5 and len(addr_text) < 100:
+            candidates.append(addr_text)
+
+
+def extract_location_candidates(post):
+    """Extract potential location search strings from a post.
+
+    Returns a list of candidates ordered from most to least specific:
+      1. Singapore 6-digit postal code
+      2. Block/Blk + street address
+      3. Hawker centre / food court name
+      4. Named area / neighbourhood
+      5. Facebook check-in location field
+      6. Stall name from text
+      7. Location clues from comments (lower priority)
+    """
+    text = post.get("text", "")
+    location = post.get("location", "")
+    candidates = []
+
+    # Apply location overrides to Facebook check-in location field
+    if location:
+        processed_location = apply_location_overrides(location, _OVERRIDES)
+        if processed_location:  # None means excluded
+            location = processed_location
+
+    # Extract from post text (highest priority)
+    _extract_from_text(text, candidates)
+
+    # Facebook check-in location field
+    if location:
+        candidates.append(location)
+
+    # Extract from comments (lower priority — appended after post candidates)
+    comments = post.get("comments", [])
+    comment_candidates = []
+    for comment in comments:
+        comment_text = comment.get("text", "")
+        if comment_text:
+            _extract_from_text(comment_text, comment_candidates)
+    candidates.extend(comment_candidates)
+
+    # Deduplicate while preserving order
+    seen = set()
+    unique = []
+    for c in candidates:
+        # Apply overrides to all candidates
+        processed_candidate = apply_location_overrides(c, _OVERRIDES)
+        if processed_candidate:  # None means excluded
+            key = processed_candidate.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                unique.append(processed_candidate)
+
+    return unique

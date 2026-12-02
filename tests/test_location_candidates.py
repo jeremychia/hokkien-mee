@@ -14,7 +14,7 @@ import unittest
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, "..", "extractor"))
 
-import map_posts  # noqa: E402
+import locations  # noqa: E402
 
 FIXTURE = os.path.join(HERE, "fixtures", "posts_sample.json")
 GOLDEN = os.path.join(HERE, "fixtures", "candidates_golden.json")
@@ -24,7 +24,7 @@ class LocationCandidatesGolden(unittest.TestCase):
     def test_candidates_match_golden(self):
         with open(FIXTURE, encoding="utf-8") as f:
             posts = json.load(f)
-        actual = [map_posts.extract_location_candidates(p) for p in posts]
+        actual = [locations.extract_location_candidates(p) for p in posts]
 
         if os.environ.get("UPDATE_GOLDEN"):
             with open(GOLDEN, "w", encoding="utf-8") as f:
