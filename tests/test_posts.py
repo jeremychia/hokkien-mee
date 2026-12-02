@@ -126,5 +126,42 @@ class LeakedAgeLabel(unittest.TestCase):
         self.assertFalse([c for c in extract_location_candidates(post) if c.startswith("4w")])
 
 
+class LeakedBadges(unittest.TestCase):
+    """Facebook's role badges ("Rising contributor", "Author") are scraped as
+    the start of a comment's text. Old data has them; new scrapes don't."""
+
+    def test_strips_contributor_badges(self):
+        from posts import strip_leading_badges
+
+        self.assertEqual(strip_leading_badges("Rising contributor Hokkien bee hoon"), "Hokkien bee hoon")
+        self.assertEqual(strip_leading_badges("Top contributor Nice"), "Nice")
+        self.assertEqual(strip_leading_badges("New member Where is this?"), "Where is this?")
+
+    def test_author_badge_only_for_the_post_author(self):
+        from posts import strip_leading_badges
+
+        self.assertEqual(strip_leading_badges("Author I agree", is_post_author=True), "I agree")
+        self.assertEqual(
+            strip_leading_badges("Author Rising contributor Thanks", is_post_author=True), "Thanks"
+        )
+        # a stranger's comment that happens to start with the word is real text
+        self.assertEqual(strip_leading_badges("Author is right"), "Author is right")
+
+    def test_leaves_real_text_alone(self):
+        from posts import strip_leading_badges
+
+        for text in ("Rising prices these days", "Top contributors list", "Admin", ""):
+            self.assertEqual(strip_leading_badges(text), text, text)
+
+    def test_parse_post_cleans_age_then_badges_in_order(self):
+        raw = dict(ParsePost.RAW, author="A", comments=[
+            {"author": "A", "text": "4w Author Rising contributor Chuan is best"},
+            {"author": "B", "text": "1d Rising contributor Same here"},
+            {"author": "C", "text": "2d Author is wrong"},
+        ])
+        texts = [c.text for c in parse_post(raw).comments]
+        self.assertEqual(texts, ["Chuan is best", "Same here", "Author is wrong"])
+
+
 if __name__ == "__main__":
     unittest.main()

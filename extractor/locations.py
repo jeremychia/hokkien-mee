@@ -10,7 +10,7 @@ import os
 import re
 from typing import List, NamedTuple
 
-from posts import strip_leading_age
+from posts import clean_comment_text
 
 
 def load_location_overrides():
@@ -519,7 +519,9 @@ def extract_candidate_tiers(post):
         explicit.append(location)
 
     # Extract from comments (lower priority — appended after post candidates)
-    comment_texts = [strip_leading_age(c.get("text", "")) for c in post.get("comments", [])]
+    comment_texts = [
+        clean_comment_text(c, post.get("author", "")) for c in post.get("comments", [])
+    ]
     for comment_text in comment_texts:
         if comment_text:
             _extract_from_text(comment_text, explicit)

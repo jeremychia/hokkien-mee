@@ -85,6 +85,40 @@ def strip_leading_age(text: str) -> str:
     return _LEADING_AGE_RE.sub("", text or "", count=1)
 
 
+# Facebook role badges the scraper captured as the start of comment text
+# (171 "Rising contributor" in the existing data). These are exact phrases as
+# Facebook renders them, so a real sentence is very unlikely to match.
+_BADGE_RE = re.compile(
+    r"^(?:(?:Rising|Top|All-star) contributor|Rising [Ss]tar|New member|Group expert)(?:\s+|$)"
+)
+_AUTHOR_BADGE_RE = re.compile(r"^Author(?:\s+|$)")
+
+
+def strip_leading_badges(text: str, is_post_author: bool = False) -> str:
+    """Remove leaked role badges from the start of comment text.
+
+    "Author" marks a reply by the post's own author, but it is also an
+    ordinary word, so it is removed only when the commenter really is the
+    post's author (`is_post_author`).
+    """
+    text = text or ""
+    if is_post_author:
+        text = _AUTHOR_BADGE_RE.sub("", text, count=1)
+    return _BADGE_RE.sub("", text, count=1)
+
+
+def clean_comment_text(raw_comment: dict, post_author: str = "") -> str:
+    """Comment text as the person wrote it: age label, then badges, removed.
+
+    The one place this order is defined; parsing and location extraction both
+    call it so they can never disagree about what a comment says.
+    """
+    is_author = bool(post_author) and raw_comment.get("author", "") == post_author
+    return strip_leading_badges(
+        strip_leading_age(raw_comment.get("text", "")), is_post_author=is_author
+    )
+
+
 def make_post_key(raw: dict) -> str:
     """A stable, unique identifier for a raw post.
 
@@ -124,11 +158,11 @@ class Post:
     created_precision: Optional[str]  # "minute" | "hour" | "day" | "week"
 
 
-def parse_comment(raw: dict) -> Comment:
+def parse_comment(raw: dict, post_author: str = "") -> Comment:
     return Comment(
         author=raw.get("author", ""),
         author_link=raw.get("author_link", ""),
-        text=strip_leading_age(raw.get("text", "")),
+        text=clean_comment_text(raw, post_author),
         images=tuple(raw.get("images", [])),
     )
 
@@ -149,7 +183,9 @@ def parse_post(raw: dict) -> Post:
         text=raw.get("text", ""),
         checkin=raw.get("location", ""),
         images=tuple(raw.get("images", [])),
-        comments=tuple(parse_comment(c) for c in raw.get("comments", [])),
+        comments=tuple(
+            parse_comment(c, raw.get("author", "")) for c in raw.get("comments", [])
+        ),
         reaction_count=parse_reaction_count(raw.get("reactions", "")),
         post_link=raw.get("post_link", ""),
         extracted_at=extracted_at,
