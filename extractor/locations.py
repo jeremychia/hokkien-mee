@@ -453,9 +453,6 @@ def _extract_from_text(text, candidates):
         if len(name) > 5 and len(name) < 60:
             candidates.append(name)
 
-    # 5b. Stall names abbreviated as "<Name> HKM"
-    candidates.extend(hkm_stall_names(text))
-
     # 6. "Address:" prefix — explicit address mention
     addr_match = re.search(
         r'[Aa]ddress\s*:?\s*(.+?)(?:\n|$)', text
@@ -465,8 +462,14 @@ def _extract_from_text(text, candidates):
         if len(addr_text) > 5 and len(addr_text) < 100:
             candidates.append(addr_text)
 
-    # 7. Names we already have curated entries for (lowest priority in text)
-    candidates.extend(_find_known_names(text))
+
+def _name_guesses(text):
+    """Names *inferred* from free text: curated-alias matches and "<Name> HKM".
+
+    These are guesses (a chain such as Shiok has many outlets), so callers
+    must try them after explicit data such as the Facebook check-in.
+    """
+    return _find_known_names(text) + hkm_stall_names(text)
 
 
 def extract_location_candidates(post):
@@ -506,6 +509,12 @@ def extract_location_candidates(post):
         if comment_text:
             _extract_from_text(comment_text, comment_candidates)
     candidates.extend(comment_candidates)
+
+    # Inferred names go last, so they can only add coverage: every candidate
+    # that existed before keeps its place at the front of the list.
+    candidates.extend(_name_guesses(text))
+    for comment in comments:
+        candidates.extend(_name_guesses(comment.get("text", "")))
 
     # Deduplicate while preserving order
     seen = set()

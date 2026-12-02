@@ -53,3 +53,21 @@ class WiredIntoExtraction(unittest.TestCase):
         # 'Chinatown' is in the excludes list but the lowercase alias
         # 'chinatown' exists; matching known names must not undo the exclude.
         self.assertEqual(extract_location_candidates(self._post("Went to Chinatown today")), [])
+
+
+class NameGuessesNeverOutrankExplicitData(unittest.TestCase):
+    """Names inferred from free text (known-name matches, 'X HKM') are
+    guesses: a chain like Shiok has many outlets. They may add candidates
+    but must come after the author's Facebook check-in."""
+
+    def test_checkin_is_tried_before_inferred_names(self):
+        from locations import extract_location_candidates
+
+        post = {
+            "text": "Shiok HKM was great today",
+            "location": "Golden Mile Food Centre",
+            "comments": [],
+        }
+        got = extract_location_candidates(post)
+        self.assertIn("Shiok Hokkien Mee", got)
+        self.assertLess(got.index("Golden Mile Food Centre"), got.index("Shiok Hokkien Mee"))
