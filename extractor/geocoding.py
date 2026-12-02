@@ -230,69 +230,60 @@ def clean_stale_cache(cache):
         print(f"Invalidated {cleaned} stale cache entries that weren't food venues")
 
 
-def geocode_post(post, token, cache):
-    """Try to geocode a post. Returns (lat, lng, matched_query, address) or None.
+def _lookup(provider, query, search, cache, sleep, pause):
+    """One cached geocoder lookup. Returns (lat, lng, address) or None.
 
-    Strategy:
-      1. For each candidate, generate cleaned variations
-      2. Try OneMap first (best for addresses, postal codes, building names)
-      3. Fall back to Nominatim (best for POIs, stall names, businesses)
+    Misses, and hits that are not food venues, are cached as None so the same
+    query is never sent twice. Cache keys keep the "provider:query" format.
     """
+    key = f"{provider}:{query.strip().lower()}"
+    if key in cache:
+        cached = cache[key]
+        return None if cached is None else (cached["lat"], cached["lng"], cached["address"])
+
+    result = search(query)
+    sleep(pause)
+    if result and is_food_venue(result[2], query):
+        lat, lng, address = result
+        cache[key] = {"lat": lat, "lng": lng, "address": address}
+        return result
+    cache[key] = None
+    return None
+
+
+def geocode_candidates(
+    candidates, token, cache, *, onemap=None, nominatim=None, sleep=time.sleep
+):
+    """Resolve place-name candidates. Returns (lat, lng, candidate, address) or None.
+
+    OneMap is tried first (best for addresses, postal codes, building names),
+    then Nominatim (best for POIs, stall names, businesses).
+
+    The geocoders and `sleep` are parameters so tests can pass fakes; real
+    callers leave them as None and get the real ones.
+    """
+    onemap = onemap or onemap_search
+    nominatim = nominatim or nominatim_search
+
+    # (candidate, query variation) pairs, in candidate order
+    all_queries = [(c, q) for c in candidates for q in clean_query(c)]
+
+    providers = [
+        ("onemap", lambda q: onemap(q, token), 0.3),
+        ("nominatim", nominatim, 1.1),  # Nominatim requires 1 req/sec
+    ]
+    for provider, search, pause in providers:
+        for original, query in all_queries:
+            hit = _lookup(provider, query, search, cache, sleep, pause)
+            if hit:
+                return (hit[0], hit[1], original, hit[2])
+    return None
+
+
+def geocode_post(post, token, cache):
+    """Try to geocode a post. Returns (lat, lng, matched_query, address) or None."""
     candidates = extract_location_candidates(post)
     if not candidates:
         return None
-
-    # Collect all query variations across candidates
-    all_queries = []  # (original_candidate, query_variation)
-    for candidate in candidates:
-        for variation in clean_query(candidate):
-            all_queries.append((candidate, variation))
-
-    # Phase 1: Try OneMap with all variations
-    for original, query in all_queries:
-        cache_key = f"onemap:{query.strip().lower()}"
-
-        if cache_key in cache:
-            cached = cache[cache_key]
-            if cached is None:
-                continue
-            return (cached["lat"], cached["lng"], original, cached["address"])
-
-        result = onemap_search(query, token)
-        time.sleep(0.3)
-
-        if result:
-            lat, lng, address = result
-            if is_food_venue(address, query):
-                cache[cache_key] = {"lat": lat, "lng": lng, "address": address}
-                return (lat, lng, original, address)
-            else:
-                cache[cache_key] = None
-        else:
-            cache[cache_key] = None
-
-    # Phase 2: Try Nominatim with all variations
-    for original, query in all_queries:
-        cache_key = f"nominatim:{query.strip().lower()}"
-
-        if cache_key in cache:
-            cached = cache[cache_key]
-            if cached is None:
-                continue
-            return (cached["lat"], cached["lng"], original, cached["address"])
-
-        result = nominatim_search(query)
-        time.sleep(1.1)  # Nominatim requires 1 req/sec
-
-        if result:
-            lat, lng, address = result
-            if is_food_venue(address, query):
-                cache[cache_key] = {"lat": lat, "lng": lng, "address": address}
-                return (lat, lng, original, address)
-            else:
-                cache[cache_key] = None
-        else:
-            cache[cache_key] = None
-
-    return None
+    return geocode_candidates(candidates, token, cache)
 
