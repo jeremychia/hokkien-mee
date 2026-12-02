@@ -15,7 +15,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Mapping
 
-from mentions import UNRESOLVED, Mention, read_mentions
+from mentions import UNRESOLVED, Mention, count_by_source, read_mentions
 from posts import Post, load_posts
 
 
@@ -64,7 +64,13 @@ def main():
     args = ap.parse_args()
 
     posts_by_key = {p.key: p for p in load_posts(args.posts)}
-    items = rank_unresolved(read_mentions(args.mentions), posts_by_key)
+    mentions = list(read_mentions(args.mentions))
+    items = rank_unresolved(mentions, posts_by_key)
+
+    by_source = count_by_source(mentions)
+    if by_source:
+        print("Resolved posts by where the matching place came from: "
+              + ", ".join(f"{k} {v}" for k, v in by_source.most_common()) + "\n")
 
     total = sum(i.post_count for i in items)
     print(f"{len(items)} unresolved names covering {total} posts\n")

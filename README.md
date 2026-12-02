@@ -203,7 +203,7 @@ Each location candidate is geocoded with caching to avoid redundant API calls:
 1. **OneMap API** (primary) — Singapore government geocoder, accurate for local addresses, HDB blocks, and hawker centres
 2. **Nominatim/OpenStreetMap** (fallback) — knows POIs, restaurants, and landmarks that OneMap may not index
 
-Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at.
+Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at. A resolved row also carries a `source`: whether the place that matched came from the post's `text`, its `checkin`, a `comment` (comments may only supply addresses, never bare names) or a `guess` (a name inferred from the text, tried only after every explicit candidate fails).
 
 To see which unresolved names to fix first, run `python3 extractor/worklist.py`. It ranks them by how many posts each affects; one verified entry in `extractor/location_overrides.json` (`"merges": {"Name": "full address"}`) resolves them all.
 
