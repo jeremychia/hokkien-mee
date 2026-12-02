@@ -13,7 +13,7 @@ import time
 
 import requests
 
-from locations import clean_query, extract_location_candidates
+from locations import clean_query, extract_candidate_tiers
 
 GEOCODE_CACHE = "output/geocode_cache.json"
 
@@ -280,10 +280,22 @@ def geocode_candidates(
     return None
 
 
+def geocode_tiers(tiers, token, cache, **injected):
+    """Geocode (explicit, inferred) candidate tiers; explicit always goes first.
+
+    Each tier is searched with geocode_candidates (OneMap across the whole
+    tier, then Nominatim). Inferred guesses are only tried once every
+    explicit candidate has failed on both geocoders, so a guess can add
+    coverage but never displace explicit data.
+    """
+    for tier in tiers:
+        if tier:
+            result = geocode_candidates(tier, token, cache, **injected)
+            if result:
+                return result
+    return None
+
+
 def geocode_post(post, token, cache):
     """Try to geocode a post. Returns (lat, lng, matched_query, address) or None."""
-    candidates = extract_location_candidates(post)
-    if not candidates:
-        return None
-    return geocode_candidates(candidates, token, cache)
-
+    return geocode_tiers(extract_candidate_tiers(post), token, cache)

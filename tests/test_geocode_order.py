@@ -79,3 +79,38 @@ class ProviderOrder(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Tiered(unittest.TestCase):
+    """Explicit candidates are fully tried (both geocoders) before any
+    inferred guess is, so a guess can never beat explicit data."""
+
+    def setUp(self):
+        self.f = Fakes(
+            onemap={"Beta Hokkien Mee": B},         # the guess resolves on OneMap
+            nominatim={"Alpha Hokkien Mee": A},     # explicit resolves only on the fallback
+        )
+
+    def test_explicit_wins_even_when_only_the_guess_resolves_on_onemap(self):
+        from geocoding import geocode_tiers
+
+        got = geocode_tiers(
+            (["Alpha Hokkien Mee"], ["Beta Hokkien Mee"]), "tok", {},
+            onemap=self.f.onemap, nominatim=self.f.nominatim, sleep=lambda s: None,
+        )
+        self.assertEqual(got[2], "Alpha Hokkien Mee")
+
+    def test_guess_is_used_when_explicit_candidates_fail(self):
+        from geocoding import geocode_tiers
+
+        got = geocode_tiers(
+            (["Nowhere Hokkien Mee"], ["Beta Hokkien Mee"]), "tok", {},
+            onemap=self.f.onemap, nominatim=self.f.nominatim, sleep=lambda s: None,
+        )
+        self.assertEqual(got[2], "Beta Hokkien Mee")
+
+    def test_no_candidates_in_either_tier_returns_none(self):
+        from geocoding import geocode_tiers
+
+        self.assertIsNone(geocode_tiers(([], []), "tok", {}, onemap=self.f.onemap,
+                                        nominatim=self.f.nominatim, sleep=lambda s: None))

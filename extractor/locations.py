@@ -8,6 +8,7 @@ Geocoding the candidates lives in geocoding.py.
 import json
 import os
 import re
+from typing import List, NamedTuple
 
 
 def load_location_overrides():
@@ -472,21 +473,35 @@ def _name_guesses(text):
     return _find_known_names(text) + hkm_stall_names(text)
 
 
-def extract_location_candidates(post):
-    """Extract potential location search strings from a post.
+class CandidateTiers(NamedTuple):
+    """Candidates split by how much they can be trusted.
 
-    Returns a list of candidates ordered from most to least specific:
+    explicit: stated by the author or matched from text shape (postal code,
+              address, hawker centre, check-in, stall-name pattern).
+    inferred: guessed from a known name or an abbreviation ("X HKM"). A chain
+              like Shiok has many outlets, so a guess must never outrank
+              explicit data.
+    """
+
+    explicit: List[str]
+    inferred: List[str]
+
+
+def extract_candidate_tiers(post):
+    """Extract place-name candidates from a post, split into trust tiers.
+
+    Within the explicit tier, candidates are ordered most to least specific:
       1. Singapore 6-digit postal code
       2. Block/Blk + street address
       3. Hawker centre / food court name
       4. Named area / neighbourhood
-      5. Facebook check-in location field
-      6. Stall name from text
+      5. Stall name from text
+      6. Facebook check-in location field
       7. Location clues from comments (lower priority)
     """
     text = post.get("text", "")
     location = post.get("location", "")
-    candidates = []
+    explicit = []
 
     # Apply location overrides to Facebook check-in location field
     if location:
@@ -495,37 +510,43 @@ def extract_location_candidates(post):
             location = processed_location
 
     # Extract from post text (highest priority)
-    _extract_from_text(text, candidates)
+    _extract_from_text(text, explicit)
 
     # Facebook check-in location field
     if location:
-        candidates.append(location)
+        explicit.append(location)
 
     # Extract from comments (lower priority — appended after post candidates)
     comments = post.get("comments", [])
-    comment_candidates = []
     for comment in comments:
         comment_text = comment.get("text", "")
         if comment_text:
-            _extract_from_text(comment_text, comment_candidates)
-    candidates.extend(comment_candidates)
+            _extract_from_text(comment_text, explicit)
 
-    # Inferred names go last, so they can only add coverage: every candidate
-    # that existed before keeps its place at the front of the list.
-    candidates.extend(_name_guesses(text))
+    inferred = _name_guesses(text)
     for comment in comments:
-        candidates.extend(_name_guesses(comment.get("text", "")))
+        inferred.extend(_name_guesses(comment.get("text", "")))
 
-    # Deduplicate while preserving order
+    # Deduplicate across both tiers, keeping each name in the highest tier
+    # it appears in, and apply the manual overrides.
     seen = set()
-    unique = []
-    for c in candidates:
-        # Apply overrides to all candidates
-        processed_candidate = apply_location_overrides(c, _OVERRIDES)
-        if processed_candidate:  # None means excluded
-            key = processed_candidate.lower().strip()
-            if key not in seen:
-                seen.add(key)
-                unique.append(processed_candidate)
 
-    return unique
+    def clean(raw):
+        unique = []
+        for c in raw:
+            processed = apply_location_overrides(c, _OVERRIDES)
+            if processed:  # None means excluded
+                key = processed.lower().strip()
+                if key not in seen:
+                    seen.add(key)
+                    unique.append(processed)
+        return unique
+
+    explicit_clean = clean(explicit)
+    return CandidateTiers(explicit_clean, clean(inferred))
+
+
+def extract_location_candidates(post):
+    """All candidates, explicit first and then inferred, as one flat list."""
+    tiers = extract_candidate_tiers(post)
+    return tiers.explicit + tiers.inferred

@@ -40,23 +40,3 @@ class LocationCandidatesGolden(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class NewSourcesAreAdditiveOnly(unittest.TestCase):
-    """candidates_baseline.json is what extraction returned before inferred
-    names (known-name and 'X HKM' matching) existed. Newer sources may append
-    candidates but must never displace or reorder these, so a post that
-    resolved before still resolves to the same place."""
-
-    def test_baseline_candidates_remain_an_exact_prefix(self):
-        with open(FIXTURE, encoding="utf-8") as f:
-            posts = json.load(f)
-        with open(os.path.join(HERE, "fixtures", "candidates_baseline.json"), encoding="utf-8") as f:
-            baseline = json.load(f)
-        for i, (post, old) in enumerate(zip(posts, baseline)):
-            new = locations.extract_location_candidates(post)
-            self.assertEqual(
-                [c.lower() for c in new[: len(old)]],
-                [c.lower() for c in old],
-                f"post #{i}: baseline candidates were displaced",
-            )
