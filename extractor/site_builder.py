@@ -86,7 +86,10 @@ def _clean_post_text(text):
 # Map generation
 # ---------------------------------------------------------------------------
 def build_site(geocoded_posts, total_posts):
-    """Generate an interactive HTML map from the template and geocoded data."""
+    """Generate an interactive HTML map from the template and geocoded data.
+
+    `geocoded_posts` items hold a typed `Post` under "post".
+    """
     # Group posts by location
     canonical = canonical_addresses(
         (i["lat"], i["lng"], i["address"]) for i in geocoded_posts
@@ -100,22 +103,17 @@ def build_site(geocoded_posts, total_posts):
                 "lng": item["lng"],
                 "address": canonical[key],
                 "posts": [],
-                "_raw_posts": [],  # keep originals for sentiment analysis
+                "_raw_posts": [],  # the Posts, kept for sentiment analysis
             }
         post = item["post"]
         location_groups[key]["_raw_posts"].append(post)
 
-        # Extract a clean reaction count
-        reactions_raw = post.get("reactions", "")
-        reactions = ""
-        if reactions_raw:
-            m = re.match(r'(\d+)', reactions_raw)
-            if m:
-                reactions = m.group(1)
+        # "" = none or unknown (the page shows nothing either way)
+        reactions = str(post.reaction_count) if post.reaction_count else ""
 
-        post_id = post.get("post_id", "unknown")
+        post_id = post.post_id
         images = []
-        for j, url in enumerate(post.get("images", [])[:MAX_IMAGES_PER_POST]):
+        for j, url in enumerate(post.images[:MAX_IMAGES_PER_POST]):
             if not url:
                 continue
             image_id = f"{post_id}_{j}"
@@ -123,18 +121,18 @@ def build_site(geocoded_posts, total_posts):
                 "url": url,
                 "local": f"images/{image_id}.jpg",
                 "type": _image_labels.get(image_id, "other"),
-                "author": post.get("author", "Unknown"),
-                "post_link": post.get("post_link", ""),
+                "author": post.author,
+                "post_link": post.post_link,
                 "post_id": post_id,
             })
 
         location_groups[key]["posts"].append({
-            "author": post.get("author", "Unknown"),
-            "text": _clean_post_text(post.get("text", "")),
+            "author": post.author,
+            "text": _clean_post_text(post.text),
             "images": images,
-            "post_link": post.get("post_link", ""),
-            "timestamp": post.get("timestamp", ""),
-            "comment_count": len(post.get("comments", [])),
+            "post_link": post.post_link,
+            "timestamp": post.age_label,
+            "comment_count": len(post.comments),
             "reactions": reactions,
         })
 

@@ -89,7 +89,7 @@ def main():
         if result:
             lat, lng, query, address = result
             geocoded.append({
-                "post": raw,  # site_builder still reads the raw dict (migrated next)
+                "post": post,
                 "lat": lat,
                 "lng": lng,
                 "query": query,

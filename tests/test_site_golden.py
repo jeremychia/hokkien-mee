@@ -18,7 +18,7 @@ HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, "..", "extractor"))
 
 import site_builder  # noqa: E402
-from posts import make_post_key  # noqa: E402
+from posts import make_post_key, parse_post  # noqa: E402
 
 FIXTURE = os.path.join(HERE, "fixtures", "posts_sample.json")
 GOLDEN = os.path.join(HERE, "fixtures", "site_golden.json")
@@ -60,7 +60,7 @@ def fake_geocoded(raw_posts):
         idx = h % 40
         spelling = "A" if (h // 40) % 2 == 0 or idx % 7 else "B"
         out.append({
-            "post": enrich(raw, h),
+            "post": parse_post(enrich(raw, h)),
             "lat": 1.30 + idx * 0.001,
             "lng": 103.80 + idx * 0.001,
             "query": f"q{idx}",

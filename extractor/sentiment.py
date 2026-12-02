@@ -1,6 +1,6 @@
 """Keyword-based sentiment scoring of the posts and comments at a location.
 
-Pure functions over post dicts; no I/O.
+Pure functions over typed `Post` objects; no I/O.
 """
 
 import re
@@ -83,15 +83,15 @@ def compute_location_sentiment(posts_at_location):
 
     for post in posts_at_location:
         # Score the post text itself (often neutral/descriptive, lower weight)
-        post_pos, post_neg = _score_text(post.get("text", ""))
+        post_pos, post_neg = _score_text(post.text)
         total_pos += post_pos
         total_neg += post_neg
         if post_pos or post_neg:
             rated_comments += 1
 
         # Score each comment (these are the real opinions)
-        for comment in post.get("comments", []):
-            c_pos, c_neg = _score_text(comment.get("text", ""))
+        for comment in post.comments:
+            c_pos, c_neg = _score_text(comment.text)
             total_pos += c_pos
             total_neg += c_neg
             if c_pos or c_neg:
