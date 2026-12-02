@@ -511,6 +511,23 @@ def _name_guesses(text):
     return _find_known_names(text) + hkm_stall_names(text)
 
 
+def _is_address_shaped(candidate):
+    """True for a block/street address or postal code ("844 Tampines St 82",
+    "560721"): a candidate that starts with a digit.
+
+    Rule C. Of 71 real posts pinned only because of a comment (read and
+    labelled by hand), address-shaped candidates were right ~55% of the time
+    and names/phrases ~22% ("Wow at a food court nearby" pinned a Tampines
+    post to Toa Payoh). A commenter naming a stall is usually recommending or
+    comparing it, not saying where the post's own stall is; naming an address
+    usually answers "where is this?". Replayed on the real data, the rule
+    keeps 20 of the 28 good comment-only pins and drops 20 of the 35 wrong
+    ones. Imperfect: "Try the one at Blk 892A..." is also address-shaped and
+    is a recommendation.
+    """
+    return candidate.lstrip()[:1].isdigit()
+
+
 class CandidateTiers(NamedTuple):
     """Candidates split by how much they can be trusted.
 
@@ -535,7 +552,10 @@ def extract_candidate_tiers(post):
       4. Named area / neighbourhood
       5. Stall name from text
       6. Facebook check-in location field
-      7. Location clues from comments (lower priority)
+      7. Address-shaped clues from comments (lower priority; names never count)
+
+    Comments are held to a stricter standard than the post: they may add only
+    address-shaped candidates (see `_is_address_shaped`), never a bare name.
     """
     text = post.text
     location = post.checkin
@@ -554,32 +574,41 @@ def extract_candidate_tiers(post):
     if location:
         explicit.append(location)
 
-    # Extract from comments (lower priority — appended after post candidates)
+    # Extract from comments (lower priority — after the post's own candidates).
+    # Kept apart from the post's so the stricter comment rule can be applied.
     comment_texts = [c.text for c in post.comments]  # already cleaned by parse_post
+    comment_explicit = []
     for comment_text in comment_texts:
         if comment_text:
-            _extract_from_text(comment_text, explicit)
+            _extract_from_text(comment_text, comment_explicit)
 
+    # Guessed names come from the post only. A comment naming a stall or area
+    # (even one we can expand to a curated address) is usually recommending or
+    # comparing it, so comments contribute no inferred candidates at all.
     inferred = _name_guesses(text)
-    for comment_text in comment_texts:
-        inferred.extend(_name_guesses(comment_text))
 
     # Deduplicate across both tiers, keeping each name in the highest tier
     # it appears in, and apply the manual overrides.
     seen = set()
 
-    def clean(raw):
+    def clean(raw, from_comment=False):
         unique = []
         for c in raw:
             processed = apply_location_overrides(c, _OVERRIDES)
-            if processed:  # None means excluded
-                key = processed.lower().strip()
-                if key not in seen:
-                    seen.add(key)
-                    unique.append(processed)
+            if not processed:  # None means excluded
+                continue
+            # Checked on the final candidate (after overrides) and before it
+            # claims a slot in `seen`, so a rejected comment name cannot block
+            # the same name from a later tier of the post itself.
+            if from_comment and not _is_address_shaped(processed):
+                continue
+            key = processed.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                unique.append(processed)
         return unique
 
-    explicit_clean = clean(explicit)
+    explicit_clean = clean(explicit) + clean(comment_explicit, from_comment=True)
     return CandidateTiers(explicit_clean, clean(inferred))
 
 
