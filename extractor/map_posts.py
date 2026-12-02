@@ -26,12 +26,18 @@ from geocoding import (
     geocode_tiers,
     get_onemap_token,
     load_cache,
+    load_postal_cache,
+    postal_for,
+    postal_in,
     save_cache,
+    save_postal_cache,
 )
 from locations import extract_candidates, split_tiers
+from places import coord_key
 from mentions import build_mention, with_canonical_places, write_mentions
 from posts import load_posts
 from site_builder import build_site
+from stall_names import load_chains, load_stall_names, sign_names_by_post
 
 # ---------------------------------------------------------------------------
 # Config
@@ -61,6 +67,10 @@ def main():
     token = get_onemap_token()
     print("  ✓ Token obtained\n")
 
+    stall_names = load_stall_names()  # {} until `./run.sh names` has run
+    sign_names = sign_names_by_post(chains=load_chains())
+    print(f"Stall names for {len(stall_names)} posts ({len(sign_names)} usable sign names)")
+
     # Load geocode cache and invalidate stale entries
     cache = load_cache()
     print(f"Geocode cache: {len(cache)} entries")
@@ -73,7 +83,7 @@ def main():
     skipped = 0
     for i, post in enumerate(posts):
         post_id = post.post_id or "?"
-        found = extract_candidates(post)
+        found = extract_candidates(post, sign_names.get(post.key, ()))
         candidates = [c.text for c in found]
         sources = {c.text: c.source for c in found}
 
@@ -108,9 +118,20 @@ def main():
         print("No posts could be geocoded. Nothing to map.")
         sys.exit(0)
 
+    # Postal codes for places whose address has none (people navigate by them)
+    postal_cache = load_postal_cache()
+    postals = {}
+    for g in geocoded:
+        key = coord_key(g["lat"], g["lng"])
+        if key not in postals and not postal_in(g["address"]):
+            postals[key] = postal_for(g["lat"], g["lng"], token, postal_cache)
+    save_postal_cache(postal_cache)
+    print(f"Postal codes looked up for {len(postals)} places "
+          f"({sum(1 for v in postals.values() if v)} found)")
+
     # Build and save site
     print("\nBuilding map...")
-    html, full_data = build_site(geocoded, len(posts))
+    html, full_data = build_site(geocoded, len(posts), stall_names, postals)
 
     os.makedirs(os.path.dirname(OUTPUT_MAP), exist_ok=True)
     with open(OUTPUT_MAP, "w", encoding="utf-8") as f:

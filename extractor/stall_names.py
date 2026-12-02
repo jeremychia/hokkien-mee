@@ -1,0 +1,498 @@
+"""Find the stall name for each post: from its text, or by reading its photos.
+
+Pipeline position:  extract -> images -> classify -> names -> map
+
+For every post this records the stall names found in its text (the same
+guesses locations.py makes) and, for posts with no text name, reads the
+signage in the images the classifier labelled "storefront" using a vision
+model. map_posts.py feeds the sign names into geocoding as explicit
+candidates.
+
+Usage:
+    python extractor/stall_names.py [--limit 20] [--model MODEL] [--dry-run]
+
+Two ways to read an image (--backend):
+    cli  (default) runs the `claude` CLI, so it uses your Claude Code login and
+         needs no API key. The binary is found via $CLAUDE_BIN, PATH, or the
+         VS Code extension.
+    api  calls the Anthropic API directly; needs ANTHROPIC_API_KEY, or
+         `anthropic = {"api_key": "..."}` in secrets/secrets.py.
+
+Output:
+    output/derived/stall_names.json   one record per post, read by map_posts.py
+    output/derived/sign_reads.json    cache of every image read (resumable)
+"""
+
+import argparse
+import base64
+import glob
+import json
+import mimetypes
+import os
+import shutil
+import subprocess
+import sys
+import re
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from collections import Counter, defaultdict
+from typing import Dict, Iterable, List, Mapping, Optional
+
+from locations import stall_name_guesses
+from posts import Post, load_posts
+
+POSTS_FILE = "output/group_posts.json"
+LABELS_FILE = "output/image_labels.json"
+READS_FILE = "output/derived/sign_reads.json"
+NAMES_FILE = "output/derived/stall_names.json"
+DEFAULT_MODEL = "claude-haiku-5-5"
+CLI_MODEL = "haiku"  # the CLI takes an alias
+
+SOURCE_TEXT = "text"
+SOURCE_SIGN = "sign"
+
+# A sign read below this is kept in the cache but never used as a name.
+CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
+MIN_CONFIDENCE = "medium"
+
+PROMPT = (
+    "This photo was posted in a Singapore Hokkien Mee (fried prawn noodle) "
+    "food group. If a stall or shop sign is legible, report the stall's "
+    "name exactly as written. Report only text you can actually read on a "
+    "sign, banner, menu board or receipt; never guess from the look of the "
+    "food or the building. If several names appear, pick the stall's own "
+    "name, not a hawker centre, brand of sauce or drink sponsor. If nothing "
+    "legible names the stall, return a null name."
+)
+
+TOOL = {
+    "name": "report_stall_name",
+    "description": "Report the stall name read from the photo, if any.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "name": {
+                "type": ["string", "null"],
+                "description": "Stall name as written on the sign; null if none is legible.",
+            },
+            "confidence": {
+                "type": "string",
+                "enum": ["high", "medium", "low"],
+                "description": "high = clearly legible; low = partly obscured or unsure.",
+            },
+            "evidence": {
+                "type": "string",
+                "description": "Where the text appears, e.g. 'signboard above the stall'.",
+            },
+        },
+        "required": ["name", "confidence", "evidence"],
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Reading one image
+# ---------------------------------------------------------------------------
+def read_sign(client, image_path: str, model: str = DEFAULT_MODEL) -> dict:  # partial(read_sign, client)(path)
+    """Ask the vision model for the stall name on one image.
+
+    Returns {"name": str|None, "confidence": str, "evidence": str}.
+    `client` is anything with an Anthropic-style `messages.create`.
+    """
+    media_type = mimetypes.guess_type(image_path)[0] or "image/jpeg"
+    with open(image_path, "rb") as f:
+        data = base64.standard_b64encode(f.read()).decode("ascii")
+    response = client.messages.create(
+        model=model,
+        max_tokens=300,
+        tools=[TOOL],
+        tool_choice={"type": "tool", "name": TOOL["name"]},
+        messages=[{
+            "role": "user",
+            "content": [
+                {"type": "image", "source": {
+                    "type": "base64", "media_type": media_type, "data": data}},
+                {"type": "text", "text": PROMPT},
+            ],
+        }],
+    )
+    for block in response.content:
+        if getattr(block, "type", None) == "tool_use":
+            return normalise_read(block.input)
+    return {"name": None, "confidence": "low", "evidence": "no tool result"}
+
+
+def find_claude_bin() -> Optional[str]:
+    """The claude CLI: $CLAUDE_BIN, then PATH, then the VS Code extension."""
+    found = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+    if found:
+        return found
+    pattern = os.path.expanduser(
+        "~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude")
+    candidates = sorted(glob.glob(pattern))  # newest version sorts last
+    return candidates[-1] if candidates else None
+
+
+def read_sign_cli(image_path: str, model: str = CLI_MODEL, claude_bin: str = "claude",
+                  workdir: Optional[str] = None, timeout: int = 180) -> dict:
+    """Same as read_sign, but through `claude -p` with the Read tool.
+
+    Run from an empty `workdir` with no MCP servers or skills: otherwise every
+    call loads this project's whole context (measured ~$0.38 a call against
+    ~$0.002 stripped down).
+    """
+    image_path = os.path.abspath(image_path)
+    proc = subprocess.run(
+        [claude_bin, "-p", "--model", model,
+         "--tools", "Read", "--allowedTools", "Read",
+         "--add-dir", os.path.dirname(image_path),
+         "--strict-mcp-config", "--disable-slash-commands",
+         "--setting-sources", "user", "--no-session-persistence",
+         "--output-format", "json",
+         "--json-schema", json.dumps(TOOL["input_schema"]),
+         f"Read the image file {image_path}.\n\n{PROMPT}"],
+        capture_output=True, text=True, cwd=workdir, timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
+    try:
+        out = json.loads(proc.stdout)
+    except ValueError:
+        raise RuntimeError(f"claude CLI gave no JSON (exit {proc.returncode}): "
+                           f"{(proc.stderr or proc.stdout)[:200]}")
+    if out.get("is_error") or not out.get("structured_output"):
+        raise RuntimeError(f"claude CLI error: {str(out.get('result'))[:200]}")
+    return normalise_read(out["structured_output"])
+
+
+def normalise_read(raw: Mapping) -> dict:
+    name = (raw.get("name") or "").strip() or None
+    confidence = raw.get("confidence")
+    if confidence not in CONFIDENCE_RANK:
+        confidence = "low"
+    return {"name": name, "confidence": confidence,
+            "evidence": (raw.get("evidence") or "").strip()}
+
+
+# ---------------------------------------------------------------------------
+# Choosing what to read, and combining the reads
+# ---------------------------------------------------------------------------
+def storefront_images(labels: Iterable[Mapping]) -> Dict[str, List[Mapping]]:
+    """post_id -> that post's storefront-labelled images."""
+    out = defaultdict(list)
+    for item in labels:
+        if item.get("image_type") == "storefront" and item.get("post_id"):
+            out[item["post_id"]].append(item)
+    return out
+
+
+def text_names(post: Post) -> List[str]:
+    return stall_name_guesses(post.text)
+
+
+def posts_needing_sign_read(posts: Iterable[Post], by_post: Mapping) -> List[Post]:
+    """Posts with a storefront photo and no stall name in their text."""
+    return [p for p in posts if p.post_id in by_post and not text_names(p)]
+
+
+_GENERIC_WORDS = {"hokkien", "hokkian", "hokkein", "mee", "mie", "mi", "prawn", "fried",
+                  "noodle", "noodles", "sg", "singapore", "stall", "the", "&", "and"}
+
+
+def is_generic(name: str) -> bool:
+    """"Hokkian Mie" or "SG Hokkien Prawn Mee" name a dish, not a stall."""
+    return all(w in _GENERIC_WORDS for w in name.casefold().split())
+
+
+def usable(read: Mapping) -> bool:
+    return (
+        bool(read.get("name"))
+        and not is_generic(read["name"])
+        and CONFIDENCE_RANK[read["confidence"]] >= CONFIDENCE_RANK[MIN_CONFIDENCE]
+    )
+
+
+def build_records(
+    posts: Iterable[Post], by_post: Mapping, reads: Mapping[str, dict]
+) -> List[dict]:
+    """One record per post that has any name, text names first."""
+    records = []
+    for post in posts:
+        names = [{"name": n, "source": SOURCE_TEXT} for n in text_names(post)]
+        signs = [
+            (reads[img["image_id"]], img["image_id"])
+            for img in by_post.get(post.post_id, [])
+            if img["image_id"] in reads and usable(reads[img["image_id"]])
+        ]
+        # best read first; the earlier image wins a tie
+        signs.sort(key=lambda s: -CONFIDENCE_RANK[s[0]["confidence"]])
+        seen = {n["name"].casefold() for n in names}
+        for read, image_id in signs:
+            if read["name"].casefold() in seen:
+                continue
+            seen.add(read["name"].casefold())
+            names.append({
+                "name": read["name"], "source": SOURCE_SIGN,
+                "confidence": read["confidence"], "image_id": image_id,
+                "evidence": read["evidence"],
+            })
+        if names:
+            records.append({"post_key": post.key, "names": names})
+    return records
+
+
+# ---------------------------------------------------------------------------
+# Consolidating names for display
+# ---------------------------------------------------------------------------
+# Words in a venue's address that say nothing about which stall is meant.
+_VENUE_WORDS = {"market", "food", "centre", "center", "hawker", "complex", "court",
+                "road", "rd", "street", "st", "avenue", "ave", "block", "blk",
+                "and", "at"}
+_CJK_RE = re.compile(r"[\u3400-\u9fff]+")
+_LATIN_RE = re.compile(r"[a-z0-9']+")
+MAX_STALLS = 3
+MIN_EXTRA_COUNT = 2  # beyond the top stall, a name needs this many posts
+
+
+def _tokens(name: str) -> List[str]:
+    """Lowercase Latin words of a name, minus the words every stall shares."""
+    return [w for w in _LATIN_RE.findall(name.casefold()) if w not in _GENERIC_WORDS]
+
+
+def stall_key(name: str) -> Optional[str]:
+    """Grouping key: spelling variants of one stall collapse to the same key.
+
+    "Chuan Fried Hokkien Prawn Mee", "Chuan Hokkien Mee" -> "chuan";
+    "AhJie" / "Ah Jie Hokkien Mee" -> "ahjie". A bilingual name keys on its
+    Latin part; a Chinese-only name keys on its characters. None = no key.
+    """
+    latin = "".join(_tokens(name))
+    if latin:
+        return latin
+    cjk = "".join(_CJK_RE.findall(name))
+    return cjk or None
+
+
+_PLACE_WORDS = {"centre", "center", "court", "kopitiam", "blk", "block", "hawker", "ave", "st"}
+
+
+def _looks_like_address(name: str) -> bool:
+    """An address or a place description ("Blk 844 Kopitiam", "HKM at ... Hawker
+    Centre"), not a stall."""
+    n = name.casefold().strip()
+    return (bool(re.search(r"\b\d{6}\b", n)) or n[:1].isdigit()
+            or any(w in _PLACE_WORDS for w in _LATIN_RE.findall(n)))
+
+
+def _is_venue(name: str, address: str) -> bool:
+    """True when the name only repeats the place it is already shown under
+    ("Golden Mile" at Golden Mile Food Centre)."""
+    tokens = [w for w in _tokens(name) if w not in _VENUE_WORDS]
+    if not tokens:
+        return True
+    address_words = set(_LATIN_RE.findall(address.casefold()))
+    return all(w in address_words for w in tokens)
+
+
+def _display(spellings: Counter) -> str:
+    """The commonest spelling; ties prefer mixed case, then the longer one."""
+    best = max(spellings, key=lambda n: (spellings[n], n != n.lower() and n != n.upper(), len(n)))
+    if best.isascii() and (best.isupper() or best.islower()):
+        best = best.title()
+    return best
+
+
+def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str) -> List[dict]:
+    """The stalls to show for one place: [{"name", "count"}], commonest first.
+
+    `names_per_post` has one list of name records per post at the place. A
+    stall's count is the number of posts naming it. Names that are really an
+    address, or only repeat the venue, are dropped; spelling variants merge.
+    """
+    spellings = defaultdict(Counter)
+    for post_names in names_per_post:
+        keys_in_post = {}
+        for n in post_names:
+            name = n["name"].strip()
+            key = stall_key(name)
+            if not key or _looks_like_address(name) or is_generic(name):
+                continue
+            if _tokens(name) and _is_venue(name, address):
+                continue
+            keys_in_post.setdefault(key, name)
+        for key, name in keys_in_post.items():  # once per post, however it's spelt
+            spellings[key][name] += 1
+    stalls = [{"name": _display(sp), "count": sum(sp.values())} for sp in spellings.values()]
+    stalls.sort(key=lambda s: (-s["count"], s["name"].casefold()))
+    return [s for i, s in enumerate(stalls) if i == 0 or s["count"] >= MIN_EXTRA_COUNT][:MAX_STALLS]
+
+
+def load_stall_names(path: str = NAMES_FILE) -> Dict[str, List[dict]]:
+    """post_key -> every name record found for that post. {} if the step hasn't run."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["post_key"]: r["names"] for r in json.load(f)}
+
+
+def load_chains() -> List[str]:
+    """Stalls with several outlets, from "chains" in location_overrides.json."""
+    path = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("chains", [])
+
+
+def is_chain(name: str, chains: Iterable[str]) -> bool:
+    """True if `name` is (a spelling of) one of the multi-outlet `chains`."""
+    key = stall_key(name)
+    return key is not None and any(key == stall_key(c) for c in chains)
+
+
+def sign_names_by_post(path: str = NAMES_FILE, chains: Iterable[str] = ()) -> Dict[str, List[str]]:
+    """post_key -> sign-read names to geocode with, for map_posts.py. {} if the
+    step hasn't run.
+
+    A chain's name is left out: a sign says "Shiok", not which Shiok, and
+    geocoding the bare name pins every such post to one arbitrary outlet. The
+    name is still recorded and shown; it just can't choose the place.
+    """
+    chains = list(chains)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        records = json.load(f)
+    out = {}
+    for r in records:
+        signs = [n["name"] for n in r["names"]
+                 if n["source"] == SOURCE_SIGN and not is_chain(n["name"], chains)]
+        if signs:
+            out[r["post_key"]] = signs
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Running it
+# ---------------------------------------------------------------------------
+def load_json(path: str, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path: str, value) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(value, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def make_client():
+    import anthropic
+
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        path = os.path.join(os.path.dirname(__file__), "..", "secrets", "secrets.py")
+        if os.path.exists(path):
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("secrets", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            key = (getattr(mod, "anthropic", None) or {}).get("api_key")
+    if not key:
+        print("Error: no Anthropic API key. Set ANTHROPIC_API_KEY or add\n"
+              '  anthropic = {"api_key": "..."}  to secrets/secrets.py')
+        sys.exit(1)
+    return anthropic.Anthropic(api_key=key)
+
+
+def run(posts, labels, reads, read, limit=None, save=None, log=print, workers=1):
+    """Read the storefront images of posts that need it; fill `reads` in place.
+
+    `read(image_path) -> dict` reads one image (see read_sign, read_sign_cli).
+    Images already in `reads` are skipped, so an interrupted run resumes.
+    Returns the number of images attempted this call.
+    """
+    by_post = storefront_images(labels)
+    todo = [
+        img
+        for post in posts_needing_sign_read(posts, by_post)
+        for img in by_post[post.post_id]
+        if img["image_id"] not in reads
+    ]
+    if limit is not None:
+        todo = todo[:limit]
+
+    def attempt(img):
+        if not os.path.exists(img["local_path"]):
+            return img, None, "image file missing"
+        try:
+            return img, read(img["local_path"]), None
+        except Exception as e:  # one bad image or a rate limit must not lose the run
+            return img, None, f"{type(e).__name__}: {e}"
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for n, (img, result, error) in enumerate(pool.map(attempt, todo), 1):
+            if error:
+                log(f"  ✗ [{n}/{len(todo)}] {img['image_id']}: {error}")
+                continue
+            reads[img["image_id"]] = result
+            mark = "✓" if usable(result) else "·"
+            log(f"  {mark} [{n}/{len(todo)}] {img['image_id']}: "
+                f"{result['name']} ({result['confidence']})")
+            if save and n % 10 == 0:
+                save(reads)
+    if save:
+        save(reads)
+    return len(todo)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--posts", default=POSTS_FILE)
+    ap.add_argument("--labels", default=LABELS_FILE)
+    ap.add_argument("--reads", default=READS_FILE)
+    ap.add_argument("--output", default=NAMES_FILE)
+    ap.add_argument("--backend", choices=["cli", "api"], default="cli",
+                    help="cli: the claude CLI (no API key); api: Anthropic API")
+    ap.add_argument("--model", help=f"default: {CLI_MODEL} (cli) or {DEFAULT_MODEL} (api)")
+    ap.add_argument("--workers", type=int, default=4, help="parallel reads")
+    ap.add_argument("--limit", type=int, help="read at most this many new images")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="count what would be read; make no API calls")
+    args = ap.parse_args()
+
+    posts = load_posts(args.posts)
+    labels = load_json(args.labels, None)
+    if labels is None:
+        print(f"Error: {args.labels} not found. Run classify first.")
+        sys.exit(1)
+    reads = load_json(args.reads, {})
+    by_post = storefront_images(labels)
+    needing = posts_needing_sign_read(posts, by_post)
+    pending = sum(1 for p in needing for i in by_post[p.post_id] if i["image_id"] not in reads)
+    print(f"{len(posts)} posts; {len(needing)} have a storefront photo and no text name; "
+          f"{pending} images still to read ({len(reads)} cached)")
+
+    if not args.dry_run and pending:
+        if args.backend == "cli":
+            claude_bin = find_claude_bin()
+            if not claude_bin:
+                print("Error: claude CLI not found. Set CLAUDE_BIN to its path.")
+                sys.exit(1)
+            read = partial(read_sign_cli, model=args.model or CLI_MODEL,
+                           claude_bin=claude_bin, workdir=tempfile.mkdtemp())
+        else:
+            read = partial(read_sign, make_client(), model=args.model or DEFAULT_MODEL)
+        run(posts, labels, reads, read, args.limit, workers=args.workers,
+            save=lambda r: save_json(args.reads, r))
+
+    records = build_records(posts, by_post, reads)
+    save_json(args.output, records)
+    signs = sum(1 for r in records if any(n["source"] == SOURCE_SIGN for n in r["names"]))
+    print(f"Wrote {len(records)} posts with a name ({signs} from signs) → {args.output}")
+
+
+if __name__ == "__main__":
+    main()

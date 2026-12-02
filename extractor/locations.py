@@ -550,6 +550,7 @@ SOURCE_TEXT = "text"  # matched from the post's own text
 SOURCE_CHECKIN = "checkin"  # the Facebook check-in location field
 SOURCE_COMMENT = "comment"  # an address-shaped clue in a comment
 SOURCE_GUESS = "guess"  # inferred from the post text (known name / "X HKM")
+SOURCE_SIGN = "sign"  # a stall name read off a photo's signage (stall_names.py)
 
 
 class Candidate(NamedTuple):
@@ -560,8 +561,20 @@ class Candidate(NamedTuple):
     source: str  # SOURCE_*
 
 
-def extract_candidates(post):
+def stall_name_guesses(text):
+    """Public name for the text-only guesses; stall_names.py records them."""
+    return _name_guesses(text)
+
+
+def extract_candidates(post, sign_names=()):
     """Extract place-name candidates from a `Post`, each with its provenance.
+
+    `sign_names` are stall names read off the post's photos (see
+    stall_names.py). They are *inferred*, tried before the text guesses: a
+    sign names a stall but not which outlet, and within a tier OneMap is tried
+    for every candidate before Nominatim, so as explicit candidates they
+    displaced check-ins that only Nominatim resolves (a "Shiok" sign beat a
+    Kovan check-in and pinned the post to Beauty World).
 
     Returns `Candidate`s in the order they should be tried: explicit first,
     then inferred. Within the explicit tier, most to least specific:
@@ -630,6 +643,7 @@ def extract_candidates(post):
         clean(from_text, EXPLICIT, SOURCE_TEXT)
         + clean(from_checkin, EXPLICIT, SOURCE_CHECKIN)
         + clean(from_comments, EXPLICIT, SOURCE_COMMENT)
+        + clean(list(sign_names), INFERRED, SOURCE_SIGN)
         + clean(guesses, INFERRED, SOURCE_GUESS)
     )
 
@@ -642,9 +656,9 @@ def split_tiers(candidates):
     )
 
 
-def extract_candidate_tiers(post):
+def extract_candidate_tiers(post, sign_names=()):
     """The candidate strings of `extract_candidates`, split into trust tiers."""
-    return split_tiers(extract_candidates(post))
+    return split_tiers(extract_candidates(post, sign_names))
 
 
 def extract_location_candidates(post):
