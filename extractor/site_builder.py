@@ -4,12 +4,12 @@ Combines geocoded posts, image labels and sentiment into the slim bootstrap
 JSON inlined in the HTML plus the full data.json, using map_template.html.
 """
 
-import hashlib
 import json
 import os
 import re
 from datetime import datetime, timezone
 
+from places import place_id
 from sentiment import compute_location_sentiment
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
@@ -148,9 +148,7 @@ def build_site(geocoded_posts, total_posts):
 
     # Assign a stable ID to each location (short hash of address)
     for loc in location_groups.values():
-        loc["id"] = hashlib.sha256(
-            loc["address"].lower().encode("utf-8")
-        ).hexdigest()[:8]
+        loc["id"] = place_id(loc["address"])
 
     # Sort locations: most posts first, then alphabetically
     locations = sorted(
