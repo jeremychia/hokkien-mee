@@ -330,6 +330,39 @@ def clean_query(query):
     return unique
 
 
+# "HKM" is how the group abbreviates Hokkien Mee: "Big Fat Boy HKM".
+# Same-line whitespace only: the scraper leaks the logged-in user's name onto
+# its own line above the text, and \s would glue it onto the stall name.
+_HKM_RE = re.compile(r"((?:[A-Z][\w'-]*[ \t]+){1,4})(?:HKM|Hkm)\b")
+_HKM_FILLER = {
+    "the", "this", "that", "a", "an", "my", "his", "her", "our", "their",
+    "your", "its", "another", "any", "some", "one", "every", "best", "good",
+    "great", "nice", "delicious", "yummy", "tried", "huge", "born", "first",
+    "last", "singapore", "spanish", "wet", "dry", "fried", "complimentary",
+    "spicy", "crispy",
+}
+
+
+def hkm_stall_names(text):
+    """Stall names written as '<Name> HKM', as '<Name> Hokkien Mee'.
+
+    Leading filler ("This", "Best", "The") is dropped; if nothing is left it
+    was a generic phrase, not a stall.
+    """
+    names = []
+    for m in _HKM_RE.finditer(text):
+        words = m.group(1).split()
+        while words and words[0].casefold() in _HKM_FILLER:
+            words.pop(0)
+        if not words:
+            continue
+        name = " ".join(words) + " Hokkien Mee"
+        if 5 < len(name) < 60 and name not in names:
+            names.append(name)
+    return names
+
+
+
 # ---------------------------------------------------------------------------
 # Location extraction from post text
 # ---------------------------------------------------------------------------
@@ -419,6 +452,9 @@ def _extract_from_text(text, candidates):
             continue
         if len(name) > 5 and len(name) < 60:
             candidates.append(name)
+
+    # 5b. Stall names abbreviated as "<Name> HKM"
+    candidates.extend(hkm_stall_names(text))
 
     # 6. "Address:" prefix — explicit address mention
     addr_match = re.search(
