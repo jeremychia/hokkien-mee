@@ -203,6 +203,8 @@ Each location candidate is geocoded with caching to avoid redundant API calls:
 1. **OneMap API** (primary) — Singapore government geocoder, accurate for local addresses, HDB blocks, and hawker centres
 2. **Nominatim/OpenStreetMap** (fallback) — knows POIs, restaurants, and landmarks that OneMap may not index
 
+Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at.
+
 Results outside Singapore's bounding box (lat 1.15–1.47, lng 103.60–104.05) are rejected.
 
 #### Map generation
@@ -272,6 +274,16 @@ The generated map (`docs/index.html`) includes:
 
 ---
 
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+The location tests compare against a frozen sample (`tests/fixtures/`), not the live scrape. If you change extraction on purpose, regenerate the golden file with `UPDATE_GOLDEN=1 python3 -m unittest tests.test_location_candidates` and review the diff.
+
+---
+
 ## GitHub Pages deployment
 
 The map is designed to be hosted on GitHub Pages directly from the `docs/` folder.
@@ -305,14 +317,23 @@ hokkien-mee/
 │   ├── extract_group.py    ← extracts posts + comments to JSON
 │   ├── download_images.py  ← downloads images locally
 │   ├── classify_images.py  ← classifies images (noodles / storefront / other)
-│   ├── map_posts.py        ← geocodes locations and builds map
+│   ├── posts.py            ← typed Post model; parses relative ages / reaction labels once
+│   ├── locations.py        ← pure location-candidate extraction (no network)
+│   ├── geocoding.py        ← OneMap / Nominatim lookups + on-disk cache (all network I/O)
+│   ├── places.py           ← place identity: coord grouping, canonical address, place_id
+│   ├── mentions.py         ← per-post outcome record written to output/derived/
+│   ├── sentiment.py        ← keyword sentiment scoring per location
+│   ├── site_builder.py     ← groups posts into locations and renders the site
+│   ├── map_posts.py        ← orchestrates the stages above (config + main)
 │   ├── map_template.html   ← HTML/CSS/JS template for the map
 │   └── location_overrides.json ← curated stall name → address mappings
 ├── docs/
 │   ├── index.html          ← interactive map (deployed to GitHub Pages)
 │   └── label_images.html   ← image labeling UI (served by label_server.py)
+├── tests/                  ← unit + golden-master tests (python3 -m unittest discover -s tests -t .)
 └── output/                 ← created automatically
-    ├── group_posts.json    ← extracted data (version controlled)
+    ├── group_posts.json    ← raw extracted data (version controlled, never edited by later stages)
+    ├── derived/mentions.jsonl ← one row per post: resolved / unresolved / no_candidates + candidates
     ├── geocode_cache.json  ← cached geocoding results (git-ignored)
     └── images/             ← downloaded images (git-ignored)
 ```
