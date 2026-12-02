@@ -29,7 +29,7 @@ from geocoding import (
     save_cache,
 )
 from locations import extract_location_candidates
-from mentions import build_mention, write_mentions
+from mentions import build_mention, with_canonical_places, write_mentions
 from posts import make_post_key
 from site_builder import build_site
 
@@ -105,7 +105,7 @@ def main():
     # Save cache and the per-post decisions
     save_cache(cache)
     os.makedirs(os.path.dirname(OUTPUT_MENTIONS), exist_ok=True)
-    write_mentions(OUTPUT_MENTIONS, mentions)
+    write_mentions(OUTPUT_MENTIONS, with_canonical_places(mentions))
 
     print(f"\nGeocoded: {len(geocoded)}/{len(posts)} posts ({skipped} had no location info)")
 

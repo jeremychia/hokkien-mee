@@ -6,10 +6,10 @@ runs, count failures by cause, and join posts to places by `place_id`.
 """
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Iterable, Optional, Sequence, Tuple
 
-from places import place_id
+from places import canonical_addresses, coord_key, place_id
 
 RESOLVED = "resolved"  # a candidate geocoded to a food venue
 UNRESOLVED = "unresolved"  # candidates existed but none geocoded
@@ -46,6 +46,21 @@ def build_mention(
     return Mention(
         post_key, RESOLVED, candidates, query, address, lat, lng, place_id(address)
     )
+
+
+def with_canonical_places(mentions: Sequence[Mention]) -> list:
+    """Rewrite resolved mentions to use the canonical address for their
+    coordinates, so place_id agrees with the map's grouping."""
+    canonical = canonical_addresses(
+        (m.lat, m.lng, m.address) for m in mentions if m.status == RESOLVED
+    )
+    out = []
+    for m in mentions:
+        if m.status == RESOLVED:
+            address = canonical[coord_key(m.lat, m.lng)]
+            m = replace(m, address=address, place_id=place_id(address))
+        out.append(m)
+    return out
 
 
 def write_mentions(path: str, mentions: Iterable[Mention]) -> None:

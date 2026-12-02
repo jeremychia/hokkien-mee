@@ -9,7 +9,7 @@ import os
 import re
 from datetime import datetime, timezone
 
-from places import place_id
+from places import canonical_addresses, coord_key, place_id
 from sentiment import compute_location_sentiment
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
@@ -88,14 +88,17 @@ def _clean_post_text(text):
 def build_site(geocoded_posts, total_posts):
     """Generate an interactive HTML map from the template and geocoded data."""
     # Group posts by location
+    canonical = canonical_addresses(
+        (i["lat"], i["lng"], i["address"]) for i in geocoded_posts
+    )
     location_groups = {}
     for item in geocoded_posts:
-        key = f"{item['lat']:.6f},{item['lng']:.6f}"
+        key = coord_key(item["lat"], item["lng"])
         if key not in location_groups:
             location_groups[key] = {
                 "lat": item["lat"],
                 "lng": item["lng"],
-                "address": item["address"],
+                "address": canonical[key],
                 "posts": [],
                 "_raw_posts": [],  # keep originals for sentiment analysis
             }

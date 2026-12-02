@@ -50,3 +50,20 @@ class Roundtrip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CanonicalPlaces(unittest.TestCase):
+    def test_two_spellings_at_one_coordinate_share_a_place_id(self):
+        from mentions import with_canonical_places
+
+        a = build_mention("a", ["x"], (1.0, 2.0, "x", "ADDR HOUGANG"))
+        b = build_mention("b", ["y"], (1.0, 2.0, "y", "ADDR BUANGKOK"))
+        out = with_canonical_places([a, b])
+        self.assertEqual(out[0].place_id, out[1].place_id)
+        self.assertEqual(out[0].address, "ADDR BUANGKOK")
+
+    def test_unresolved_mentions_pass_through_untouched(self):
+        from mentions import with_canonical_places
+
+        u = build_mention("u", ["x"], None)
+        self.assertEqual(with_canonical_places([u]), [u])

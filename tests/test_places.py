@@ -20,3 +20,26 @@ class PlaceId(unittest.TestCase):
         # IDs may already be in saved links / the front-end; changing the
         # formula would silently orphan them, so pin one known value.
         self.assertEqual(place_id("a"), "ca978112")
+
+
+class CanonicalAddresses(unittest.TestCase):
+    A = (1.3654781, 103.8813571, "Kang Choo Bin Walk, Kovan, Hougang")
+    B = (1.3654781, 103.8813571, "Kang Choo Bin Walk, Kovan, Buangkok")
+
+    def test_same_coordinates_share_one_address_regardless_of_order(self):
+        from places import canonical_addresses, coord_key
+
+        forward = canonical_addresses([self.A, self.B])
+        backward = canonical_addresses([self.B, self.A])
+        self.assertEqual(forward, backward)
+        self.assertEqual(len(forward), 1)
+        self.assertEqual(
+            forward[coord_key(self.A[0], self.A[1])],
+            "Kang Choo Bin Walk, Kovan, Buangkok",
+        )
+
+    def test_distinct_coordinates_stay_distinct(self):
+        from places import canonical_addresses
+
+        out = canonical_addresses([(1.0, 103.0, "X"), (1.1, 103.0, "Y")])
+        self.assertEqual(sorted(out.values()), ["X", "Y"])
