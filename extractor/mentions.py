@@ -6,8 +6,9 @@ runs, count failures by cause, and join posts to places by `place_id`.
 """
 
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass, replace
-from typing import Iterable, Optional, Sequence, Tuple
+from typing import Iterable, Mapping, Optional, Sequence, Tuple
 
 from places import canonical_addresses, coord_key, place_id
 
@@ -26,16 +27,23 @@ class Mention:
     lat: Optional[float] = None
     lng: Optional[float] = None
     place_id: Optional[str] = None
+    # Where in the post `matched_query` came from: "text", "checkin",
+    # "comment" or "guess" (see locations.SOURCE_*). None when unresolved, or
+    # for rows written before provenance was recorded.
+    source: Optional[str] = None
 
 
 def build_mention(
     post_key: str,
     candidates: Sequence[str],
     result: Optional[Tuple[float, float, str, str]],
+    sources: Optional[Mapping[str, str]] = None,
 ) -> Mention:
     """Combine extraction and geocoding outcomes into a Mention.
 
-    `result` is geocode_post's (lat, lng, query, address) or None.
+    `result` is geocode_tiers' (lat, lng, query, address) or None. `sources`
+    maps each candidate string to where it came from; it is how the mention
+    learns the origin of the query that matched.
     """
     candidates = tuple(candidates)
     if not candidates:
@@ -44,7 +52,8 @@ def build_mention(
         return Mention(post_key, UNRESOLVED, candidates)
     lat, lng, query, address = result
     return Mention(
-        post_key, RESOLVED, candidates, query, address, lat, lng, place_id(address)
+        post_key, RESOLVED, candidates, query, address, lat, lng, place_id(address),
+        source=(sources or {}).get(query),
     )
 
 
@@ -77,3 +86,9 @@ def read_mentions(path: str):
             d = json.loads(line)
             d["candidates"] = tuple(d["candidates"])
             yield Mention(**d)
+
+
+def count_by_source(mentions: Iterable[Mention]) -> Counter:
+    """How many resolved posts each part of a post resolved: text, checkin,
+    comment or guess ("unknown" for rows with no provenance)."""
+    return Counter((m.source or "unknown") for m in mentions if m.status == RESOLVED)

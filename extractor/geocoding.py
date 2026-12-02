@@ -13,7 +13,7 @@ import time
 
 import requests
 
-from locations import clean_query, extract_candidate_tiers
+from locations import clean_query
 
 GEOCODE_CACHE = "output/geocode_cache.json"
 
@@ -294,8 +294,3 @@ def geocode_tiers(tiers, token, cache, **injected):
             if result:
                 return result
     return None
-
-
-def geocode_post(post, token, cache):
-    """Try to geocode a post. Returns (lat, lng, matched_query, address) or None."""
-    return geocode_tiers(extract_candidate_tiers(post), token, cache)

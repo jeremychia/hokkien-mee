@@ -23,12 +23,12 @@ import sys
 
 from geocoding import (
     clean_stale_cache,
-    geocode_post,
+    geocode_tiers,
     get_onemap_token,
     load_cache,
     save_cache,
 )
-from locations import extract_location_candidates
+from locations import extract_candidates, split_tiers
 from mentions import build_mention, with_canonical_places, write_mentions
 from posts import load_posts
 from site_builder import build_site
@@ -73,15 +73,17 @@ def main():
     skipped = 0
     for i, post in enumerate(posts):
         post_id = post.post_id or "?"
-        candidates = extract_location_candidates(post)
+        found = extract_candidates(post)
+        candidates = [c.text for c in found]
+        sources = {c.text: c.source for c in found}
 
         if not candidates:
             skipped += 1
             mentions.append(build_mention(post.key, candidates, None))
             continue
 
-        result = geocode_post(post, token, cache)
-        mentions.append(build_mention(post.key, candidates, result))
+        result = geocode_tiers(split_tiers(found), token, cache)
+        mentions.append(build_mention(post.key, candidates, result, sources))
         if result:
             lat, lng, query, address = result
             geocoded.append({

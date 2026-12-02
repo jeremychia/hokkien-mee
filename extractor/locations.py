@@ -634,13 +634,17 @@ def extract_candidates(post):
     )
 
 
+def split_tiers(candidates):
+    """The strings of `Candidate`s, grouped into (explicit, inferred) tiers."""
+    return CandidateTiers(
+        [c.text for c in candidates if c.tier == EXPLICIT],
+        [c.text for c in candidates if c.tier == INFERRED],
+    )
+
+
 def extract_candidate_tiers(post):
     """The candidate strings of `extract_candidates`, split into trust tiers."""
-    cands = extract_candidates(post)
-    return CandidateTiers(
-        [c.text for c in cands if c.tier == EXPLICIT],
-        [c.text for c in cands if c.tier == INFERRED],
-    )
+    return split_tiers(extract_candidates(post))
 
 
 def extract_location_candidates(post):
