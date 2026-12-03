@@ -387,12 +387,11 @@ function addressLine(loc) {
 }
 
 /** Card address: the text shrinks with an ellipsis, the postal code never does. */
+/** The venue under a stall's name. The postal code is left to the popup and to search: it does not help
+ *  choose, and with no stall name the title already is the address. */
 function cardAddressHtml(loc) {
-  const postal = loc.postal ? `(S) ${loc.postal}` : '';  // short form: the card is narrow
-  // With no stall name the title already is the address, so only the postal code is new
   const text = stallList(loc).length ? stallName(loc) : '';
-  return `<span class="loc-address">${text ? `<span class="loc-address-text">${escapeHtml(text)}</span>` : ''}` +
-    `${postal ? `<span class="loc-postal">${escapeHtml(text ? '· ' : '')}${escapeHtml(postal)}</span>` : ''}</span>`;
+  return text ? `<span class="loc-address"><span class="loc-address-text">${escapeHtml(text)}</span></span>` : '';
 }
 
 function setAria(el, attrs) {
@@ -617,7 +616,7 @@ const PRICE_SOURCES = { press: 'Press', storefront: 'Price board photo', post: '
 /** "$4 $5 $6", or "Small $4 Large $6" when the portions have names. */
 function priceChips(prices) {
   return (prices || []).map(p =>
-    `<span class="tp-price" title="${escapeHtml(p.quote || '')}">${p.label ? `<span class="tp-price-label">${escapeHtml(p.label)}</span> ` : ''}${money(p.amount)}</span>`).join('');
+    `<span class="tp-price">${p.label ? `<span class="tp-price-label">${escapeHtml(p.label)}</span> ` : ''}${money(p.amount)}</span>`).join('');
 }
 
 /** When a price was true. Press dates are exact; a Facebook post's is estimated to the week. */
@@ -648,9 +647,20 @@ function pricesHtml(loc) {
   const stallOf = o => (multi && o.stall) || '';
   const keyOf = o => stallOf(o) + '#' + priceSig(o);
   // One row per distinct price list: its newest sighting, how often it was seen, and since when.
+  // The exact words a price was read from. A tooltip needs a mouse, so this is a disclosure that works by tap and keyboard.
+  const proof = o => {
+    const quotes = [...new Set((o.prices || []).map(p => p.quote).filter(Boolean))];
+    const board = o.source === 'storefront' && o.board_text ? o.board_text : '';
+    if (!quotes.length && !board) return '';
+    const body = board
+      ? `Board reads: <q>${escapeHtml(board.replace(/\s*\n\s*/g, ' / '))}</q>`
+      : quotes.map(q => `<q>${escapeHtml(q)}</q>`).join(' ');
+    return `<details class="tp-proof"><summary>Source text</summary><div class="tp-proof-text">${body}</div></details>`;
+  };
   const row = (o, count, oldest, cls) => `<li class="tp-price-row${cls}">
       <p class="tp-price-line">${stallOf(o) ? `<span class="tp-price-stall">${escapeHtml(stallOf(o))}</span>` : ''}${priceChips(o.prices)}</p>
       <p class="tp-price-meta">${priceDate(o)}${o.as_of ? ` · stated: ${escapeHtml(o.as_of)}` : ''} · ${priceSource(o)}${count > 1 ? ` · seen ${count}×` : ''}</p>
+      ${cls ? proof(o) : ''}
     </li>`;
   const current = found.current || [];
   const currentKeys = new Set(current.map(keyOf));
@@ -991,9 +1001,14 @@ function renderCardMeta(idx) {
   const reactions = totalReactions(loc);
   const sent = loc.sentiment || {};
   const parts = [postCountLabel(postCount)];
-  if (reactions > 0) parts.push('\u{1F44D} ' + reactions);
+  // Likes only explain the order when the list is sorted by them; otherwise they are noise.
+  if (reactions > 0 && currentSort === 'reactions') parts.push('\u{1F44D} ' + reactions);
   if (sent.score !== undefined && sent.score !== null) {
     parts.push(`<span class="loc-stars" aria-hidden="true">${starsHtml(sent.score)}</span> ${sent.score.toFixed(1)}<span class="sr-only"> rating</span>`);
+  }
+  const articles = loc.press_count ?? (loc.press || []).length;
+  if (articles > 0) {
+    parts.push(`<span class="loc-press" title="${articles} press article${articles !== 1 ? 's' : ''}"><span aria-hidden="true">\u{1F4F0}</span> ${articles}<span class="sr-only"> press article${articles !== 1 ? 's' : ''}</span></span>`);
   }
   const distKm = locationDistances[idx];
   const metaHtml = distKm != null
@@ -1353,6 +1368,7 @@ document.querySelectorAll('#sortRow .sort-pill').forEach(pill => {
     pill.classList.add('active');
     document.querySelectorAll('#sortRow .sort-pill').forEach(p => p.setAttribute('aria-pressed', p.classList.contains('active') ? 'true' : 'false'));
     currentSort = pill.dataset.sort;
+    MAP_DATA.locations.forEach((_, i) => renderCardMeta(i));  // likes show only under "Liked"
     if (userLatLng) {
       sortByDistance(); // distance sort takes precedence when located
     } else {
