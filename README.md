@@ -52,7 +52,7 @@ onemap = {
 
 ## Quick start
 
-Once setup is complete, run the full pipeline (extract → download images → classify → names → map):
+Once setup is complete, run the full pipeline (extract → download images → classify → names → press → prices → map):
 
 ```bash
 ./run.sh
@@ -69,6 +69,8 @@ Or run individual steps:
 ./run.sh names --limit 20  # try it on 20 images first
 ./run.sh press             # find food-site articles that mention the stalls
 ./run.sh press --no-per-stall  # dish searches only (far fewer requests)
+./run.sh prices            # find dated prices from press, price-board photos and posts
+./run.sh prices --dry-run  # count what is still to read, make no model calls
 ./run.sh map               # generate map only
 ./run.sh help              # show usage
 ```
@@ -239,7 +241,61 @@ Sites that were tried or skipped, and why (also kept under `"skipped"` in `press
 
 On the map, a place's popup has an **In the press** section listing the articles about the stalls shown there, each linking to the article.
 
-### Step 5: Geocoding & mapping (`map_posts.py`)
+### Step 5: Prices (`prices.py`)
+
+Runs after `press` and before `map`. Finds what each stall charges for its Hokkien Mee, and **when**: a price is only useful with the date it was true. Three kinds of source, most trusted first:
+
+| Source | Dated by | How good the date is |
+|---|---|---|
+| **press**: an article that names the stall (the pairs `press.py` matched) | the article's publication date | exact, to the day |
+| **storefront**: a photo of a price board in a group post | the post's date | estimated, to the week |
+| **post / comment**: someone writing "$5 now" | the post's or the comment's date | estimated, to the week |
+
+1. **Read.** A model reads each source and lists the price of each portion ("Small $4, Medium $5, Large $6", or a plain "$4 / $5 / $6"). Extras and add-ons (extra prawns, squid, lard), drinks and other dishes are left out, and so are promotions and limited-time deals ("$2 on Labour Day"), stripped-down versions ("kosong" noodles) and set meals: the aim is the regular price of the usual plate. For a press article about the stall the whole article is read; for a roundup only the text around each mention of the stall, so other stalls' prices are not mixed in. Posts are read together with their comments. A date the source itself states ("new prices from 1 Mar 2026") is kept as `as_of`. Press and posts are only sent when they contain something shaped like a price (`$5`, `S$5.50`, `5 bucks`, `5块`); every storefront photo is read, since any may carry a board.
+2. **Check.** The numbers are verified by code, not trusted. For press and posts the quote the model gives must appear in the source text and every amount must appear inside that quote; every amount must be a plausible plate (S$2 to S$60); a read the model marks low-confidence is cached but never published. A photo cannot be checked against text, so each photo read keeps the board text the model transcribed, and `--report` prints it beside the amounts so you can compare them with the picture.
+3. **Date.** Facebook only shows "4w" or "2 days ago", so a post's date is the scrape time minus that age, stored with a `date_precision` ("week" means plus or minus a week); the map shows it as "c. Jan 2026". A comment is dated by its own age label, so a commenter's "now $6" gets a newer date than the post. Press dates come straight from the article.
+4. **Current price.** Per stall, the newest dated observation, except that a more trusted source (press, then photo, then post, then comment) within 45 days of it wins. For a stall with several outlets (one that appears at two or more places on the map, or is listed under `"chains"` in `location_overrides.json`) a photo or post at *this* outlet outranks press, because press is about the stall and cannot say which outlet it means. An undated observation is kept in the history but is never the current price. The full history stays, so a rise ($3/$4/$5 in 2019, $4/$5/$6 in 2025) is visible.
+
+Reads are cached in `output/derived/price_reads.json`, keyed by source and a hash of its input and prompt, so a re-run only reads what is new or changed (a new comment, a rewritten article, an edited prompt). A read that has gone stale stays in use until it is redone (for text, only the prices whose quote is still in the text), so a usage limit or a failed run never makes prices disappear; the run stops cleanly when it hits a limit and carries on next time. Results go to `output/derived/prices.json`, a list of observations, newest first: `{id, source, stall_key, stall, post_key, date, date_precision, as_of, confidence, prices: [{label, amount, quote}], board_text, url}`. A press price is attached to a place by stall, a photo or post price by the post, so one outlet of a chain does not show another's price.
+
+**Where each price comes from.** Every observation carries what is needed to check it by hand:
+
+| Field | What it tells you |
+|---|---|
+| `url` | press: the article. photo, post, comment: the Facebook post (the group is public) |
+| `title`, `source_name` | press only: the article headline and outlet |
+| `image_id` | photo only: which photo of the post (`output/images/<image_id>.jpg`; `_0` is the first) |
+| `prices[].quote` | the exact words or board line the amount was read from. In the popup it is the tooltip on each price |
+| `board_text` | photo only: the price lines the model transcribed, to compare with the picture |
+| `date`, `date_precision` | when the price was true: `day` (press), `week` (a Facebook post, from "4w"), or other units Facebook rounded to |
+| `as_of` | a date the source states itself ("new prices from 1 Mar 2026"), kept as written |
+| `confidence` | the model's own rating; `low` is never published |
+
+**Audit.** Every run ends by auditing the published file against the original sources, independently of the read-time checks: each quote must still be in the *full* article or post (not just the excerpt the model saw), each amount in its quote, each press date must be the article's, and every observation needs a link and a date. It prints `Audit clean`, or lists what failed. The same checks are covered by `tests/test_prices.py`.
+
+**Known limits.**
+
+- Photo amounts are read by a model and cannot be checked against text. In a spot check of 14 boards against the photos every amount matched, and the model is told that cents are often printed as small raised digits ($5⁵⁰ is $5.50); but a blurred board can still be misread, which is what `board_text` and `--report` are for.
+- A press article's date is its publication date. A roundup that was updated later may carry older prices, and an article may quote a price that has since changed.
+- A post or photo is dated by when it was *shared*, not when the price was set; a photo of an old board posted today looks new. Dates are estimated to the week.
+- Single amounts in posts ("$5 plate") are what one diner paid, not a full price list, so they are weak evidence. They rank below photos and press.
+- A long menu of different dishes (more than five prices on one board) is summarised on the card as "from $X" rather than a range.
+- A stall whose name was not read has its prices attached to the place by post, with no stall name.
+
+```bash
+./run.sh prices                  # read what is new, then rebuild prices.json
+./run.sh prices --dry-run        # count what is still to read
+./run.sh prices --only press     # press | storefront | post
+./run.sh prices --limit 20       # at most 20 new reads (to try it)
+./run.sh prices --no-read        # rebuild from the cache, no model calls
+./run.sh prices --report         # print every observation with its quote and link
+```
+
+Like `names`, it uses the `claude` CLI by default (your Claude Code login, no key), or `--backend api` with `ANTHROPIC_API_KEY`. Photos use a larger model than text by default (`--image-model`, `--text-model`).
+
+On the map, a popup's **Price** section shows each stall's current price with its date and a link to the source, and folds the earlier prices below it.
+
+### Step 6: Geocoding & mapping (`map_posts.py`)
 
 Transforms raw posts into an interactive map through a multi-stage pipeline:
 
@@ -366,7 +422,7 @@ Every time you push an updated `docs/index.html`, the site is automatically rede
 hokkien-mee/
 ├── README.md
 ├── pyproject.toml
-├── run.sh                  ← run pipeline (extract → images → classify → names → press → map)
+├── run.sh                  ← run pipeline (extract → images → classify → names → press → prices → map)
 ├── label_server.py         ← web UI for manual image labeling
 ├── .gitignore
 ├── facebook_cookies.txt    ← you create this (git-ignored)
@@ -377,6 +433,7 @@ hokkien-mee/
 │   ├── download_images.py  ← downloads images locally
 │   ├── classify_images.py  ← classifies images (noodles / storefront / other)
 │   ├── press.py            ← finds food-site articles that mention each stall (WordPress search + offline matching)
+│   ├── prices.py           ← reads dated prices from press, price-board photos and posts, and checks the amounts
 │   ├── duplicate_pins.py   ← lists pins that may be one place, for review
 │   ├── press_sources.json  ← the sites searched, search terms and stall aliases
 │   ├── stall_names.py      ← finds each post's stall name (text, or signage read from storefront photos) and consolidates names per place
@@ -401,6 +458,8 @@ hokkien-mee/
     ├── derived/stall_names.json ← stall names found per post (text and sign), read by the map step
     ├── derived/sign_reads.json  ← cache of every storefront image read (so re-runs cost nothing)
     ├── derived/press.json  ← articles that mention each stall (title, link, date, one-sentence excerpt), read by the map step
+    ├── derived/prices.json ← dated price observations per stall/post, read by the map step
+    ├── derived/price_reads.json ← cache of every price read (so re-runs cost nothing)
     ├── press_cache.json    ← fetched article text + finished queries (git-ignored)
     ├── postal_cache.json   ← reverse-geocoded postal codes for places whose address has none
     ├── geocode_cache.json  ← cached geocoding results (git-ignored)
