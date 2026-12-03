@@ -1024,5 +1024,11 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .tp .tp-post-text { margin: 0; }
 .tp-press-prices { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--bg-noodle); border: 1px solid var(--border); color: var(--ink); font-weight: 600; white-space: nowrap; }
 .tp-press-list { gap: 12px; }
+.loc-press { white-space: nowrap; }
+.tp .tp-proof { margin-top: 3px; }
+.tp .tp-proof summary { cursor: pointer; font: 600 11px var(--font); color: var(--kopi-o); }
+.tp .tp-proof summary:hover, .tp .tp-proof summary:focus-visible { text-decoration: underline; }
+.tp .tp-proof-text { margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--kopi-o); font: 11px/1.45 var(--font); color: var(--ink); }
+.tp .tp-proof-text q { quotes: "\201C" "\201D"; }
 .tp .tp-press-title { color: var(--ink); }
 .tp .tp-press-passing summary, .tp .tp-press-more { color: var(--kopi-o); }
