@@ -304,12 +304,21 @@ def stall_key(name: str) -> Optional[str]:
 _PLACE_WORDS = {"centre", "center", "court", "kopitiam", "blk", "block", "hawker", "ave", "st"}
 
 
-def _looks_like_address(name: str) -> bool:
+def _looks_like_address(name: str, signboard: bool = False) -> bool:
     """An address or a place description ("Blk 844 Kopitiam", "HKM at ... Hawker
-    Centre"), not a stall."""
+    Centre"), not a stall.
+
+    A leading number marks an address in a post ("844 Tampines Street"), but a
+    signboard that reads "618 HOKKIEN MEE" or 339 兴荣记 is a stall named after its
+    block, so for a signboard read a leading number counts only when nothing
+    else, no word or Chinese character, follows it."""
     n = name.casefold().strip()
-    return (bool(re.search(r"\b\d{6}\b", n)) or n[:1].isdigit()
+    leading_number = n[:1].isdigit() and (not signboard or not re.search(r"[a-z\u4e00-\u9fff]", n))
+    return (bool(re.search(r"\b\d{6}\b", n)) or leading_number
             or any(w in _PLACE_WORDS for w in _LATIN_RE.findall(n)))
+
+
+_DISH_RE = re.compile(r"hokkien|hokkian|prawn\s+(mee|noodle)|福建", re.I)
 
 
 def _is_venue(name: str, address: str) -> bool:
@@ -398,15 +407,22 @@ def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str
     signed.discard(None)
     chain_signed = {stall_key(n["name"]) for p in names_per_post for n in p
                     if n.get("source") == SOURCE_SIGN and is_chain(n["name"], chains)}
+    # Stalls whose signboard names the dish here. Their other signboard spellings
+    # ("Boon Keng / 文庆") are the same stall, not the market's own sign.
+    dish_signed = {stall_key(n["name"]) for p in names_per_post for n in p
+                   if n.get("source") == SOURCE_SIGN and n.get("confidence") == "high" and _DISH_RE.search(n["name"])}
     spellings = defaultdict(Counter)
     for post_names in names_per_post:
         keys_in_post = {}
         for n in post_names:
             name = n["name"].strip()
             key = stall_key(name)
-            if not key or _looks_like_address(name) or is_generic(name):
+            signboard = n.get("source") == SOURCE_SIGN and n.get("confidence") == "high"
+            if not key or _looks_like_address(name, signboard) or is_generic(name):
                 continue
-            if _tokens(name) and _is_venue(name, address):
+            # A sign that names the dish is a stall ("Boon Keng Fried Hokkien Prawn Mee" at
+            # Upper Boon Keng Market), not the market's own signboard.
+            if _tokens(name) and _is_venue(name, address) and not (signboard and (_DISH_RE.search(name) or key in dish_signed)):
                 continue
             if signed and is_chain(name, chains) and key not in chain_signed:
                 continue
@@ -456,10 +472,17 @@ def foreign_sign_images(names: Iterable[Mapping], here: Iterable[str], elsewhere
     is the stall keys shown at this place and `elsewhere` those shown at other
     places. A photo goes only when its sign is a confident read of a stall that is
     established elsewhere and is not this place's stall under another spelling
-    (a key that starts the other's is the same name, shorter or longer).
+    (a key that starts the other's is the same name, shorter or longer), and only
+    when the same post also names one of this place's stalls: that is a post
+    comparing two stalls. A post that names only the other stall is about that
+    stall, so its photos are its subject and stay (the post itself is what sits
+    at the wrong place, and dropping photos would not fix that).
     """
     here = {k for k in here if k}
     elsewhere = set(elsewhere)
+    names = list(names)
+    if not any(stall_key(n["name"]) in here for n in names):
+        return set()
     gone = set()
     for n in names:
         key = stall_key(n["name"]) if n.get("source") == SOURCE_SIGN and n.get("image_id") else None

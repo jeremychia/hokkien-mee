@@ -409,6 +409,10 @@ class ForeignSignImages(unittest.TestCase):
         names = [self.sign("AH ONG", "p_1"), self.sign("COME DAILY", "p_3")]
         self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily", "ahong"}), {"p_3"})
 
+    def test_a_post_about_only_the_other_stall_keeps_its_photo(self):
+        names = [self.sign("COME DAILY", "p_3")]
+        self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily"}), set())
+
     def test_same_stall_under_another_spelling_stays(self):
         names = [self.sign("FUNG YI DELIGHTS", "p_2")]
         self.assertEqual(stall_names.foreign_sign_images(names, {"fungyi"}, {"fungyidelights"}), set())
@@ -420,6 +424,41 @@ class ForeignSignImages(unittest.TestCase):
     def test_text_mentions_are_not_photos(self):
         names = [{"name": "Come Daily", "source": "text"}]
         self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily"}), set())
+
+
+class SignboardNamedAfterABlock(unittest.TestCase):
+    """A stall whose sign says "618 HOKKIEN MEE" is not an address."""
+
+    def sign(self, name, confidence="high"):
+        return [{"name": name, "source": "sign", "image_id": "x_0", "confidence": confidence}]
+
+    def stalls(self, names_per_post, address="618 YISHUN RING ROAD SINGAPORE 760618"):
+        return [s["name"] for s in stall_names.consolidate_stalls(names_per_post, address)]
+
+    def test_numbered_sign_is_a_stall(self):
+        self.assertEqual(self.stalls([self.sign("618 HOKKIEN MEE")] * 2), ["618 Hokkien Mee"])
+
+    def test_numbered_name_in_a_post_is_still_an_address(self):
+        text = [{"name": "618 Yishun", "source": "text"}]
+        self.assertEqual(self.stalls([text, text]), [])
+
+    def test_unsure_numbered_sign_is_still_dropped(self):
+        self.assertEqual(self.stalls([self.sign("618 HOKKIEN MEE", "medium")]), [])
+
+    def test_a_bare_number_is_not_a_name(self):
+        self.assertEqual(self.stalls([self.sign("69")], "69 BEDOK SOUTH AVENUE 3 SINGAPORE 460069"), [])
+
+    def test_sign_naming_the_dish_beats_the_market_name(self):
+        address = "17 UPPER BOON KENG ROAD UPPER BOON KENG MARKET AND FOOD CENTRE SINGAPORE 380017"
+        posts = [self.sign("BOON KENG FRIED HOKKIEN PRAWN MEE"), self.sign("Boon Keng / 文庆"),
+                 self.sign("BOON KENG / 文庆"), [{"name": "Golden Mile", "source": "text"}]]
+        shown = self.stalls(posts, address)
+        self.assertEqual(len(shown), 1)
+        self.assertIn("boon keng", shown[0].casefold())
+
+    def test_market_signboard_alone_is_still_a_venue(self):
+        address = "17 UPPER BOON KENG ROAD UPPER BOON KENG MARKET AND FOOD CENTRE SINGAPORE 380017"
+        self.assertEqual(self.stalls([self.sign("Upper Boon Keng Market")], address), [])
 
 
 if __name__ == "__main__":
