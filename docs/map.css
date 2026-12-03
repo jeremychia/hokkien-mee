@@ -841,6 +841,18 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   cursor: pointer; transition: background .15s;
 }
 .tp-grid-more:hover { background: var(--primary-light); }
+.tp-press { padding: 0 14px; margin-top: 12px; }
+.tp-press-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.tp-press-title { font: 600 13px/1.35 var(--font); color: var(--ink); text-decoration: none; }
+.tp-press-title:hover, .tp-press-title:focus-visible { text-decoration: underline; }
+.tp-press-meta { margin: 2px 0 0; font: 11px/1.4 var(--font); color: var(--text-secondary); }
+.tp-press-snippet { margin: 4px 0 0; font: 12px/1.45 var(--font); color: var(--ink); border-left: 2px solid var(--kopi-o); padding-left: 8px; }
+.tp-press-item[hidden] { display: none; }
+.tp-press-passing { margin-top: 10px; }
+.tp-press-passing summary { cursor: pointer; font: 600 12px var(--font); color: var(--kopi-o); }
+.tp-press-passing summary:hover, .tp-press-passing summary:focus-visible { text-decoration: underline; }
+.tp-press-more { margin: 8px 0 0; padding: 0; background: none; border: 0; font: 600 12px var(--font); color: var(--kopi-o); cursor: pointer; }
+.tp-press-more:hover, .tp-press-more:focus-visible { text-decoration: underline; }
 .tp-posts { padding: 0 14px; margin-top: 12px; }
 .tp-posts-toggle {
   display: flex; align-items: center; justify-content: space-between; width: 100%;
