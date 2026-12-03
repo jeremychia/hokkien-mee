@@ -302,6 +302,12 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   border-color: var(--primary);
   color: var(--primary);
 }
+.price-row { display: flex; align-items: center; gap: 4px; padding: 0 12px 8px; flex-wrap: wrap; }
+.price-row-label { font: 600 12px var(--font); color: var(--text-secondary); margin-right: 2px; }
+.loc-price { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.loc-price-amount { font: 700 15px var(--font); color: var(--ink); }
+.loc-price-when { font: 11px var(--font); color: var(--text-secondary); }
+.loc-price.stale .loc-price-amount { color: var(--text-secondary); font-weight: 600; }
 .sort-pill:disabled { opacity: 0.55; cursor: not-allowed; }
 .sort-pill.active {
   background: var(--primary);
@@ -853,6 +859,19 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .tp-press-passing summary:hover, .tp-press-passing summary:focus-visible { text-decoration: underline; }
 .tp-press-more { margin: 8px 0 0; padding: 0; background: none; border: 0; font: 600 12px var(--font); color: var(--kopi-o); cursor: pointer; }
 .tp-press-more:hover, .tp-press-more:focus-visible { text-decoration: underline; }
+.tp-prices { padding: 0 14px; margin-top: 10px; }
+.tp-price-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+/* Leaflet gives every popup <p> a 1.3em margin; the .tp prefix outranks it. */
+.tp .tp-price-line { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.tp .tp-price { font: 700 13px/1.3 var(--font); color: var(--ink); background: var(--bg-noodle); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+.tp .tp-price-current .tp-price { font-size: 17px; padding: 1px 7px; }
+.tp .tp-price-label { font: 600 10px var(--font); color: var(--text-secondary); text-transform: capitalize; }
+.tp .tp-price-stall { font: 600 12px var(--font); color: var(--text-secondary); flex-basis: 100%; }
+.tp .tp-price-meta { margin: 3px 0 0; font: 11px/1.35 var(--font); color: var(--text-secondary); }
+.tp .tp-price-meta a { color: var(--kopi-o); text-decoration: none; font-weight: 600; }
+.tp .tp-price-meta a:hover, .tp .tp-price-meta a:focus-visible { text-decoration: underline; }
+.tp-prices .tp-press-passing { margin-top: 8px; }
+.tp-prices .tp-press-passing .tp-price-list { margin-top: 8px; gap: 7px; }
 .tp-posts { padding: 0 14px; margin-top: 12px; }
 .tp-posts-toggle {
   display: flex; align-items: center; justify-content: space-between; width: 100%;
