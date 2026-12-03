@@ -319,6 +319,8 @@ Every post gets a row in `output/derived/mentions.jsonl` recording its candidate
 
 **One place pinned twice.** The same venue can get two pins when posts spell its address differently ("Swee Guan Hokkien Mee, Geylang Road" and "5 Lorong 29 Geylang"). List the likely cases with `python3 extractor/duplicate_pins.py`, check each (same venue? same signboard?), then add the addresses to a `"same_place"` group in `location_overrides.json`; the first address is the one kept. Merging joins pins, never stalls: a popup still lists every stall by name, so two real stalls in one hawker centre stay two stalls. Different stalls in neighbouring buildings (Ah Ong at Blk 68 and 兴荣记 at Blk 69 Geylang Bahru) are left as separate pins.
 
+**Photos of another stall.** A post that compares two stalls ("lunch at Ah Ong vs Come Daily") is pinned to one address, so the other stall's photos would sit in that place's gallery. A photo is left out of a place when its signboard is a high-confidence read of a stall that is shown at a different place and is not one of this place's stalls under another spelling (`stall_names.foreign_sign_images`). Signs of stalls seen nowhere else are kept, since they are usually neighbours in the same hawker centre.
+
 To see which unresolved names to fix first, run `python3 extractor/worklist.py`. It ranks them by how many posts each affects; one verified entry in `extractor/location_overrides.json` (`"merges": {"Name": "full address"}`) resolves them all.
 
 Results outside Singapore's bounding box (lat 1.15–1.47, lng 103.60–104.05) are rejected.
