@@ -1300,6 +1300,14 @@ function indexBars(rows) {
 const INDEX_VIEWS = [['entry', 'Cheapest plate'], ['S', 'Small'], ['M', 'Medium'], ['L', 'Large']];
 let indexView = 'entry';
 
+const changeTag = p => p.to > p.from ? `<span class="idx-up">+${money(+(p.to - p.from).toFixed(2))}</span>`
+  : p.to < p.from ? `<span class="idx-down">−${money(+(p.from - p.to).toFixed(2))}</span>` : '<span class="idx-flat">no change</span>';
+/** "17 rose, 8 unchanged, 3 fell": unchanged stalls stay in the figure, or it would overstate the rise. */
+function splitText(pairs) {
+  const rose = pairs.filter(p => p.to > p.from).length, fell = pairs.filter(p => p.to < p.from).length;
+  return [`${rose} rose`, `${pairs.length - rose - fell} unchanged`, `${fell} fell`].join(', ');
+}
+
 function indexHtml(ix) {
   const view = ix.views[indexView] || ix.views.entry;
   const monthYear = d => new Date(d).toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
@@ -1314,9 +1322,9 @@ function indexHtml(ix) {
     <section class="idx-sec">
       <h3>Same stalls, then vs now</h3>
       <p class="idx-big"><strong>${money(m.median_from)} → ${money(m.median_to)}</strong> <span class="idx-delta">${sign(m.median_change_pct)}</span></p>
-      <p class="idx-note">${m.n} stalls whose ${what} was read by press or a storefront photo at least 10 months apart. ${m.same_or_higher} of ${m.n} charge the same or more.</p>
+      <p class="idx-note">${m.n} stalls whose ${what} was read by press or a storefront photo at least 10 months apart. ${splitText(m.pairs)}.</p>
       <details class="idx-details"><summary>See the ${m.n} stalls</summary>
-        <ul class="idx-pairs">${m.pairs.map(p => `<li><span>${escapeHtml(p.stall)}</span><span>${money(p.from)} <small>${monthYear(p.from_date)}</small> → ${money(p.to)} <small>${monthYear(p.to_date)}</small></span></li>`).join('')}</ul>
+        <ul class="idx-pairs">${m.pairs.map(p => `<li><span>${escapeHtml(p.stall)}</span><span>${money(p.from)} <small>${monthYear(p.from_date)}</small> → ${money(p.to)} <small>${monthYear(p.to_date)}</small> ${changeTag(p)}</span></li>`).join('')}</ul>
       </details>
     </section>` : '';
   const filterBtn = max => `<button type="button" class="idx-link" data-max="${max}">Cheapest plate up to $${max}</button>`;
