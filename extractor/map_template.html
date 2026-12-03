@@ -117,6 +117,7 @@
     <strong id="statStalls">—</strong> stalls across Singapore
     <div class="stat-tooltip" id="statTooltip" role="tooltip"></div>
   </span>
+  <button class="header-link header-btn" id="indexBtn" type="button" aria-haspopup="dialog" hidden>Price index</button>
   <span class="header-badge" id="dataBadge" aria-live="polite">Data: —</span>
   <a class="header-link" href="__GROUP_URL__" target="_blank" rel="noopener">FB Group ↗</a>
 </header>
@@ -193,6 +194,15 @@
   <button class="lightbox-nav next" id="lightboxNext" aria-label="Next photo">›</button>
   <div class="lightbox-meta" id="lightboxMeta"></div>
   <div class="sr-only" id="lightboxStatus" role="status"></div>
+</div>
+
+<!-- Price index modal -->
+<div class="report-modal-backdrop" id="indexModal" role="dialog" aria-modal="true" aria-labelledby="indexTitle">
+  <div class="report-modal index-modal">
+    <button class="index-close" id="indexClose" type="button" aria-label="Close price index">×</button>
+    <div class="report-modal-title" id="indexTitle" tabindex="-1">Hokkien mee price index</div>
+    <div id="indexBody"></div>
+  </div>
 </div>
 
 <!-- Report modal -->
@@ -1272,6 +1282,82 @@ document.querySelectorAll('#priceRow .sort-pill').forEach(pill => {
     filterLocations();
   });
 });
+
+// ── Price index ─────────────────────────────────────────────────
+const indexModal = document.getElementById('indexModal');
+const indexBtn = document.getElementById('indexBtn');
+let indexReturnFocus = null;
+
+/** Horizontal bars: one row per [label, value, text], scaled to the largest value. */
+function indexBars(rows) {
+  const top = Math.max(...rows.map(r => r[1]), 1);
+  return `<ul class="idx-bars">${rows.map(([label, value, text]) =>
+    `<li><span class="idx-bar-label">${escapeHtml(label)}</span>` +
+    `<span class="idx-bar" aria-hidden="true"><span style="width:${Math.max(3, value / top * 100)}%"></span></span>` +
+    `<span class="idx-bar-text">${escapeHtml(text)}</span></li>`).join('')}</ul>`;
+}
+
+function indexHtml(ix) {
+  const monthYear = d => new Date(d).toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
+  const now = ix.now, m = ix.matched;
+  const dist = indexBars(now.histogram.map(h => [h.from >= 9 ? '$9+' : '$' + h.from, h.n, `${h.n} stall${h.n !== 1 ? 's' : ''}`]));
+  const years = indexBars(ix.by_year.map(y => [y.year, y.median, `${money(y.median)} · ${y.n} reading${y.n !== 1 ? 's' : ''}`]));
+  const sign = v => (v > 0 ? '+' : '') + v + '%';
+  const matched = m ? `
+    <section class="idx-sec">
+      <h3>Same stalls, then vs now</h3>
+      <p class="idx-big"><strong>${money(m.median_from)} → ${money(m.median_to)}</strong> <span class="idx-delta">${sign(m.median_change_pct)}</span></p>
+      <p class="idx-note">${m.n} stalls priced by press or a storefront photo at least 10 months apart. ${m.same_or_higher} of ${m.n} charge the same or more.</p>
+      <details class="idx-details"><summary>See the ${m.n} stalls</summary>
+        <ul class="idx-pairs">${m.pairs.map(p => `<li><span>${escapeHtml(p.stall)}</span><span>${money(p.from)} <small>${monthYear(p.from_date)}</small> → ${money(p.to)} <small>${monthYear(p.to_date)}</small></span></li>`).join('')}</ul>
+      </details>
+    </section>` : '';
+  const filterBtn = max => `<button type="button" class="idx-link" data-max="${max}">Show stalls up to $${max}</button>`;
+  return `
+    <section class="idx-sec">
+      <p class="idx-big"><strong>${money(now.median)}</strong> <span class="idx-sub">median entry price today</span></p>
+      <p class="idx-note">Entry price = the cheapest regular plate a stall lists. Across ${now.n} stalls, half charge ${money(now.q1)}–${money(now.q3)}; the range is ${money(now.min)}–${money(now.max)}. Latest reading ${monthYear(ix.as_of)}.</p>
+      ${dist}
+      <p class="idx-actions">${filterBtn(5)} ${filterBtn(6)}</p>
+    </section>
+    ${matched}
+    <section class="idx-sec">
+      <h3>What was reported each year</h3>
+      ${years}
+      <p class="idx-note">Median entry price from press articles and storefront photos. Different stalls turn up in different years, so read this as a guide, not a like-for-like trend; the early years rest on only a handful of articles.</p>
+    </section>
+    <p class="idx-method">Built from ${ix.sources.press} press prices, ${ix.sources.storefront} storefront photos and ${ix.sources.post + ix.sources.comment} group posts and comments. Posts give one portion's price rather than a list, so they set a stall's current price only when nothing newer from press or a photo exists, and they are left out of the year and then-vs-now figures. Dates are publication or posting dates.</p>`;
+}
+
+function openIndex() {
+  indexReturnFocus = document.activeElement;
+  document.getElementById('indexBody').innerHTML = indexHtml(MAP_DATA.price_index);
+  indexModal.classList.add('open');
+  setBackgroundInert(true);
+  document.getElementById('indexTitle').focus();
+}
+function closeIndex() {
+  indexModal.classList.remove('open');
+  setBackgroundInert(false);
+  if (indexReturnFocus && document.contains(indexReturnFocus)) indexReturnFocus.focus();
+  indexReturnFocus = null;
+}
+if (MAP_DATA.price_index) {
+  indexBtn.hidden = false;
+  indexBtn.addEventListener('click', openIndex);
+  document.getElementById('indexClose').addEventListener('click', closeIndex);
+  indexModal.addEventListener('click', (e) => {
+    if (e.target === indexModal) closeIndex();
+    const link = e.target.closest('.idx-link');
+    if (link) {  // apply the sidebar's price filter and show the result
+      closeIndex();
+      document.querySelector(`#priceRow [data-max="${link.dataset.max}"]`).click();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && indexModal.classList.contains('open')) closeIndex();
+  });
+}
 
 // ── Locate Me ───────────────────────────────────────────────────
 const locateBtn = document.getElementById('locateBtn');
