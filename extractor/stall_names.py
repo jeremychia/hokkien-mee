@@ -339,6 +339,29 @@ def _display(spellings: Counter) -> str:
     return best
 
 
+FOLD_MIN_KEY = 5   # a key this short could be the start of an unrelated name
+FOLD_MAX_EXTRA = 4  # letters a variant may add: "mei", "mi", "food"
+
+
+def fold_prefix_keys(keys: Iterable[str]) -> Dict[str, str]:
+    """Map each stall key to the key it is a misspelling of, at one place.
+
+    A sign that reads "Tian Seng Fried Prawn Mei" keys as "tiansengmei", because
+    "mei" is not one of the dish words stall_key strips, while the same stall
+    spelt "Mee" keys as "tianseng". Within one place a key that only extends
+    another by a few letters is that stall. Keys are folded into the shortest
+    such key; the rest map to themselves.
+    """
+    roots, out = [], {}
+    for key in sorted({k for k in keys if k}, key=len):
+        root = next((r for r in roots if len(r) >= FOLD_MIN_KEY and key.isascii() and key.startswith(r)
+                     and 0 < len(key) - len(r) <= FOLD_MAX_EXTRA), None)
+        out[key] = root or key
+        if root is None:
+            roots.append(key)
+    return out
+
+
 def _join_chinese_spellings(spellings: Dict[str, Counter]) -> None:
     """Fold a Chinese-only spelling into the bilingual name that contains it:
     "何記" and "HO KEE / 何記" are one stall, but key differently."""
@@ -353,7 +376,7 @@ def _join_chinese_spellings(spellings: Dict[str, Counter]) -> None:
 
 
 def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str,
-                       chains: Iterable[str] = ()) -> List[dict]:
+                       chains: Iterable[str] = (), same_stall: Optional[Iterable[Mapping]] = None) -> List[dict]:
     """The stalls to show for one place: [{"name", "count"}], commonest first.
 
     `names_per_post` has one list of name records per post at the place. A
@@ -364,6 +387,9 @@ def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str
     place names another stall. Posts about "The Hokkien Mee Club" say "by
     Shiok" or "Shiok's founder", which is a reference to the chain, not a
     sighting of it; a signboard read of the chain here would still keep it.
+
+    Two names that the "same_stall" override gives for this address are one
+    stall, shown under the first name.
     """
     names_per_post = [list(p) for p in names_per_post]
     chains = list(chains)
@@ -387,8 +413,17 @@ def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str
             keys_in_post.setdefault(key, name)
         for key, name in keys_in_post.items():  # once per post, however it's spelt
             spellings[key][name] += 1
+    folded = fold_prefix_keys(spellings)
+    for key in [k for k in spellings if folded[k] != k]:
+        spellings[folded[key]].update(spellings.pop(key))
+    shown = {}
+    for key, root in place_aliases(address, same_stall).items():
+        if key in spellings and root in spellings:
+            shown[root] = _display(spellings[root])  # the first name, not whichever is commonest
+            spellings[root].update(spellings.pop(key))
     _join_chinese_spellings(spellings)
-    stalls = [{"name": _display(sp), "count": sum(sp.values())} for sp in spellings.values()]
+    stalls = [{"name": shown.get(key) or _display(sp), "count": sum(sp.values())}
+              for key, sp in spellings.items()]
     stalls.sort(key=lambda s: (-s["count"], s["name"].casefold()))
     return [s for i, s in enumerate(stalls) if i == 0 or s["count"] >= MIN_EXTRA_COUNT][:MAX_STALLS]
 
@@ -399,6 +434,29 @@ def load_stall_names(path: str = NAMES_FILE) -> Dict[str, List[dict]]:
         return {}
     with open(path, encoding="utf-8") as f:
         return {r["post_key"]: r["names"] for r in json.load(f)}
+
+
+def load_same_stall() -> List[dict]:
+    """Stalls known by two names at one place, from "same_stall" in location_overrides.json.
+
+    Each entry: {"address": a piece of the place's address, "names": [...]}. The
+    first name is the one shown, and the one press articles are matched under.
+    Scoped to the address on purpose: the same names elsewhere are other stalls.
+    """
+    path = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("same_stall", [])
+
+
+def place_aliases(address: str, same_stall: Optional[Iterable[Mapping]] = None) -> Dict[str, str]:
+    """stall_key -> the key to show it under, for the stalls named twice at this place."""
+    out = {}
+    for entry in (load_same_stall() if same_stall is None else same_stall):
+        if entry["address"].casefold() not in (address or "").casefold():
+            continue
+        keys = [stall_key(n) for n in entry["names"]]
+        out.update({k: keys[0] for k in keys[1:] if k and keys[0]})
+    return out
 
 
 def load_chains() -> List[str]:

@@ -75,6 +75,36 @@ class ReadTests(unittest.TestCase):
         [s] = stall_names.consolidate_stalls([names("泉記熟食"), names("泉記熟食")], "X")
         self.assertEqual((s["name"], s["count"]), ("泉記熟食", 2))
 
+    def test_a_misspelt_dish_word_does_not_make_a_second_stall(self):
+        # "Mei" is not a dish word stall_key strips, so the keys differ: "tiansengmei" vs "tianseng".
+        posts = [names("Tian Seng Fried Prawn Mei")] * 3 + [names("Tian Seng Fried Prawn Mee")] * 2
+        [s] = stall_names.consolidate_stalls(posts, "X")
+        self.assertEqual((s["name"], s["count"]), ("Tian Seng Fried Prawn Mei", 5))
+
+    SAME = [{"address": "30 SENG POH ROAD",
+             "names": ["Hong Heng Hokkien Mee", "Hong Heng Fried Sotong Prawn Mee"]}]
+
+    def test_a_same_stall_override_merges_two_names_at_its_own_place(self):
+        posts = [names("Hong Heng Fried Sotong Prawn Mee")] * 3 + [names("Hong Heng Hokkien Mee")]
+        [s] = stall_names.consolidate_stalls(posts, "30 SENG POH ROAD TIONG BAHRU MARKET", same_stall=self.SAME)
+        self.assertEqual((s["name"], s["count"]), ("Hong Heng Hokkien Mee", 4))  # the first name, though the other is commoner
+
+    def test_the_same_names_at_another_place_stay_two_stalls(self):
+        posts = [names("Hong Heng Fried Sotong Prawn Mee")] * 2 + [names("Hong Heng Hokkien Mee")] * 2
+        got = stall_names.consolidate_stalls(posts, "1 OTHER ROAD", same_stall=self.SAME)
+        self.assertEqual(len(got), 2)
+
+    def test_place_aliases_are_scoped_to_the_address(self):
+        a = stall_names.place_aliases("30 Seng Poh Road, Singapore", self.SAME)
+        self.assertEqual(a, {"honghengsotong": "hongheng"})
+        self.assertEqual(stall_names.place_aliases("1 Other Road", self.SAME), {})
+
+    def test_only_short_extensions_of_a_long_enough_key_fold(self):
+        fold = stall_names.fold_prefix_keys
+        self.assertEqual(fold(["tianseng", "tiansengmei"]), {"tianseng": "tianseng", "tiansengmei": "tianseng"})
+        self.assertEqual(fold(["ahhuat", "ahhuatpunggol"])["ahhuatpunggol"], "ahhuatpunggol")  # a different name
+        self.assertEqual(fold(["ah", "ahmei"])["ahmei"], "ahmei")  # too short a root to trust
+
     def test_a_lowercase_english_half_is_capitalised(self):
         [s] = stall_names.consolidate_stalls([names("chuan fried hokkien prawn mee 川炒福建虾面")], "X")
         self.assertEqual(s["name"], "Chuan Fried Hokkien Prawn Mee 川炒福建虾面")

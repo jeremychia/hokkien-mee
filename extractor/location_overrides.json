@@ -255,5 +255,12 @@
               "79A CIRCUIT ROAD HAWKER CENTRE (BLKS 79/79A CIRCUIT ROAD) SINGAPORE 371079"
           ]
       }
+  ],
+  "same_stall": [
+      {
+          "name": "Hong Heng at Tiong Bahru Market: its posts say 'Hokkien Mee' and 'Fried Sotong Prawn Mee'. The first name is shown and matched to press. Scoped to this address; the same names elsewhere are other stalls.",
+          "address": "30 SENG POH ROAD",
+          "names": ["Hong Heng Hokkien Mee", "Hong Heng Fried Sotong Prawn Mee"]
+      }
   ]
 }
