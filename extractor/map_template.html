@@ -148,9 +148,9 @@
 
     <!-- Sort pills -->
     <div class="sort-row" id="sortRow" style="position:relative;">
-      <button class="sort-pill active" data-sort="posts">Most discussed</button>
-      <button class="sort-pill" data-sort="rating">Highest rated</button>
-      <button class="sort-pill" data-sort="reactions">Most liked</button>
+      <button class="sort-pill active" data-sort="posts">Discussed</button>
+      <button class="sort-pill" data-sort="rating">Top rated</button>
+      <button class="sort-pill" data-sort="reactions">Liked</button>
       <button class="sort-pill" data-sort="price">Cheapest</button>
       <button class="rating-info-btn" id="ratingInfoBtn" title="How are ratings calculated?" aria-expanded="false" aria-controls="ratingTooltip">ⓘ</button>
       <div class="rating-tooltip" id="ratingTooltip">
@@ -609,7 +609,7 @@ function cardPriceHtml(loc) {
   if (!p) return '';
   const t = new Date(p.date);
   const when = isNaN(t) ? '' : t.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
-  return `<span class="loc-price${priceIsStale(p) ? ' stale' : ''}"><span class="loc-price-amount">${priceRangeText(p)}</span>${when ? `<span class="loc-price-when">${p.date_precision === 'day' ? '' : 'c. '}${when}</span>` : ''}</span>`;
+  return `<span class="loc-price${priceIsStale(p) ? ' stale' : ''}"><span class="loc-price-amount">${priceRangeText(p)}</span>${when ? `<span class="loc-price-when">${when}</span>` : ''}</span>`;
 }
 
 const PRICE_SOURCES = { press: 'Press', storefront: 'Price board photo', post: 'Group post', comment: 'Group comment' };
@@ -650,7 +650,7 @@ function pricesHtml(loc) {
   // One row per distinct price list: its newest sighting, how often it was seen, and since when.
   const row = (o, count, oldest, cls) => `<li class="tp-price-row${cls}">
       <p class="tp-price-line">${stallOf(o) ? `<span class="tp-price-stall">${escapeHtml(stallOf(o))}</span>` : ''}${priceChips(o.prices)}</p>
-      <p class="tp-price-meta">${priceDate(o)}${o.as_of ? ` · stated: ${escapeHtml(o.as_of)}` : ''} · ${priceSource(o)}${count > 1 ? ` · seen ${count}×${oldest && oldest.date && priceMonth(oldest) !== priceMonth(o) ? ' since ' + priceDate(oldest) : ''}` : ''}</p>
+      <p class="tp-price-meta">${priceDate(o)}${o.as_of ? ` · stated: ${escapeHtml(o.as_of)}` : ''} · ${priceSource(o)}${count > 1 ? ` · seen ${count}×` : ''}</p>
     </li>`;
   const current = found.current || [];
   const currentKeys = new Set(current.map(keyOf));
@@ -677,22 +677,26 @@ function pressHtml(loc) {
   if (!items.length) return '';
   const fmt = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' }); };
   const multi = stallList(loc).length > 1;
-  const card = (a, hidden) => `<li class="tp-press-item"${hidden ? ' hidden' : ''}>
+  // What the article says the dish costs, so the price can be checked at a glance.
+  const quoted = a => (a.prices && a.prices.length)
+    ? `<span class="tp-press-prices" title="Price quoted in this article">${a.prices.map(p => money(p.amount)).join(' · ')}</span>` : '';
+  const card = (a, hidden, snippet) => `<li class="tp-press-item"${hidden ? ' hidden' : ''}>
       <a class="tp-press-title" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.title)} <span aria-hidden="true">↗</span></a>
-      <p class="tp-press-meta">${escapeHtml(a.source_name || a.source)}${fmt(a.date) ? ' · ' + fmt(a.date) : ''}${multi && a.stall ? ' · ' + escapeHtml(a.stall) : ''}</p>
-      <p class="tp-press-snippet">${escapeHtml(a.snippet || '')}</p>
+      <p class="tp-press-meta">${escapeHtml(a.source_name || a.source)}${fmt(a.date) ? ' · ' + fmt(a.date) : ''}${multi && a.stall ? ' · ' + escapeHtml(a.stall) : ''}${quoted(a)}</p>
+      ${snippet && a.snippet ? `<p class="tp-press-snippet">${escapeHtml(a.snippet)}</p>` : ''}
     </li>`;
   // Articles with the stall in the title are about it; the rest only mention it in passing.
   const about = items.filter(a => a.focus);
   const passing = items.filter(a => !a.focus);
+  // Only the first article carries its excerpt: three would crowd out what a visitor came to decide.
   const aboutHtml = about.length
-    ? `<ul class="tp-press-list">${about.map((a, i) => card(a, i >= PRESS_SHOWN)).join('')}</ul>
+    ? `<ul class="tp-press-list">${about.map((a, i) => card(a, i >= PRESS_SHOWN, i === 0)).join('')}</ul>
        ${about.length > PRESS_SHOWN ? `<button class="tp-press-more" aria-expanded="false" onclick="togglePress(this)">Show ${about.length - PRESS_SHOWN} more</button>` : ''}`
     : '';
   const passingHtml = passing.length
     ? `<details class="tp-press-passing">
          <summary>${about.length ? 'Also mentioned in' : 'Mentioned in'} ${passing.length} article${passing.length !== 1 ? 's' : ''}</summary>
-         <ul class="tp-press-list">${passing.map(a => card(a, false)).join('')}</ul>
+         <ul class="tp-press-list">${passing.map(a => card(a, false, true)).join('')}</ul>
        </details>`
     : '';
   return `<section class="tp-press" aria-label="Press coverage">
@@ -862,9 +866,9 @@ function buildPopupHtml(loc) {
       </svg>
       <span>Get directions</span>
     </a>
+    ${pressHtml(loc)}
     ${quoteHtml}
     ${photosHtml}
-    ${pressHtml(loc)}
     ${(function() {
       const postsWithText = loc.posts.filter(p => p.text && p.text.trim());
       if (!postsWithText.length) return '';
@@ -1033,7 +1037,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   marker.bindPopup(() => buildPopupHtml(loc), {
     maxWidth: 360,
     minWidth: 250,
-    maxHeight: 480,
+    maxHeight: Math.max(420, Math.min(640, window.innerHeight - 140)),
     className: 'custom-popup',
     autoPanPadding: [40, 40],
   });
@@ -1222,8 +1226,9 @@ function filterLocations() {
   }
 
   const priceText = priceMax === null ? '' : ` with a plate up to $${priceMax}`;
+  const unpriced = priceMax === null ? 0 : MAP_DATA.locations.filter(l => !l.price).length;
   if (q || priceMax !== null) {
-    searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''}${priceText}${q ? ` matching "${searchInput.value.trim()}"` : ''}`;
+    searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''}${priceText}${q ? ` matching "${searchInput.value.trim()}"` : ''}${unpriced ? ` · ${unpriced} have no price listed` : ''}`;
     searchHint.className = 'search-hint';
   } else if (userLatLng) {
     searchHint.textContent = 'Sorted by distance from you';
