@@ -293,7 +293,7 @@ Reads are cached in `output/derived/price_reads.json`, keyed by source and a has
 
 Like `names`, it uses the `claude` CLI by default (your Claude Code login, no key), or `--backend api` with `ANTHROPIC_API_KEY`. Photos use a larger model than text by default (`--image-model`, `--text-model`).
 
-On the map, the price is on each sidebar card and at the top of the popup, with its date and a link to the source; earlier prices fold below it. The popup's **In the press** section follows directly, and each article shows the price it quoted. The Price pills filter the list and the map (the hint says how many stalls have no price listed), and **Cheapest** sorts by the plain-plate price.
+On the map, the price is on each sidebar card and at the top of the popup, with its date and a link to the source; earlier prices fold below it, and **Source text** under the current price reveals the exact words (or the transcribed board) it was read from, by tap or keyboard. A card's last line is posts, rating and the number of press articles; likes appear only while the list is sorted by **Liked**, and the postal code is left to the popup and search. The popup's **In the press** section follows directly, and each article shows the price it quoted. The Price pills filter the list and the map (the hint says how many stalls have no price listed), and **Cheapest** sorts by the plain-plate price.
 
 ### Step 6: Geocoding & mapping (`map_posts.py`)
 
