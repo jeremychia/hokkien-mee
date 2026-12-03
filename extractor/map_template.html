@@ -253,7 +253,7 @@ const fullDataReady = fetch('data.json')
       idToFullLoc[loc.id] = loc;
       // Merge posts back into locData entries
       const idx = MAP_DATA.locations.findIndex(l => l.id === loc.id);
-      if (idx !== -1) locData[idx].posts = loc.posts;
+      if (idx !== -1) { locData[idx].posts = loc.posts; locData[idx].press = loc.press || []; }
     }
   })
   .catch(() => { fullDataFailed = true; return null; });  // popups show an error if this fails (e.g. file:// protocol)
@@ -568,6 +568,45 @@ function collectLocationImages(loc) {
 // ── Popup HTML ──────────────────────────────────────────────────
 const IMG_TAB_LABELS = { noodles: '🍜 Noodles', storefront: '🏪 Storefront', other: '📷 Other' };
 
+const PRESS_SHOWN = 3;  // articles shown before "Show N more"
+
+function togglePress(btn) {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  const extra = [...btn.previousElementSibling.querySelectorAll('.tp-press-item')].slice(PRESS_SHOWN);
+  extra.forEach(li => { li.hidden = !open; });
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Show fewer' : `Show ${extra.length} more`;
+}
+
+function pressHtml(loc) {
+  const items = (loc.press || []).filter(a => /^https?:\/\//.test(a.url || ''));
+  if (!items.length) return '';
+  const fmt = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' }); };
+  const multi = stallList(loc).length > 1;
+  const card = (a, hidden) => `<li class="tp-press-item"${hidden ? ' hidden' : ''}>
+      <a class="tp-press-title" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.title)} <span aria-hidden="true">↗</span></a>
+      <p class="tp-press-meta">${escapeHtml(a.source_name || a.source)}${fmt(a.date) ? ' · ' + fmt(a.date) : ''}${multi && a.stall ? ' · ' + escapeHtml(a.stall) : ''}</p>
+      <p class="tp-press-snippet">${escapeHtml(a.snippet || '')}</p>
+    </li>`;
+  // Articles with the stall in the title are about it; the rest only mention it in passing.
+  const about = items.filter(a => a.focus);
+  const passing = items.filter(a => !a.focus);
+  const aboutHtml = about.length
+    ? `<ul class="tp-press-list">${about.map((a, i) => card(a, i >= PRESS_SHOWN)).join('')}</ul>
+       ${about.length > PRESS_SHOWN ? `<button class="tp-press-more" aria-expanded="false" onclick="togglePress(this)">Show ${about.length - PRESS_SHOWN} more</button>` : ''}`
+    : '';
+  const passingHtml = passing.length
+    ? `<details class="tp-press-passing">
+         <summary>${about.length ? 'Also mentioned in' : 'Mentioned in'} ${passing.length} article${passing.length !== 1 ? 's' : ''}</summary>
+         <ul class="tp-press-list">${passing.map(a => card(a, false)).join('')}</ul>
+       </details>`
+    : '';
+  return `<section class="tp-press" aria-label="Press coverage">
+    <h4 class="tp-section-title">In the press${about.length ? ` <span class="tp-section-meta">${about.length}</span>` : ''}</h4>
+    ${aboutHtml}${passingHtml}
+  </section>`;
+}
+
 function buildPopupHtml(loc) {
   if (!loc.posts && fullDataFailed) {
     return `<div class="tp tp-error" role="alert">Couldn't load this stall's photos and posts. Check your connection and reload the page.</div>`;
@@ -730,6 +769,7 @@ function buildPopupHtml(loc) {
     </a>
     ${quoteHtml}
     ${photosHtml}
+    ${pressHtml(loc)}
     ${(function() {
       const postsWithText = loc.posts.filter(p => p.text && p.text.trim());
       if (!postsWithText.length) return '';

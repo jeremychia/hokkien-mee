@@ -11,8 +11,9 @@ from datetime import datetime, timezone
 
 from geocoding import postal_in
 from places import canonical_addresses, coord_key, place_id
+from press import press_for_place
 from sentiment import compute_location_sentiment
-from stall_names import consolidate_stalls
+from stall_names import consolidate_stalls, load_chains
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
 
@@ -87,16 +88,19 @@ def _clean_post_text(text):
 # ---------------------------------------------------------------------------
 # Map generation
 # ---------------------------------------------------------------------------
-def build_site(geocoded_posts, total_posts, stall_names=None, postals=None):
+def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, press=None):
     """Generate an interactive HTML map from the template and geocoded data.
 
     `geocoded_posts` items hold a typed `Post` under "post". `stall_names`
     maps post key -> name records (stall_names.load_stall_names); each place
     shows the stalls its posts name most. `postals` maps coord_key -> postal
-    code for places whose address has none (geocoding.postal_for).
+    code for places whose address has none (geocoding.postal_for). `press` maps
+    stall key -> food-site articles (press.load_press); each place lists the
+    articles about the stalls it shows.
     """
     stall_names = stall_names or {}
     postals = postals or {}
+    press = press or {}
     # Group posts by location
     canonical = canonical_addresses(
         (i["lat"], i["lng"], i["address"]) for i in geocoded_posts
@@ -143,6 +147,8 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None):
             "reactions": reactions,
         })
 
+    chains = load_chains()
+
     # Compute sentiment for each location
     for loc in location_groups.values():
         sentiment = compute_location_sentiment(loc["_raw_posts"])
@@ -153,7 +159,8 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None):
             "rated_comments": sentiment["rated_comments"],
         }
         loc["stalls"] = consolidate_stalls(
-            (stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"])
+            (stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"], chains)
+        loc["press"] = press_for_place(loc["stalls"], press)
         del loc["_raw_posts"]  # don't include raw posts in output
 
     # Assign a stable ID to each location (short hash of address)

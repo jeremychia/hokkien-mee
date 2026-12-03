@@ -1,0 +1,83 @@
+{
+  "_note": "Two kinds of source. \"api\": a WordPress site whose REST search (/wp-json/wp/v2/posts?search=) we query. \"feed\": a site with no usable search whose RSS feed we walk page by page (?paged=N); max_pages caps how far back. \"delay\" is seconds between requests (default 1). Sites tried or skipped, and why, are under \"skipped\".",
+  "sources": [
+    {
+      "id": "eatbook",
+      "name": "Eatbook",
+      "api": "https://eatbook.sg/wp-json/wp/v2"
+    },
+    {
+      "id": "danielfooddiary",
+      "name": "DanielFoodDiary",
+      "api": "https://danielfooddiary.com/wp-json/wp/v2"
+    },
+    {
+      "id": "mustsharenews",
+      "name": "MustShareNews",
+      "api": "https://mustsharenews.com/wp-json/wp/v2"
+    },
+    {
+      "id": "thesmartlocal",
+      "name": "The Smart Local",
+      "api": "https://thesmartlocal.com/wp-json/wp/v2"
+    },
+    {
+      "id": "honeycombers",
+      "name": "The Honeycombers",
+      "api": "https://thehoneycombers.com/singapore/wp-json/wp/v2",
+      "delay": 3
+    },
+    {
+      "id": "ladyironchef",
+      "name": "Lady Iron Chef",
+      "feed": "https://ladyironchef.com/feed/"
+    },
+    {
+      "id": "sethlui",
+      "name": "Seth Lui",
+      "feed": "https://sethlui.com/feed/",
+      "max_pages": 300
+    }
+  ],
+  "queries": [
+    "hokkien mee",
+    "hokkien prawn mee",
+    "fried hokkien mee",
+    "prawn noodles"
+  ],
+  "aliases": {},
+  "skipped": [
+    {
+      "site": "Mothership",
+      "why": "Tried: the API and sitemap are behind a Cloudflare 403, and the RSS feed ignores ?paged (always the latest 10 posts, excerpts only), so it cannot be searched or walked."
+    },
+    {
+      "site": "I Eat I Shoot I Post",
+      "why": "Not used: robots.txt disallows search URLs, so no searching. Its feed pages (?paged) work but carry only excerpts, so matching would need one page fetch per post; not tried."
+    },
+    {
+      "site": "Miss Tam Chiak",
+      "why": "Not tried further: REST API, feed and sitemap all answer 404."
+    },
+    {
+      "site": "Eatwithroy, Ms Skinnyfat, SG Food on Foot",
+      "why": "Not tried: the sites did not answer from here (connection errors)."
+    },
+    {
+      "site": "8 Days, Time Out, Tatler Asia, CNA",
+      "why": "Not tried: no REST API, feed or search we could use (all 404); only HTML scraping would work, which is fragile and may breach their terms."
+    },
+    {
+      "site": "Straits Times, Today",
+      "why": "Not tried: paywalled / login-gated (Today answers 401) and no usable search; coverage of individual hawker stalls is also thin."
+    },
+    {
+      "site": "Burpple, HungryGoWhere, FoodAdvisor",
+      "why": "Not tried: Burpple is user reviews in an app with no feed, HungryGoWhere answers 500, FoodAdvisor blocks bots (403). They are listings, not articles."
+    },
+    {
+      "site": "Michelin Guide",
+      "why": "Not tried: answers 202 to scripts (bot check); it is a restaurant directory, not articles."
+    }
+  ]
+}

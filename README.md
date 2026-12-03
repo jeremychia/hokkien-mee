@@ -67,6 +67,8 @@ Or run individual steps:
 ./run.sh classify          # classify images only
 ./run.sh names             # find stall names (text + storefront signs)
 ./run.sh names --limit 20  # try it on 20 images first
+./run.sh press             # find food-site articles that mention the stalls
+./run.sh press --no-per-stall  # dish searches only (far fewer requests)
 ./run.sh map               # generate map only
 ./run.sh help              # show usage
 ```
@@ -206,7 +208,38 @@ How the names are used:
 - **Chains.** A stall with several outlets (Shiok Hokkien Mee) cannot be located from its name: a sign says "Shiok", not which Shiok. Chains are listed under `"chains"` in `extractor/location_overrides.json`, and a sign read of a chain name is never used as a geocoding candidate. Without this, every such photo was pinned to one arbitrary outlet (Beauty World), which inflated that place. The name is still recorded and shown, so a chain appears at every outlet where a check-in, address or text places a post. Add a name to `"chains"` when it turns out to have more than one outlet. Posts that are left with only a chain name end up `unresolved` in `mentions.jsonl`, so `worklist.py` lists them for a manual look.
 - **Display.** Each place is titled by the stall its posts name most; up to three stalls are kept per place (the others show as "Also named" in the popup). Spelling variants merge ("Chuan Fried Hokkien Prawn Mee" and "Chuan Hokkien Mee"; "AhJie" and "Ah Jie"). Names that are only an address or repeat the venue ("Golden Mile" at Golden Mile Food Centre) are dropped, and a second or third stall needs at least two posts. Each stall's count is the number of posts naming it.
 
-### Step 4: Geocoding & mapping (`map_posts.py`)
+### Step 4: Press coverage (`press.py`)
+
+Runs after `names` and before `map`. Finds articles on Singapore food sites that mention the stalls, so the map can show what the press has said about each one.
+
+1. **Search.** The sites in `extractor/press_sources.json` run WordPress, whose public REST API has a search endpoint, so no HTML scraping is needed. For each site it searches the dish ("hokkien mee", "hokkien prawn mee", ...) and then each stall that at least two group posts name (`--min-posts`), since a stall can feature in an article that never says "hokkien mee" in its title. A site that refuses (403/404) is skipped for the run after a single request. Requests are one per second and identify the project in the `User-Agent`.
+2. **Cache.** Fetched articles and finished queries are kept in `output/press_cache.json` (git-ignored, about 5 MB), so re-runs only fetch what is new. `--no-fetch` re-matches from the cache without any network.
+3. **Match.** Only the stalls the map actually shows are matched (the same consolidation as the popup, so venue names such as "Golden Mile" are not stalls). A name is reduced to its distinctive core by dropping dish words: "Chuan Fried Hokkien Prawn Mee" becomes "chuan". A core of two or more words, or two or more Chinese characters, matches on its own. A one-word core needs a dish word within 25 characters after it (immediately after it for "shiok", which is also an everyday word), and very short or common words (`STOP_CORES` in `press.py`) never match. DanielFoodDiary's "Other Related Entries" lists are ignored because they name stalls the article is not about. Add extra spellings under `"aliases"` in `press_sources.json`.
+4. **Rank.** Per stall, articles with the stall in their **title** come first (a review or feature), then the ones naming it most, then the newest. At most 12 are kept.
+
+Results go to `output/derived/press.json` (`{stall_key: [{source, source_name, title, url, date, focus, mentions, snippet}]}`). Only the title, link, date and one sentence around the match are kept there; the full text never leaves the local cache. Run `./run.sh press --report` to print every match for review; a wrong match is fixed by tightening that stall's name or adding it to `STOP_CORES`.
+
+**Sites.** Two kinds of source in `press_sources.json`:
+
+- **`api`**: a WordPress site whose REST search we query. Eatbook, DanielFoodDiary, MustShareNews, The Smart Local and The Honeycombers (its API lives under `/singapore/`, and its robots.txt asks for a 3-second crawl delay, set as `"delay"`).
+- **`feed`**: a site with no usable search whose RSS feed we walk page by page (`?paged=N`, up to `"max_pages"` back). Lady Iron Chef (its whole history, back to 2007) and Seth Lui (Cloudflare blocks its API, but not its feed; capped at 300 pages, roughly the last 2-3 years). A feed has no search, so only articles that mention a dish word are kept in the cache. A finished walk is marked, and later runs stop at the first page they already know, so they only read what is new. A site that answers with nothing at all is flagged in the log, which usually means a wrong API URL.
+
+Sites that were tried or skipped, and why (also kept under `"skipped"` in `press_sources.json`):
+
+| Site | Why |
+|---|---|
+| Mothership | Tried: the API and sitemap are behind a Cloudflare 403, and the RSS feed ignores ?paged (always the latest 10 posts, excerpts only), so it cannot be searched or walked. |
+| I Eat I Shoot I Post | Not used: robots.txt disallows search URLs, so no searching. Its feed pages (?paged) work but carry only excerpts, so matching would need one page fetch per post; not tried. |
+| Miss Tam Chiak | Not tried further: REST API, feed and sitemap all answer 404. |
+| Eatwithroy, Ms Skinnyfat, SG Food on Foot | Not tried: the sites did not answer from here (connection errors). |
+| 8 Days, Time Out, Tatler Asia, CNA | Not tried: no REST API, feed or search we could use (all 404); only HTML scraping would work, which is fragile and may breach their terms. |
+| Straits Times, Today | Not tried: paywalled / login-gated (Today answers 401) and no usable search; coverage of individual hawker stalls is also thin. |
+| Burpple, HungryGoWhere, FoodAdvisor | Not tried: Burpple is user reviews in an app with no feed, HungryGoWhere answers 500, FoodAdvisor blocks bots (403). They are listings, not articles. |
+| Michelin Guide | Not tried: answers 202 to scripts (bot check); it is a restaurant directory, not articles. |
+
+On the map, a place's popup has an **In the press** section listing the articles about the stalls shown there, each linking to the article.
+
+### Step 5: Geocoding & mapping (`map_posts.py`)
 
 Transforms raw posts into an interactive map through a multi-stage pipeline:
 
@@ -225,6 +258,8 @@ Each location candidate is geocoded with caching to avoid redundant API calls:
 2. **Nominatim/OpenStreetMap** (fallback) — knows POIs, restaurants, and landmarks that OneMap may not index
 
 Every post gets a row in `output/derived/mentions.jsonl` recording its candidates and outcome (`resolved`, `unresolved`, or `no_candidates`), so failures can be inspected and counted rather than guessed at. A resolved row also carries a `source`: whether the place that matched came from the post's `text`, its `checkin`, a `comment` (comments may only supply addresses, never bare names), a `sign` (a name read off a photo) or a `guess` (a name inferred from the text). Signs and guesses are tried only after every explicit candidate fails.
+
+**One place pinned twice.** The same venue can get two pins when posts spell its address differently ("Swee Guan Hokkien Mee, Geylang Road" and "5 Lorong 29 Geylang"). List the likely cases with `python3 extractor/duplicate_pins.py`, check each (same venue? same signboard?), then add the addresses to a `"same_place"` group in `location_overrides.json`; the first address is the one kept. Merging joins pins, never stalls: a popup still lists every stall by name, so two real stalls in one hawker centre stay two stalls. Different stalls in neighbouring buildings (Ah Ong at Blk 68 and 兴荣记 at Blk 69 Geylang Bahru) are left as separate pins.
 
 To see which unresolved names to fix first, run `python3 extractor/worklist.py`. It ranks them by how many posts each affects; one verified entry in `extractor/location_overrides.json` (`"merges": {"Name": "full address"}`) resolves them all.
 
@@ -331,7 +366,7 @@ Every time you push an updated `docs/index.html`, the site is automatically rede
 hokkien-mee/
 ├── README.md
 ├── pyproject.toml
-├── run.sh                  ← run pipeline (extract → images → classify → names → map)
+├── run.sh                  ← run pipeline (extract → images → classify → names → press → map)
 ├── label_server.py         ← web UI for manual image labeling
 ├── .gitignore
 ├── facebook_cookies.txt    ← you create this (git-ignored)
@@ -341,6 +376,9 @@ hokkien-mee/
 │   ├── extract_group.py    ← extracts posts + comments to JSON
 │   ├── download_images.py  ← downloads images locally
 │   ├── classify_images.py  ← classifies images (noodles / storefront / other)
+│   ├── press.py            ← finds food-site articles that mention each stall (WordPress search + offline matching)
+│   ├── duplicate_pins.py   ← lists pins that may be one place, for review
+│   ├── press_sources.json  ← the sites searched, search terms and stall aliases
 │   ├── stall_names.py      ← finds each post's stall name (text, or signage read from storefront photos) and consolidates names per place
 │   ├── posts.py            ← typed Post model: the one place raw scraper JSON is parsed and cleaned
 │   ├── locations.py        ← pure location-candidate extraction (no network)
@@ -362,6 +400,8 @@ hokkien-mee/
     ├── derived/mentions.jsonl ← one row per post: resolved / unresolved / no_candidates + candidates
     ├── derived/stall_names.json ← stall names found per post (text and sign), read by the map step
     ├── derived/sign_reads.json  ← cache of every storefront image read (so re-runs cost nothing)
+    ├── derived/press.json  ← articles that mention each stall (title, link, date, one-sentence excerpt), read by the map step
+    ├── press_cache.json    ← fetched article text + finished queries (git-ignored)
     ├── postal_cache.json   ← reverse-geocoded postal codes for places whose address has none
     ├── geocode_cache.json  ← cached geocoding results (git-ignored)
     └── images/             ← downloaded images (git-ignored)

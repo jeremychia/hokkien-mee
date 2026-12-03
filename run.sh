@@ -7,6 +7,7 @@
 #   ./run.sh images       Download images only
 #   ./run.sh classify     Classify images only
 #   ./run.sh names        Find stall names (text + storefront signage)
+#   ./run.sh press        Find food-site articles that mention the stalls
 #   ./run.sh map          Generate map only
 #   ./run.sh all          Run all steps above (same as no argument), does not publish
 #   ./run.sh publish      Commit and push changes to GitHub 
@@ -72,6 +73,12 @@ step_names() {
     ok "Stall names → output/derived/stall_names.json"
 }
 
+step_press() {
+    info "Searching food sites for press coverage..."
+    uv run python extractor/press.py "$@"
+    ok "Press coverage → output/derived/press.json"
+}
+
 step_map() {
     info "Geocoding locations and building map..."
     uv run python extractor/map_posts.py
@@ -118,6 +125,9 @@ main() {
             preflight
             step_names "$@"
             ;;
+        press)
+            step_press "$@"
+            ;;
         map)
             preflight
             step_map
@@ -136,14 +146,16 @@ main() {
             echo
             step_names
             echo
+            step_press
+            echo
             step_map
             ;;
         -h|--help|help)
-            sed -n '2,14p' "$0" | sed 's/^#[[:space:]]*//'
+            sed -n '2,15p' "$0" | sed 's/^#[[:space:]]*//'
             ;;
         *)
             err "Unknown command: $cmd"
-            echo "Usage: ./run.sh [extract|images|classify|names|map|publish|all|help]"
+            echo "Usage: ./run.sh [extract|images|classify|names|press|map|publish|all|help]"
             exit 1
             ;;
     esac

@@ -33,9 +33,12 @@ from geocoding import (
     save_postal_cache,
 )
 from locations import extract_candidates, split_tiers
-from places import coord_key
-from mentions import build_mention, with_canonical_places, write_mentions
+from places import coord_key, load_same_place, same_place_moves
+from dataclasses import replace
+
+from mentions import RESOLVED, build_mention, with_canonical_places, write_mentions
 from posts import load_posts
+from press import load_press
 from site_builder import build_site
 from stall_names import load_chains, load_stall_names, sign_names_by_post
 
@@ -107,6 +110,20 @@ def main():
         else:
             print(f"  ✗ [{i+1}/{len(posts)}] {post_id}: no match for {candidates[:2]}")
 
+    # One real place pinned more than once (see "same_place" in location_overrides.json)
+    moves, missing = same_place_moves(
+        [(g["lat"], g["lng"], g["address"]) for g in geocoded], load_same_place())
+    for address in missing:
+        print(f"  ! same_place: no post resolved to {address!r} (stale or mistyped override?)")
+    if moves:
+        def moved(lat, lng):
+            return moves.get(coord_key(lat, lng))
+        geocoded = [{**g, **dict(zip(("lat", "lng", "address"), moved(g["lat"], g["lng"])))}
+                    if moved(g["lat"], g["lng"]) else g for g in geocoded]
+        mentions = [replace(m, **dict(zip(("lat", "lng", "address"), moved(m.lat, m.lng))))
+                    if m.status == RESOLVED and moved(m.lat, m.lng) else m for m in mentions]
+        print(f"  Merged {len(moves)} duplicate pins into their places")
+
     # Save cache and the per-post decisions
     save_cache(cache)
     os.makedirs(os.path.dirname(OUTPUT_MENTIONS), exist_ok=True)
@@ -131,7 +148,7 @@ def main():
 
     # Build and save site
     print("\nBuilding map...")
-    html, full_data = build_site(geocoded, len(posts), stall_names, postals)
+    html, full_data = build_site(geocoded, len(posts), stall_names, postals, load_press())
 
     os.makedirs(os.path.dirname(OUTPUT_MAP), exist_ok=True)
     with open(OUTPUT_MAP, "w", encoding="utf-8") as f:

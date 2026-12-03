@@ -14,3 +14,5 @@ image_analysis/runs/
 runs/
 *.pt
 *.egg-info/
+output/press_cache.json
+output/press_cache.json.tmp
