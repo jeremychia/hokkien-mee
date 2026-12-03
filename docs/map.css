@@ -1032,3 +1032,33 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .tp .tp-proof-text q { quotes: "\201C" "\201D"; }
 .tp .tp-press-title { color: var(--ink); }
 .tp .tp-press-passing summary, .tp .tp-press-more { color: var(--kopi-o); }
+
+/* ── Price index modal ───────────────────────────────────────── */
+.header-btn { background: none; border: 0; cursor: pointer; font-family: var(--font); }
+.header-btn[hidden] { display: none; }
+.index-modal { position: relative; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.index-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--text-secondary); cursor: pointer; border-radius: 8px; }
+.index-close:hover { background: var(--primary-light); }
+.index-modal .report-modal-title { font-size: 17px; margin-bottom: 10px; padding-right: 32px; }
+.idx-sec { padding: 12px 0; border-top: 1px solid var(--border); }
+.idx-sec:first-of-type { border-top: 0; padding-top: 0; }
+.idx-sec h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--text); }
+.idx-big { margin: 0; font-size: 26px; color: var(--text); }
+.idx-big strong { font-weight: 800; }
+.idx-sub { font-size: 13px; color: var(--text-secondary); }
+.idx-delta { font-size: 15px; font-weight: 700; color: var(--sambal); }
+.idx-note { margin: 4px 0 8px; font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.idx-bars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.idx-bars li { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.idx-bar { height: 10px; background: var(--bg-noodle); border-radius: 5px; overflow: hidden; }
+.idx-bar span { display: block; height: 100%; background: var(--primary); border-radius: 5px; }
+.idx-bar-text { color: var(--text-secondary); min-width: 84px; text-align: right; }
+.idx-actions { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.idx-link { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 6px 12px; font: 600 12px var(--font); color: var(--primary); cursor: pointer; }
+.idx-link:hover { background: var(--primary-light); border-color: var(--primary); }
+.idx-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--primary); }
+.idx-pairs { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; max-height: 180px; overflow-y: auto; }
+.idx-pairs li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.idx-pairs small { color: var(--text-secondary); }
+.idx-method { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.5; color: var(--text-secondary); }
+.header-btn:focus-visible, .idx-link:focus-visible, .index-close:focus-visible, .idx-details summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
