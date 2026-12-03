@@ -139,6 +139,8 @@ class Comment:
     author_link: str
     text: str
     images: Tuple[str, ...]
+    created_at: Optional[datetime] = None  # estimated from the age label; see parse_comment
+    created_precision: Optional[str] = None  # "minute" | "hour" | "day" | "week"
 
 
 @dataclass(frozen=True)
@@ -159,12 +161,18 @@ class Post:
     created_precision: Optional[str]  # "minute" | "hour" | "day" | "week"
 
 
-def parse_comment(raw: dict, post_author: str = "") -> Comment:
+def parse_comment(raw: dict, post_author: str = "",
+                  extracted_at: Optional[datetime] = None) -> Comment:
+    """`extracted_at` is when the post was scraped: the comment's relative age
+    ("2 weeks ago") is only true at that moment, so it dates the comment."""
+    age = parse_relative_age(raw.get("timestamp", "")) if extracted_at else None
     return Comment(
         author=raw.get("author", ""),
         author_link=raw.get("author_link", ""),
         text=clean_comment_text(raw, post_author),
         images=tuple(raw.get("images", [])),
+        created_at=extracted_at - age[0] if age else None,
+        created_precision=age[1] if age else None,
     )
 
 
@@ -185,7 +193,8 @@ def parse_post(raw: dict) -> Post:
         checkin=raw.get("location", ""),
         images=tuple(raw.get("images", [])),
         comments=tuple(
-            parse_comment(c, raw.get("author", "")) for c in raw.get("comments", [])
+            parse_comment(c, raw.get("author", ""), extracted_at)
+            for c in raw.get("comments", [])
         ),
         reaction_count=parse_reaction_count(raw.get("reactions", "")),
         post_link=raw.get("post_link", ""),
