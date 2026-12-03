@@ -440,7 +440,8 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   border-radius: var(--tp-radius, 12px) !important;
   box-shadow: 0 12px 32px rgba(40,25,10,0.22) !important;
   padding: 0 !important;
-  max-height: 480px !important;
+  /* Taller on a tall window so more of the decision (price, press) shows without scrolling. */
+  max-height: clamp(420px, calc(100vh - 140px), 640px) !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
 }
@@ -1012,3 +1013,16 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Popup spacing. Leaflet gives every popup <p> a 1.3em margin that outranks a single-class
+   rule, so the head and press lines were far looser than designed. The .tp prefix wins. */
+.tp .tp-address { margin: 3px 0 0; }
+.tp .tp-stalls { margin: 4px 0 0; }
+.tp .tp-meta { margin: 3px 0 0; }
+.tp .tp-press-meta { margin: 2px 0 0; }
+.tp .tp-press-snippet { margin: 4px 0 0; }
+.tp .tp-post-text { margin: 0; }
+.tp-press-prices { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--bg-noodle); border: 1px solid var(--border); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.tp-press-list { gap: 12px; }
+.tp .tp-press-title { color: var(--ink); }
+.tp .tp-press-passing summary, .tp .tp-press-more { color: var(--kopi-o); }
