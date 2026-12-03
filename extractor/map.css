@@ -1062,3 +1062,8 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .idx-pairs small { color: var(--text-secondary); }
 .idx-method { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.5; color: var(--text-secondary); }
 .header-btn:focus-visible, .idx-link:focus-visible, .index-close:focus-visible, .idx-details summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.idx-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.idx-tab { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 5px 12px; font: 600 12px var(--font); color: var(--text); cursor: pointer; }
+.idx-tab:hover { border-color: var(--primary); }
+.idx-tab[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.idx-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

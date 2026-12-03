@@ -1297,40 +1297,53 @@ function indexBars(rows) {
     `<span class="idx-bar-text">${escapeHtml(text)}</span></li>`).join('')}</ul>`;
 }
 
+const INDEX_VIEWS = [['entry', 'Cheapest plate'], ['S', 'Small'], ['M', 'Medium'], ['L', 'Large']];
+let indexView = 'entry';
+
 function indexHtml(ix) {
+  const view = ix.views[indexView] || ix.views.entry;
   const monthYear = d => new Date(d).toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
-  const now = ix.now, m = ix.matched;
+  const now = view.now, m = view.matched;
+  const what = indexView === 'entry' ? 'entry price' : INDEX_VIEWS.find(v => v[0] === indexView)[1].toLowerCase() + ' plate';
+  const tabs = `<div class="idx-tabs" role="group" aria-label="Plate size">${INDEX_VIEWS.filter(v => ix.views[v[0]]).map(([key, label]) =>
+    `<button type="button" class="idx-tab" data-view="${key}" aria-pressed="${key === indexView}">${label}</button>`).join('')}</div>`;
   const dist = indexBars(now.histogram.map(h => [h.from >= 9 ? '$9+' : '$' + h.from, h.n, `${h.n} stall${h.n !== 1 ? 's' : ''}`]));
-  const years = indexBars(ix.by_year.map(y => [y.year, y.median, `${money(y.median)} · ${y.n} reading${y.n !== 1 ? 's' : ''}`]));
+  const years = indexBars(view.by_year.map(y => [y.year, y.median, `${money(y.median)} · ${y.n} reading${y.n !== 1 ? 's' : ''}`]));
   const sign = v => (v > 0 ? '+' : '') + v + '%';
   const matched = m ? `
     <section class="idx-sec">
       <h3>Same stalls, then vs now</h3>
       <p class="idx-big"><strong>${money(m.median_from)} → ${money(m.median_to)}</strong> <span class="idx-delta">${sign(m.median_change_pct)}</span></p>
-      <p class="idx-note">${m.n} stalls priced by press or a storefront photo at least 10 months apart. ${m.same_or_higher} of ${m.n} charge the same or more.</p>
+      <p class="idx-note">${m.n} stalls whose ${what} was read by press or a storefront photo at least 10 months apart. ${m.same_or_higher} of ${m.n} charge the same or more.</p>
       <details class="idx-details"><summary>See the ${m.n} stalls</summary>
         <ul class="idx-pairs">${m.pairs.map(p => `<li><span>${escapeHtml(p.stall)}</span><span>${money(p.from)} <small>${monthYear(p.from_date)}</small> → ${money(p.to)} <small>${monthYear(p.to_date)}</small></span></li>`).join('')}</ul>
       </details>
     </section>` : '';
-  const filterBtn = max => `<button type="button" class="idx-link" data-max="${max}">Show stalls up to $${max}</button>`;
+  const filterBtn = max => `<button type="button" class="idx-link" data-max="${max}">Cheapest plate up to $${max}</button>`;
+  const defn = indexView === 'entry'
+    ? 'Entry price = the cheapest regular plate a stall lists.'
+    : 'Sizes come from the labels on a board or menu; where a board only lists numbers, from their order (smallest first).';
   return `
+    ${tabs}
     <section class="idx-sec">
-      <p class="idx-big"><strong>${money(now.median)}</strong> <span class="idx-sub">median entry price today</span></p>
-      <p class="idx-note">Entry price = the cheapest regular plate a stall lists. Across ${now.n} stalls, half charge ${money(now.q1)}–${money(now.q3)}; the range is ${money(now.min)}–${money(now.max)}. Latest reading ${monthYear(ix.as_of)}.</p>
+      <p class="idx-big"><strong>${money(now.median)}</strong> <span class="idx-sub">median ${what} today</span></p>
+      <p class="idx-note">${defn} Across ${now.n} stalls, half charge ${money(now.q1)}–${money(now.q3)}; the range is ${money(now.min)}–${money(now.max)}. Latest reading ${monthYear(ix.as_of)}.</p>
       ${dist}
-      <p class="idx-actions">${filterBtn(5)} ${filterBtn(6)}</p>
+      ${indexView === 'entry' ? `<p class="idx-actions">${filterBtn(5)} ${filterBtn(6)}</p>` : ''}
     </section>
     ${matched}
     <section class="idx-sec">
       <h3>What was reported each year</h3>
+      ${view.by_year.length ? '' : '<p class="idx-note">Too few dated readings of this size to show years.</p>'}
       ${years}
-      <p class="idx-note">Median entry price from press articles and storefront photos. Different stalls turn up in different years, so read this as a guide, not a like-for-like trend; the early years rest on only a handful of articles.</p>
+      <p class="idx-note">Median ${what} from press articles and storefront photos. Different stalls turn up in different years, so read this as a guide, not a like-for-like trend; the early years rest on only a handful of articles.</p>
     </section>
     <p class="idx-method">Built from ${ix.sources.press} press prices, ${ix.sources.storefront} storefront photos and ${ix.sources.post + ix.sources.comment} group posts and comments. Posts give one portion's price rather than a list, so they set a stall's current price only when nothing newer from press or a photo exists, and they are left out of the year and then-vs-now figures. Dates are publication or posting dates.</p>`;
 }
 
 function openIndex() {
   indexReturnFocus = document.activeElement;
+  indexView = 'entry';
   document.getElementById('indexBody').innerHTML = indexHtml(MAP_DATA.price_index);
   indexModal.classList.add('open');
   setBackgroundInert(true);
@@ -1348,6 +1361,13 @@ if (MAP_DATA.price_index) {
   document.getElementById('indexClose').addEventListener('click', closeIndex);
   indexModal.addEventListener('click', (e) => {
     if (e.target === indexModal) closeIndex();
+    const tab = e.target.closest('.idx-tab');
+    if (tab) {
+      indexView = tab.dataset.view;
+      document.getElementById('indexBody').innerHTML = indexHtml(MAP_DATA.price_index);
+      document.querySelector(`.idx-tab[data-view="${indexView}"]`).focus();
+      return;
+    }
     const link = e.target.closest('.idx-link');
     if (link) {  // apply the sidebar's price filter and show the result
       closeIndex();
