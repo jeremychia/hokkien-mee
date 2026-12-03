@@ -151,6 +151,7 @@
       <button class="sort-pill active" data-sort="posts">Most discussed</button>
       <button class="sort-pill" data-sort="rating">Highest rated</button>
       <button class="sort-pill" data-sort="reactions">Most liked</button>
+      <button class="sort-pill" data-sort="price">Cheapest</button>
       <button class="rating-info-btn" id="ratingInfoBtn" title="How are ratings calculated?" aria-expanded="false" aria-controls="ratingTooltip">ⓘ</button>
       <div class="rating-tooltip" id="ratingTooltip">
         <strong>How ratings work</strong><br>
@@ -160,6 +161,16 @@
         at least 2 reviews with clear sentiment to receive a rating. Ratings are indicative
         — they reflect group members' opinions, not an official review.
       </div>
+    </div>
+
+    <!-- Price filter: a plain plate (the cheapest portion) up to this much -->
+    <div class="price-row" id="priceRow" role="group" aria-label="Filter by price of a plain plate">
+      <span class="price-row-label">Price</span>
+      <button class="sort-pill active" data-max="" aria-pressed="true">Any</button>
+      <button class="sort-pill" data-max="5" aria-pressed="false">≤ $5</button>
+      <button class="sort-pill" data-max="6" aria-pressed="false">≤ $6</button>
+      <button class="sort-pill" data-max="8" aria-pressed="false">≤ $8</button>
+      <button class="sort-pill" data-max="10" aria-pressed="false">≤ $10</button>
     </div>
 
     <!-- Location cards -->
@@ -253,7 +264,7 @@ const fullDataReady = fetch('data.json')
       idToFullLoc[loc.id] = loc;
       // Merge posts back into locData entries
       const idx = MAP_DATA.locations.findIndex(l => l.id === loc.id);
-      if (idx !== -1) { locData[idx].posts = loc.posts; locData[idx].press = loc.press || []; }
+      if (idx !== -1) { locData[idx].posts = loc.posts; locData[idx].press = loc.press || []; locData[idx].prices = loc.prices || null; }
     }
   })
   .catch(() => { fullDataFailed = true; return null; });  // popups show an error if this fails (e.g. file:// protocol)
@@ -578,6 +589,89 @@ function togglePress(btn) {
   btn.textContent = open ? 'Show fewer' : `Show ${extra.length} more`;
 }
 
+const money = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+
+/** "$6–$12", or "$6" when there is one price. */
+function priceRangeText(p) {
+  if (p.to == null) return `from ${money(p.from)}`;  // a long menu: only the entry price is meaningful
+  return p.to > p.from ? `${money(p.from)}–${money(p.to)}` : money(p.from);
+}
+
+/** A price older than a year is shown greyed: the board may have changed since. */
+function priceIsStale(p) {
+  const t = new Date(p.date);
+  return isNaN(t) || (Date.now() - t.getTime()) > 365 * 864e5;
+}
+
+/** Right under the name on a card: what a plate costs here, and how recent that is. */
+function cardPriceHtml(loc) {
+  const p = loc.price;
+  if (!p) return '';
+  const t = new Date(p.date);
+  const when = isNaN(t) ? '' : t.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
+  return `<span class="loc-price${priceIsStale(p) ? ' stale' : ''}"><span class="loc-price-amount">${priceRangeText(p)}</span>${when ? `<span class="loc-price-when">${p.date_precision === 'day' ? '' : 'c. '}${when}</span>` : ''}</span>`;
+}
+
+const PRICE_SOURCES = { press: 'Press', storefront: 'Price board photo', post: 'Group post', comment: 'Group comment' };
+
+/** "$4 $5 $6", or "Small $4 Large $6" when the portions have names. */
+function priceChips(prices) {
+  return (prices || []).map(p =>
+    `<span class="tp-price" title="${escapeHtml(p.quote || '')}">${p.label ? `<span class="tp-price-label">${escapeHtml(p.label)}</span> ` : ''}${money(p.amount)}</span>`).join('');
+}
+
+/** When a price was true. Press dates are exact; a Facebook post's is estimated to the week. */
+function priceMonth(o) {
+  const t = new Date(o.date);
+  return !o.date || isNaN(t) ? '' : t.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' });
+}
+function priceDate(o) {
+  const m = priceMonth(o);
+  return m ? (o.date_precision === 'day' ? '' : 'c. ') + m : 'date unknown';
+}
+
+function priceSource(o) {
+  let name = o.source === 'press' ? (o.source_name || 'Press') : PRICE_SOURCES[o.source] || 'Source';
+  const photo = o.image_id && /_(\d+)$/.exec(o.image_id);
+  if (photo) name += ` (photo ${Number(photo[1]) + 1})`;  // which photo of the post carries the board
+  const ok = o.source === 'press' ? /^https?:\/\//.test(o.url || '') : isPostPermalink(o.url);
+  return ok ? `<a href="${escapeHtml(o.url)}" target="_blank" rel="noopener"${o.title ? ` title="${escapeHtml(o.title)}"` : ''}>${escapeHtml(name)} ↗</a>` : escapeHtml(name);
+}
+
+/** Same portions at the same prices: two sightings of one price list. */
+const priceSig = o => (o.prices || []).map(p => (p.label || '') + '|' + p.amount).join(';');
+
+function pricesHtml(loc) {
+  const found = loc.prices;
+  if (!found || !(found.history || []).length) return '';
+  const multi = stallList(loc).length > 1;
+  const stallOf = o => (multi && o.stall) || '';
+  const keyOf = o => stallOf(o) + '#' + priceSig(o);
+  // One row per distinct price list: its newest sighting, how often it was seen, and since when.
+  const row = (o, count, oldest, cls) => `<li class="tp-price-row${cls}">
+      <p class="tp-price-line">${stallOf(o) ? `<span class="tp-price-stall">${escapeHtml(stallOf(o))}</span>` : ''}${priceChips(o.prices)}</p>
+      <p class="tp-price-meta">${priceDate(o)}${o.as_of ? ` · stated: ${escapeHtml(o.as_of)}` : ''} · ${priceSource(o)}${count > 1 ? ` · seen ${count}×${oldest && oldest.date && priceMonth(oldest) !== priceMonth(o) ? ' since ' + priceDate(oldest) : ''}` : ''}</p>
+    </li>`;
+  const current = found.current || [];
+  const currentKeys = new Set(current.map(keyOf));
+  const sightings = c => found.history.filter(o => keyOf(o) === keyOf(c));
+  const earlier = [];  // history is newest first; neighbours with the same prices merge
+  for (const o of found.history) {
+    if (currentKeys.has(keyOf(o))) continue;
+    const last = earlier[earlier.length - 1];
+    if (last && keyOf(last.o) === keyOf(o)) { last.count++; last.oldest = o; }
+    else earlier.push({ o, count: 1, oldest: o });
+  }
+  return `<section class="tp-prices" aria-label="Prices">
+    <h4 class="tp-section-title">Price${current.length > 1 ? 's' : ''}</h4>
+    ${current.length ? `<ul class="tp-price-list">${current.map(c => { const all = sightings(c); return row(c, all.length, all[all.length - 1], ' tp-price-current'); }).join('')}</ul>` : ''}
+    ${earlier.length ? `<details class="tp-press-passing">
+      <summary>${current.length ? 'Earlier' : 'Undated'} price${earlier.length !== 1 ? 's' : ''} (${earlier.length})</summary>
+      <ul class="tp-price-list">${earlier.map(e => row(e.o, e.count, e.oldest, '')).join('')}</ul>
+    </details>` : ''}
+  </section>`;
+}
+
 function pressHtml(loc) {
   const items = (loc.press || []).filter(a => /^https?:\/\//.test(a.url || ''));
   if (!items.length) return '';
@@ -760,6 +854,7 @@ function buildPopupHtml(loc) {
         `<span class="tp-stall">${escapeHtml(s.name)}${s.count > 1 ? ` <span class="tp-stall-count">×${s.count}</span>` : ''}</span>`).join('')}</p>` : ''}
       <p class="tp-meta">${count} post${count !== 1 ? 's' : ''}</p>
     </header>
+    ${pricesHtml(loc)}
     <a class="tp-cta" href="${gmapsUrl}" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2C8 2 5 5 5 9c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3-7-7-7z"/>
@@ -984,6 +1079,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   card.dataset.posts = postCount;
   card.dataset.rating = (sent.score !== undefined && sent.score !== null) ? sent.score : -1;
   card.dataset.reactions = reactions;
+  card.dataset.price = loc.price ? loc.price.from : -1;  // -1: no price known
 
   const thumbSrc = firstImg ? resolveImageSources(firstImg).primary : '';
   const thumbFallback = firstImg ? resolveImageSources(firstImg).fallback : '';
@@ -998,6 +1094,7 @@ MAP_DATA.locations.forEach((loc, i) => {
       ${thumbHtml}
       <span class="loc-card-body">
         <span class="loc-name">${escapeHtml(displayName(loc))}</span>
+        ${cardPriceHtml(loc)}
         ${addressLine(loc) ? cardAddressHtml(loc) : ''}
         <span class="loc-meta"></span>
       </span>
@@ -1096,6 +1193,15 @@ searchInput.addEventListener('input', () => {
   searchTimeout = setTimeout(filterLocations, 150);
 });
 
+let priceMax = null;  // null = any; else a plain plate must cost at most this
+
+/** Whether a place passes the price filter (always, when it is off). */
+function priceOk(idx) {
+  if (priceMax === null) return true;
+  const p = locData[idx].price;
+  return !!p && p.from <= priceMax;
+}
+
 function filterLocations() {
   const q = searchInput.value.trim().toLowerCase();
 
@@ -1104,13 +1210,20 @@ function filterLocations() {
 
   let visible = 0;
   for (const [idx, card] of Object.entries(cardMap)) {
-    const match = !q || card.dataset.search.includes(q);
+    const match = (!q || card.dataset.search.includes(q)) && priceOk(idx);
     card.style.display = match ? '' : 'none';
     if (match) visible++;
   }
+  // The price filter clears the map too (search only narrows the list).
+  for (const [idx, marker] of Object.entries(markerMap)) {
+    const show = priceOk(idx);
+    if (show && !cluster.hasLayer(marker)) cluster.addLayer(marker);
+    else if (!show && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+  }
 
-  if (q) {
-    searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''} matching "${searchInput.value.trim()}"`;
+  const priceText = priceMax === null ? '' : ` with a plate up to $${priceMax}`;
+  if (q || priceMax !== null) {
+    searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''}${priceText}${q ? ` matching "${searchInput.value.trim()}"` : ''}`;
     searchHint.className = 'search-hint';
   } else if (userLatLng) {
     searchHint.textContent = 'Sorted by distance from you';
@@ -1121,13 +1234,24 @@ function filterLocations() {
   }
 
   ensureRovingCard();
-  if (visible === 0 && q) {
+  if (visible === 0 && (q || priceMax !== null)) {
     const msg = document.createElement('div');
     msg.className = 'no-results';
     msg.innerHTML = '<span class="no-results-emoji">🔍</span>No stalls found';
     locationList.appendChild(msg);
   }
 }
+
+document.querySelectorAll('#priceRow .sort-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    priceMax = pill.dataset.max === '' ? null : Number(pill.dataset.max);
+    document.querySelectorAll('#priceRow .sort-pill').forEach(p => {
+      p.classList.toggle('active', p === pill);
+      p.setAttribute('aria-pressed', String(p === pill));
+    });
+    filterLocations();
+  });
+});
 
 // ── Locate Me ───────────────────────────────────────────────────
 const locateBtn = document.getElementById('locateBtn');
@@ -1189,6 +1313,14 @@ function applySortOrder() {
       const rb = parseFloat(cardMap[b].dataset.rating);
       if (rb !== ra) return rb - ra;               // higher rating first
       return (locData[b].post_count ?? (locData[b].posts || []).length) - (locData[a].post_count ?? (locData[a].posts || []).length); // tiebreak: more posts
+    });
+  } else if (currentSort === 'price') {
+    sorted.sort((a, b) => {
+      const pa = parseFloat(cardMap[a].dataset.price);
+      const pb = parseFloat(cardMap[b].dataset.price);
+      if ((pa < 0) !== (pb < 0)) return pa < 0 ? 1 : -1;  // places with no price go last
+      if (pa !== pb) return pa - pb;                        // cheapest first
+      return (locData[b].post_count ?? (locData[b].posts || []).length) - (locData[a].post_count ?? (locData[a].posts || []).length);
     });
   } else if (currentSort === 'reactions') {
     sorted.sort((a, b) => {
@@ -1280,8 +1412,7 @@ function clearUserLocation() {
   }
 
   applySortOrder();
-  searchHint.textContent = `Showing all ${MAP_DATA.locations.length} stalls`;
-  searchHint.className = 'search-hint';
+  filterLocations();  // also resets the hint, keeping any search or price filter
 }
 
 function sortByDistance() {
