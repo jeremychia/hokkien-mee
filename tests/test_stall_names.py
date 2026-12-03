@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -41,8 +42,52 @@ class SelectionTests(unittest.TestCase):
         need = stall_names.posts_needing_sign_read([with_name, plain, no_photo], by_post)
         self.assertEqual([p.post_id for p in need], ["2"])
 
+    def test_a_post_whose_only_text_name_is_an_address_still_needs_its_sign_read(self):
+        post = make_post("back at Block 90 Whampoa Drive, #01-59, Singapore 320090", post_id="1")
+        by_post = stall_names.storefront_images([img("1", 0)])
+        with mock.patch.object(stall_names, "text_names", return_value=["Block 90 Whampoa Drive"]):
+            need = stall_names.posts_needing_sign_read([post], by_post)
+        self.assertEqual([p.post_id for p in need], ["1"])
+
 
 class ReadTests(unittest.TestCase):
+    def test_the_prompt_asks_for_both_scripts_and_rules_out_dish_lines(self):
+        # A sign with "FIRE MONKEY" under 火候福建面 was once read as the Chinese only.
+        self.assertIn("ENGLISH NAME / 中文名", stall_names.PROMPT)
+        self.assertIn("never drop the English name", stall_names.PROMPT)
+        self.assertIn("not the name", stall_names.PROMPT)
+
+    def test_the_prompt_keeps_a_logo_name_with_the_dish_line_beside_it(self):
+        # Mdm Zhang's sign: logo "Mdm Zhang" beside "FRIED HOKKIEN MEE".
+        self.assertIn("Mdm Zhang Fried Hokkien Mee", stall_names.PROMPT)
+
+    def test_a_bilingual_spelling_is_shown_in_full_even_when_not_the_commonest(self):
+        posts = [names("Ho Kee"), names("Ho Kee"), names("HO KEE / 何記")]
+        [s] = stall_names.consolidate_stalls(posts, "X")
+        self.assertEqual((s["name"], s["count"]), ("HO KEE / 何記", 3))
+
+    def test_a_chinese_only_spelling_joins_the_bilingual_name_that_contains_it(self):
+        posts = [names("何記"), names("何記"), names("HO KEE / 何記")]
+        [s] = stall_names.consolidate_stalls(posts, "X")
+        self.assertEqual((s["name"], s["count"]), ("HO KEE / 何記", 3))
+
+    def test_chinese_only_names_with_no_english_anywhere_stay_as_they_are(self):
+        [s] = stall_names.consolidate_stalls([names("泉記熟食"), names("泉記熟食")], "X")
+        self.assertEqual((s["name"], s["count"]), ("泉記熟食", 2))
+
+    def test_a_lowercase_english_half_is_capitalised(self):
+        [s] = stall_names.consolidate_stalls([names("chuan fried hokkien prawn mee 川炒福建虾面")], "X")
+        self.assertEqual(s["name"], "Chuan Fried Hokkien Prawn Mee 川炒福建虾面")
+
+    def test_a_bilingual_read_keys_on_its_english_half(self):
+        self.assertEqual(stall_names.stall_key("FIRE MONKEY / 火候福建面"),
+                         stall_names.stall_key("Fire Monkey"))
+
+    def test_a_curated_real_name_is_not_generic_and_has_a_key(self):
+        self.assertFalse(stall_names.is_generic("SINGAPORE FRIED HOKKIEN MEE"))
+        self.assertIsNotNone(stall_names.stall_key("Singapore Fried Hokkien Mee"))
+        self.assertTrue(stall_names.is_generic("SG Hokkien Prawn Mee"))
+
     def test_low_confidence_and_null_names_are_not_used(self):
         self.assertFalse(stall_names.usable({"name": None, "confidence": "high"}))
         self.assertFalse(stall_names.usable({"name": "Ah Ong", "confidence": "low"}))
@@ -187,6 +232,25 @@ class ConsolidateTests(unittest.TestCase):
                        "Tampines St 82 Blk 844 Kopitiam", "Shiok Hokkien Mee")]
         self.assertEqual([s["name"] for s in stall_names.consolidate_stalls(posts, addr)],
                          ["Shiok Hokkien Mee"])
+
+    def test_a_chain_mentioned_in_text_does_not_count_where_a_sign_names_another_stall(self):
+        text = lambda *ns: [{"name": n, "source": "text"} for n in ns]
+        posts = [names("the HOKKIEN MEE CLUB"), text("Hokkien Mee Club", "Shiok Hokkien Mee"),
+                 text("Shiok Hokkien Mee"), text("Hokkien Mee Club")]
+        got = stall_names.consolidate_stalls(posts, "500 CLEMENCEAU AVENUE NORTH", chains=["Shiok Hokkien Mee"])
+        self.assertEqual([(s["name"], s["count"]) for s in got], [("Hokkien Mee Club", 3)])
+
+    def test_a_chain_read_off_a_sign_here_is_kept(self):
+        text = lambda *ns: [{"name": n, "source": "text"} for n in ns]
+        posts = [names("the HOKKIEN MEE CLUB"), names("the HOKKIEN MEE CLUB"),
+                 names("SHIOK HOKKIEN MEE"), text("Shiok Hokkien Mee")]
+        got = stall_names.consolidate_stalls(posts, "X", chains=["Shiok Hokkien Mee"])
+        self.assertEqual(len(got), 2)
+
+    def test_a_chain_with_no_sign_evidence_anywhere_is_kept(self):
+        text = lambda *ns: [{"name": n, "source": "text"} for n in ns]
+        got = stall_names.consolidate_stalls([text("Shiok Hokkien Mee")], "X", chains=["Shiok Hokkien Mee"])
+        self.assertEqual(got, [{"name": "Shiok Hokkien Mee", "count": 1}])
 
     def test_extra_stalls_need_two_posts_and_at_most_three_are_shown(self):
         posts = [names("A One"), names("A One"), names("B Two"), names("B Two"),

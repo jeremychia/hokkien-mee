@@ -102,5 +102,158 @@
     "Tampines",
     "Chinatown"
   ],
-  "chains": ["Shiok Hokkien Mee"]
+  "real_names": ["Singapore Fried Hokkien Mee"],
+  "chains": ["Shiok Hokkien Mee"],
+  "same_place": [
+      {
+          "name": "660A Edgedale Plains coffee shop, Punggol (three posts said '660 Punggol' and geocoded to the region centre)",
+          "addresses": [
+              "660A EDGEDALE PLAINS WATERWAY SUNDEW SINGAPORE 821660",
+              "Punggol, North-east Region"
+          ]
+      },
+      {
+          "name": "290 Jalan Besar (Hwa Heng Beef Noodle / the prawn noodle stall; two posts give the postal code only, one the stall name)",
+          "addresses": [
+              "208953, Kallang, Central Region",
+              "Hwa Heng Beef Noodle, 290, Jalan Besar"
+          ]
+      },
+      {
+          "name": "Shiok Hokkien Mee (Golden Mile Food Centre)",
+          "addresses": [
+              "505 BEACH ROAD GOLDEN MILE FOOD CENTRE SINGAPORE 199583",
+              "Golden Mile Complex, 5001, Beach Road"
+          ]
+      },
+      {
+          "name": "Kovan 209 Market & Food Centre",
+          "addresses": [
+              "209 HOUGANG STREET 21 KOVAN HOUGANG MARKET AND FOOD CENTRE SINGAPORE 530209",
+              "Kovan 209 Market & Food Centre, 209, Hougang Street 21"
+          ]
+      },
+      {
+          "name": "Bedok 216 Market & Food Centre",
+          "addresses": [
+              "216 BEDOK NORTH STREET 1 MARKET & HAWKER CENTRE (BLK 216 BEDOK NORTH STREET 1) SINGAPORE 460216",
+              "Bedok 216 Hawker Centre, 216, Bedok North Street 1"
+          ]
+      },
+      {
+          "name": "Tiong Bahru Market (30 Seng Poh Road)",
+          "addresses": [
+              "30 SENG POH ROAD TIONG BAHRU MARKET SINGAPORE 168898",
+              "30 SENG POH ROAD TIONG BAHRU FOOD CENTRE SINGAPORE 168898"
+          ]
+      },
+      {
+          "name": "Teck Ghee Square Hawker Centre (Blk 409 Ang Mo Kio Ave 10)",
+          "addresses": [
+              "409 ANG MO KIO AVENUE 10 MARKET & HAWKER CENTRE (BLK 409 ANG MO KIO AVE 10) SINGAPORE 560409",
+              "Teck Ghee Square Hawker Centre, 409, Ang Mo Kio Avenue 10"
+          ]
+      },
+      {
+          "name": "Tanjong Pagar Plaza (Blk 6)",
+          "addresses": [
+              "6 TANJONG PAGAR PLAZA TANJONG PAGAR PLAZA SINGAPORE 081006",
+              "6 TANJONG PAGAR PLAZA TANJONG PAGAR PLAZA MARKET & HAWKER CENTRE SINGAPORE 081006"
+          ]
+      },
+      {
+          "name": "Fung Yi Delights (29B Chai Chee)",
+          "addresses": [
+              "29B CHAI CHEE AVENUE SINGAPORE 462029",
+              "29B, Chai Chee Road, Chai Chee Village"
+          ]
+      },
+      {
+          "name": "Lengkok Bahru (Blk 55)",
+          "addresses": [
+              "55 LENGKOK BAHRU SINGAPORE 151055",
+              "55, Lengkok Bahru, Alexandra Hill"
+          ]
+      },
+      {
+          "name": "North Bridge Road Market (Blk 861)",
+          "addresses": [
+              "861 NORTH BRIDGE ROAD NORTH BRIDGE ROAD MARKET AND FOOD CENTRE SINGAPORE 198783",
+              "861 NORTH BRIDGE ROAD NORTH BRIDGE ROAD MARKET SINGAPORE 198783"
+          ]
+      },
+      {
+          "name": "Whampoa Makan Place (Blks 90/91)",
+          "addresses": [
+              "90 WHAMPOA DRIVE WHAMPOA DRIVE MAKAN PLACE SINGAPORE 320090",
+              "91 WHAMPOA DRIVE WHAMPOA DRIVE MAKAN PLACE SINGAPORE 320091"
+          ]
+      },
+      {
+          "name": "Ah Ong Hokkien Mee (Blk 68 Geylang Bahru; the vague Geylang pin is a post with only the stall's sign)",
+          "addresses": [
+              "68 GEYLANG BAHRU GEYLANG BAHRU VILLE SINGAPORE 330068",
+              "Geylang, Central Region"
+          ]
+      },
+      {
+          "name": "Kim Keat Hokkien Mee (92 Lor 4 Toa Payoh; the Kim Keat Court pin is '4 Toa Payoh' misread from '92 Lor 4 Toa Payoh')",
+          "addresses": [
+              "92 LORONG 4 TOA PAYOH TOA PAYOH PALM SPRING SINGAPORE 310092",
+              "4 LORONG 7 TOA PAYOH KIM KEAT COURT SINGAPORE 310004"
+          ]
+      },
+      {
+          "name": "HERNG 好吃 (Toa Payoh Lor 8 Market & Food Centre; the Lor 7 pin is '8 Toa Payoh' misread from 'Lorong 8 Toa Payoh')",
+          "addresses": [
+              "210 LORONG 8 TOA PAYOH SINGAPORE 310210",
+              "210 LORONG 8 TOA PAYOH MARKET & HAWKER CENTRE (BLK 210 TOA PAYOH LORONG 8 ) SINGAPORE 310210",
+              "210 LORONG 8 TOA PAYOH MARKET & HAWKER CENTRE (BLK 210 TOA PAYOH LORONG 8) SINGAPORE 310210",
+              "8 LORONG 7 TOA PAYOH TOA PAYOH COURT SINGAPORE 310008"
+          ]
+      },
+      {
+          "name": "Feng Hokkien Mee (Blk 503 Jurong West)",
+          "addresses": [
+              "503 JURONG WEST AVENUE 1 HONG KAH POINT SINGAPORE 640503",
+              "Jurong West Street 52, Hong Kah, Jurong West"
+          ]
+      },
+      {
+          "name": "Ah Yu (East Coast Lagoon Food Village)",
+          "addresses": [
+              "1220 EAST COAST PARKWAY EAST COAST LAGOON FOOD VILLAGE SINGAPORE 468960",
+              "East Coast lagoon food centre, 1220, East Coast Parkway"
+          ]
+      },
+      {
+          "name": "Born Hokkien Prawn Mee (Hougang Ave 8 Food Centre, blks 435/435A)",
+          "addresses": [
+              "435A HOUGANG AVENUE 8 FOOD CENTRE SINGAPORE 531435",
+              "435 HOUGANG AVENUE 8 SINGAPORE 530435"
+          ]
+      },
+      {
+          "name": "Swee Guan Hokkien Mee (Lorong 29 Geylang)",
+          "addresses": [
+              "5 LORONG 29 GEYLANG SINGAPORE 388060",
+              "LORONG 29 GEYLANG",
+              "Swee Guan Hokkien Mee, Geylang Road, Aljunied"
+          ]
+      },
+      {
+          "name": "Umami (709 Geylang Road, per Seth Lui)",
+          "addresses": [
+              "709 GEYLANG ROAD SINGAPORE 389624",
+              "LORONG 37 GEYLANG"
+          ]
+      },
+      {
+          "name": "Tian Seng (Circuit Road Hawker Centre, blks 79/79A)",
+          "addresses": [
+              "79 CIRCUIT ROAD HAWKER CENTRE (BLKS 79/79A CIRCUIT ROAD) SINGAPORE 370079",
+              "79A CIRCUIT ROAD HAWKER CENTRE (BLKS 79/79A CIRCUIT ROAD) SINGAPORE 371079"
+          ]
+      }
+  ]
 }

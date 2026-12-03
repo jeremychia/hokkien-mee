@@ -22,6 +22,42 @@ class PlaceId(unittest.TestCase):
         self.assertEqual(place_id("a"), "ca978112")
 
 
+class SamePlace(unittest.TestCase):
+    A = (1.3300000, 103.8500000, "210 LORONG 8 TOA PAYOH SINGAPORE 310210")
+    B = (1.3300500, 103.8500500, "210 LORONG 8 TOA PAYOH MARKET & HAWKER CENTRE")
+    C = (1.3600000, 103.9000000, "UNRELATED ROAD SINGAPORE 123456")
+
+    def moves(self, groups, points=None):
+        from places import same_place_moves
+        return same_place_moves(points or [self.A, self.B, self.C], groups)
+
+    def test_other_pins_move_onto_the_first_address(self):
+        from places import coord_key
+        moves, missing = self.moves([{"addresses": [self.A[2], self.B[2]]}])
+        self.assertEqual(moves, {coord_key(self.B[0], self.B[1]): self.A})
+        self.assertEqual(missing, [])
+
+    def test_addresses_match_case_insensitively_and_the_target_never_moves(self):
+        moves, _ = self.moves([{"addresses": [self.A[2].lower(), self.B[2].upper()]}])
+        self.assertEqual(len(moves), 1)
+        self.assertNotIn(self.A[:2], [tuple(map(float, k.split(","))) for k in moves])
+
+    def test_an_address_nobody_resolved_to_is_reported_not_ignored(self):
+        moves, missing = self.moves([{"addresses": [self.A[2], "NO SUCH PLACE"]}])
+        self.assertEqual(moves, {})
+        self.assertEqual(missing, ["NO SUCH PLACE"])
+
+    def test_a_missing_target_skips_the_whole_group(self):
+        moves, missing = self.moves([{"addresses": ["NO SUCH PLACE", self.B[2]]}])
+        self.assertEqual(moves, {})
+        self.assertEqual(missing, ["NO SUCH PLACE"])
+
+    def test_places_in_no_group_are_untouched(self):
+        moves, _ = self.moves([{"addresses": [self.A[2], self.B[2]]}])
+        from places import coord_key
+        self.assertNotIn(coord_key(self.C[0], self.C[1]), moves)
+
+
 class CanonicalAddresses(unittest.TestCase):
     A = (1.3654781, 103.8813571, "Kang Choo Bin Walk, Kovan, Hougang")
     B = (1.3654781, 103.8813571, "Kang Choo Bin Walk, Kovan, Buangkok")

@@ -153,7 +153,11 @@ def nominatim_search(query):
             if p.lower().startswith("singapore"):
                 break
             short_parts.append(p)
-        address = ", ".join(short_parts[:3]) if short_parts else address
+        if not short_parts:
+            # Only "Singapore": the country centroid, not a place. A phone
+            # number or foreign postcode used to land here (1.2899, 103.8519).
+            return None
+        address = ", ".join(short_parts[:3])
 
         return (lat, lng, address)
 

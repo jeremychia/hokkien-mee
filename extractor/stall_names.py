@@ -62,7 +62,15 @@ PROMPT = (
     "name exactly as written. Report only text you can actually read on a "
     "sign, banner, menu board or receipt; never guess from the look of the "
     "food or the building. If several names appear, pick the stall's own "
-    "name, not a hawker centre, brand of sauce or drink sponsor. If nothing "
+    "name, not a hawker centre, brand of sauce or drink sponsor. If the sign "
+    "shows the stall's name in both English letters and Chinese characters, "
+    "report both as 'ENGLISH NAME / 中文名', for example 'FIRE MONKEY / 火候福建面'; "
+    "never drop the English name when one is printed. A dish line such as "
+    "'Hokkien Mee', 'Fried Hokkien Prawn Noodle' or '炒福建虾面' is not the "
+    "name on its own. But when a logo or brand name sits on the same sign as a "
+    "dish line (beside or beneath it), report them together as printed, for "
+    "example 'Mdm Zhang Fried Hokkien Mee' (logo 'Mdm Zhang' beside 'FRIED "
+    "HOKKIEN MEE') or 'YOU FU Fried Hokkien Prawn Noodle / 友富福建面'. If nothing "
     "legible names the stall, return a null name."
 )
 
@@ -191,16 +199,34 @@ def text_names(post: Post) -> List[str]:
 
 
 def posts_needing_sign_read(posts: Iterable[Post], by_post: Mapping) -> List[Post]:
-    """Posts with a storefront photo and no stall name in their text."""
-    return [p for p in posts if p.post_id in by_post and not text_names(p)]
+    """Posts with a storefront photo and no stall name in their text.
+
+    "Blk 68 Geylang Bahru" or "Block 90 Whampoa Drive" in the text is a place,
+    not a stall, so such a post still needs its signboard read."""
+    return [p for p in posts if p.post_id in by_post
+            and not any(not _looks_like_address(n) and not is_generic(n) for n in text_names(p))]
 
 
 _GENERIC_WORDS = {"hokkien", "hokkian", "hokkein", "mee", "mie", "mi", "prawn", "fried",
                   "noodle", "noodles", "sg", "singapore", "stall", "the", "&", "and"}
 
 
+def real_names() -> set:
+    """Names that look generic but are a real stall's sign ("Singapore Fried
+    Hokkien Mee", stall #32 at Whampoa Makan Place), from "real_names" in
+    location_overrides.json."""
+    path = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    with open(path, encoding="utf-8") as f:
+        return {n.casefold() for n in json.load(f).get("real_names", [])}
+
+
+_REAL_NAMES = real_names()
+
+
 def is_generic(name: str) -> bool:
     """"Hokkian Mie" or "SG Hokkien Prawn Mee" name a dish, not a stall."""
+    if name.casefold().strip() in _REAL_NAMES:
+        return False
     return all(w in _GENERIC_WORDS for w in name.casefold().split())
 
 
@@ -256,6 +282,8 @@ MIN_EXTRA_COUNT = 2  # beyond the top stall, a name needs this many posts
 
 def _tokens(name: str) -> List[str]:
     """Lowercase Latin words of a name, minus the words every stall shares."""
+    if name.casefold().strip() in _REAL_NAMES:
+        return _LATIN_RE.findall(name.casefold())
     return [w for w in _LATIN_RE.findall(name.casefold()) if w not in _GENERIC_WORDS]
 
 
@@ -294,21 +322,56 @@ def _is_venue(name: str, address: str) -> bool:
     return all(w in address_words for w in tokens)
 
 
+def _is_bilingual(name: str) -> bool:
+    return bool(_CJK_RE.search(name)) and bool(re.search(r"[A-Za-z]{2,}", name))
+
+
 def _display(spellings: Counter) -> str:
-    """The commonest spelling; ties prefer mixed case, then the longer one."""
-    best = max(spellings, key=lambda n: (spellings[n], n != n.lower() and n != n.upper(), len(n)))
-    if best.isascii() and (best.isupper() or best.islower()):
-        best = best.title()
+    """The spelling to show. A name printed in English and Chinese is shown with
+    both ("FIRE MONKEY / 火候福建面") whenever any post gave it that way; among
+    equals the commonest wins, ties preferring mixed case, then the longer one."""
+    pool = {n: c for n, c in spellings.items() if _is_bilingual(n)} or spellings
+    best = max(pool, key=lambda n: (pool[n], n != n.lower() and n != n.upper(), len(n)))
+    latin = "".join(re.findall(r"[A-Za-z]", best))
+    if latin and (latin.isupper() or latin.islower()) and (best.isascii() or latin.islower()):
+        best = re.sub(r"[A-Za-z][A-Za-z' ]*", lambda m: m.group().title(), best) \
+            if not best.isascii() else best.title()
     return best
 
 
-def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str) -> List[dict]:
+def _join_chinese_spellings(spellings: Dict[str, Counter]) -> None:
+    """Fold a Chinese-only spelling into the bilingual name that contains it:
+    "何記" and "HO KEE / 何記" are one stall, but key differently."""
+    bilingual = {k: sp for k, sp in spellings.items()
+                 if any(_is_bilingual(n) for n in sp)}
+    for key in [k for k in spellings if k not in bilingual and _CJK_RE.search(k)]:
+        for target, sp in bilingual.items():
+            chinese = "".join("".join(_CJK_RE.findall(n)) for n in sp if _is_bilingual(n))
+            if key and key in chinese:
+                sp.update(spellings.pop(key))
+                break
+
+
+def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str,
+                       chains: Iterable[str] = ()) -> List[dict]:
     """The stalls to show for one place: [{"name", "count"}], commonest first.
 
     `names_per_post` has one list of name records per post at the place. A
     stall's count is the number of posts naming it. Names that are really an
     address, or only repeat the venue, are dropped; spelling variants merge.
+
+    A chain named only in post text is dropped when a photo's sign at this
+    place names another stall. Posts about "The Hokkien Mee Club" say "by
+    Shiok" or "Shiok's founder", which is a reference to the chain, not a
+    sighting of it; a signboard read of the chain here would still keep it.
     """
+    names_per_post = [list(p) for p in names_per_post]
+    chains = list(chains)
+    signed = {stall_key(n["name"]) for p in names_per_post for n in p
+              if n.get("source") == SOURCE_SIGN and not is_chain(n["name"], chains)}
+    signed.discard(None)
+    chain_signed = {stall_key(n["name"]) for p in names_per_post for n in p
+                    if n.get("source") == SOURCE_SIGN and is_chain(n["name"], chains)}
     spellings = defaultdict(Counter)
     for post_names in names_per_post:
         keys_in_post = {}
@@ -319,9 +382,12 @@ def consolidate_stalls(names_per_post: Iterable[Iterable[Mapping]], address: str
                 continue
             if _tokens(name) and _is_venue(name, address):
                 continue
+            if signed and is_chain(name, chains) and key not in chain_signed:
+                continue
             keys_in_post.setdefault(key, name)
         for key, name in keys_in_post.items():  # once per post, however it's spelt
             spellings[key][name] += 1
+    _join_chinese_spellings(spellings)
     stalls = [{"name": _display(sp), "count": sum(sp.values())} for sp in spellings.values()]
     stalls.sort(key=lambda s: (-s["count"], s["name"].casefold()))
     return [s for i, s in enumerate(stalls) if i == 0 or s["count"] >= MIN_EXTRA_COUNT][:MAX_STALLS]
@@ -364,7 +430,7 @@ def sign_names_by_post(path: str = NAMES_FILE, chains: Iterable[str] = ()) -> Di
     out = {}
     for r in records:
         signs = [n["name"] for n in r["names"]
-                 if n["source"] == SOURCE_SIGN and not is_chain(n["name"], chains)]
+                 if n.get("source") == SOURCE_SIGN and not is_chain(n["name"], chains)]
         if signs:
             out[r["post_key"]] = signs
     return out
@@ -490,7 +556,7 @@ def main():
 
     records = build_records(posts, by_post, reads)
     save_json(args.output, records)
-    signs = sum(1 for r in records if any(n["source"] == SOURCE_SIGN for n in r["names"]))
+    signs = sum(1 for r in records if any(n.get("source") == SOURCE_SIGN for n in r["names"]))
     print(f"Wrote {len(records)} posts with a name ({signs} from signs) → {args.output}")
 
 

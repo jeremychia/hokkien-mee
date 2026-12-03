@@ -89,9 +89,10 @@ LOCATION_ALIASES = {
     "kim keat hokkien mee": "511 Bishan Street 13",
     "kim keat hokkien mee - official": "511 Bishan Street 13",
     "ahjie hokkien mee": "7 Lorong 8 Toa Payoh",
-    "ah ong hokkien mee": "4 Lorong 7 Toa Payoh",
+    "ah ong hokkien mee": "68 Geylang Bahru",
     "chuan fried hokkien prawn mee": "80 Circuit Road",  # unit # breaks OneMap
     "chuan fried hokkien prawn mee 川炒福建虾面": "80 Circuit Road",
+    "hokkien mee club": "500 Clemenceau Avenue North",  # Newton Food Centre #01-70, Shiok's sister brand
     "shiok hokkien mee": "588177",  # Beauty World Centre (digit query bypasses whitelist)
     "ho ji fried hokkien prawn noodles": "Mayflower food Center",
     "big fat boy fried hokkien mee": "352 Clementi Avenue 2",
@@ -405,15 +406,22 @@ def hkm_stall_names(text):
 # ---------------------------------------------------------------------------
 # Location extraction from post text
 # ---------------------------------------------------------------------------
+_POSTAL_RE = re.compile(r'(?<![\d.+-])(?:singapore\s*)?(?<!\d)(\d{6})(?!\d)', re.I)
+_FOREIGN_RE = re.compile(
+    r'^[\s,.]*(?:vietnam|viet nam|malaysia|thailand|indonesia|china|hong kong|taiwan|'
+    r'japan|korea|philippines|cambodia|myanmar|india|australia)', re.I)
+
+
 def _extract_from_text(text, candidates):
     """Extract location candidates from a block of text (post or comment)."""
-    # 1. Singapore postal codes (6 digits, typically starting with 0-8)
+    # 1. Singapore postal codes: exactly six digits, not part of a longer
+    #    number ("Bkk Delivery: 0639295615", "call 88116989") and not an
+    #    address in another country ("Ho Chi Minh 700000, Vietnam").
     text_no_urls = re.sub(r'https?://\S+', '', text)
-    postal_codes = re.findall(
-        r'(?:singapore\s*)?(\d{6})\b', text_no_urls, re.I
-    )
-    for pc in postal_codes:
-        if pc[0] in '012345678' and not pc.startswith('000'):
+    for m in _POSTAL_RE.finditer(text_no_urls):
+        pc = m.group(1)
+        if pc[0] in '012345678' and not pc.startswith('000') \
+                and not _FOREIGN_RE.search(text_no_urls[m.end(): m.end() + 40]):
             candidates.append(pc)
 
     # 2. Block + street address patterns
