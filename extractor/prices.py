@@ -773,6 +773,86 @@ def attach_press_prices(entries: Iterable[Mapping], observations: Iterable[Mappi
     return out
 
 
+INDEX_MIN_YEAR_N = 3     # a year with fewer board readings is not shown
+INDEX_MATCH_DAYS = 300   # two readings of one stall must be this far apart to count as "then vs now"
+
+
+def _entry(o: Mapping) -> float:
+    """A reading's entry price: its cheapest regular portion."""
+    return min(p["amount"] for p in o["prices"])
+
+
+def _median(values: List[float]) -> float:
+    v = sorted(values)
+    mid = len(v) // 2
+    return v[mid] if len(v) % 2 else round((v[mid - 1] + v[mid]) / 2, 2)
+
+
+def price_index(current: Iterable[Mapping], observations: Iterable[Mapping]) -> Optional[dict]:
+    """A price index for a plate of Hokkien mee, from what the pipeline found.
+
+    The unit is the *entry price*: the cheapest regular portion a stall lists.
+    Three views, each saying what it is made of:
+
+    now      median, quartiles and spread of the stalls' current entry prices
+             (`current`: one reading per stall, as prices_for_place picks it).
+    by_year  median entry price of dated press articles and storefront photos
+             per year. Different stalls are read in different years, so this
+             shows what was reported, not one basket repriced; years with fewer
+             than INDEX_MIN_YEAR_N readings are left out.
+    matched  the honest inflation figure: stalls read by press or photo at least
+             INDEX_MATCH_DAYS apart, oldest vs newest, same stall both times.
+
+    Posts and comments are left out of by_year and matched: they give one
+    portion's price, not a price list. Returns None when there is nothing to say.
+    """
+    entries = sorted(_entry(o) for o in current if o.get("prices"))
+    if not entries:
+        return None
+    n = len(entries)
+    q = lambda f: entries[min(n - 1, int(f * n))]
+    dated = [o for o in observations if o.get("date") and o.get("prices")]
+    boards = [o for o in dated if o["source"] in (SOURCE_PRESS, SOURCE_STOREFRONT)]
+
+    years = defaultdict(list)
+    for o in boards:
+        years[o["date"][:4]].append(_entry(o))
+    by_year = [{"year": y, "median": _median(v), "n": len(v)}
+               for y, v in sorted(years.items()) if len(v) >= INDEX_MIN_YEAR_N]
+
+    per_stall = defaultdict(list)
+    for o in boards:
+        if o.get("stall_key"):
+            per_stall[o["stall_key"]].append(o)
+    pairs = []
+    for key, obs in per_stall.items():
+        obs.sort(key=lambda o: o["date"])
+        a, b = obs[0], obs[-1]
+        if (datetime.fromisoformat(b["date"]) - datetime.fromisoformat(a["date"])).days >= INDEX_MATCH_DAYS:
+            pairs.append({"stall": b.get("stall") or key, "from_date": a["date"], "from": _entry(a),
+                          "to_date": b["date"], "to": _entry(b)})
+    pairs.sort(key=lambda p: p["from_date"])
+    matched = None
+    if pairs:
+        rises = [(p["to"] - p["from"]) / p["from"] * 100 for p in pairs]
+        matched = {"n": len(pairs), "median_from": _median([p["from"] for p in pairs]),
+                   "median_to": _median([p["to"] for p in pairs]),
+                   "median_change_pct": round(_median(rises)),
+                   "same_or_higher": sum(1 for p in pairs if p["to"] >= p["from"]),
+                   "pairs": pairs}
+
+    buckets = defaultdict(int)
+    for e in entries:
+        buckets[min(int(e), 9)] += 1  # $9 and up share a bucket
+    return {"as_of": max((o["date"] for o in dated), default=None),
+            "now": {"n": n, "median": _median(entries), "q1": q(0.25), "q3": q(0.75),
+                    "min": entries[0], "max": entries[-1],
+                    "histogram": [{"from": k, "n": buckets[k]} for k in sorted(buckets)]},
+            "by_year": by_year, "matched": matched,
+            "sources": {s: sum(1 for o in dated if o["source"] == s)
+                        for s in (SOURCE_PRESS, SOURCE_STOREFRONT, SOURCE_POST, SOURCE_COMMENT)}}
+
+
 def price_summary(found: Optional[Mapping]) -> Optional[dict]:
     """The one-line price for a place's card: {"from", "to", "date", "date_precision", "source"}.
 

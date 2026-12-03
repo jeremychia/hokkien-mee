@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from geocoding import postal_in
 from places import canonical_addresses, coord_key, place_id
 from press import place_canon, press_for_place
-from prices import attach_press_prices, price_summary, prices_for_place
+from prices import attach_press_prices, price_index, price_summary, prices_for_place
 from sentiment import compute_location_sentiment
 from stall_names import consolidate_stalls, load_chains, place_aliases, stall_key
 
@@ -244,6 +244,9 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
         "meta": meta,
         "locations": [_slim_loc(loc) for loc in locations],
     }
+    index = price_index([o for loc in locations for o in (loc.get("prices") or {}).get("current", [])], prices)
+    if index:  # left out when there are no prices, so a site without them is unchanged
+        bootstrap_data["price_index"] = index
 
     # Read template
     with open(TEMPLATE_FILE, "r", encoding="utf-8") as f:

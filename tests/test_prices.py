@@ -422,3 +422,41 @@ class ForAPlace(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _o(source, date, amount, key="a", stall="A"):
+    return {"source": source, "date": date, "stall_key": key, "stall": stall,
+            "prices": [{"label": "plain", "amount": amount, "quote": "x"}]}
+
+
+class PriceIndex(unittest.TestCase):
+    def test_nothing_to_index(self):
+        self.assertIsNone(prices.price_index([], []))
+
+    def test_now_is_median_of_current_entry_prices(self):
+        cur = [_o("storefront", "2026-05-01", a, k) for a, k in [(4, "a"), (5, "b"), (6, "c"), (8, "d")]]
+        now = prices.price_index(cur, cur)["now"]
+        self.assertEqual((now["n"], now["median"], now["min"], now["max"]), (4, 5.5, 4, 8))
+        self.assertEqual({h["from"]: h["n"] for h in now["histogram"]}, {4: 1, 5: 1, 6: 1, 8: 1})
+
+    def test_entry_price_is_the_cheapest_portion(self):
+        o = _o("press", "2026-01-01", 8)
+        o["prices"].append({"label": "big", "amount": 5, "quote": "x"})
+        self.assertEqual(prices.price_index([o], [o])["now"]["median"], 5)
+
+    def test_by_year_skips_thin_years_and_posts(self):
+        obs = [_o("press", "2024-03-01", 5, k) for k in "abc"] + [_o("press", "2023-03-01", 4, "d"),
+               _o("post", "2024-04-01", 99, "e"), _o("post", "2025-04-01", 9, "f"), _o("post", "2025-05-01", 9, "g"),
+               _o("post", "2025-06-01", 9, "h")]
+        years = prices.price_index(obs[:1], obs)["by_year"]
+        self.assertEqual(years, [{"year": "2024", "median": 5, "n": 3}])
+
+    def test_matched_compares_the_same_stall_far_apart(self):
+        obs = [_o("press", "2022-01-01", 4), _o("storefront", "2026-01-01", 6),
+               _o("press", "2025-12-01", 5, "b"), _o("storefront", "2026-01-01", 5, "b")]  # too close
+        m = prices.price_index(obs[:1], obs)["matched"]
+        self.assertEqual((m["n"], m["median_from"], m["median_to"], m["median_change_pct"]), (1, 4, 6, 50))
+
+    def test_posts_do_not_make_a_match(self):
+        obs = [_o("press", "2022-01-01", 4), _o("post", "2026-01-01", 9)]
+        self.assertIsNone(prices.price_index(obs[:1], obs)["matched"])
