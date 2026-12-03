@@ -753,6 +753,26 @@ def prices_for_place(stalls: Iterable[Mapping], post_keys: Iterable[str],
     return {"current": current, "history": mine}
 
 
+def attach_press_prices(entries: Iterable[Mapping], observations: Iterable[Mapping],
+                        canon: Optional[Mapping[str, str]] = None) -> List[dict]:
+    """Press entries (press.press_for_place) with the prices each article quoted.
+
+    An entry gains "prices": [{"label", "amount"}] when the pipeline read prices
+    for that stall in that article, so the map can show "Seen in Eatbook, Oct
+    2026: $6 / $10" beside the article. Entries with no price are returned as is.
+    """
+    canon = canon or {}
+    root = lambda k: canon.get(k, k)
+    quoted = {(o["url"], root(o.get("stall_key"))): o["prices"]
+              for o in observations if o["source"] == SOURCE_PRESS}
+    out = []
+    for e in entries:
+        found = quoted.get((e["url"], root(stall_key(e.get("stall") or ""))))
+        out.append({**e, "prices": [{"label": p["label"], "amount": p["amount"]} for p in found]}
+                   if found else dict(e))
+    return out
+
+
 def price_summary(found: Optional[Mapping]) -> Optional[dict]:
     """The one-line price for a place's card: {"from", "to", "date", "date_precision", "source"}.
 

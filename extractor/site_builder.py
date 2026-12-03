@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from geocoding import postal_in
 from places import canonical_addresses, coord_key, place_id
 from press import place_canon, press_for_place
-from prices import price_summary, prices_for_place
+from prices import attach_press_prices, price_summary, prices_for_place
 from sentiment import compute_location_sentiment
 from stall_names import consolidate_stalls, load_chains, place_aliases, stall_key
 
@@ -176,7 +176,7 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
         loc["stalls"] = consolidate_stalls(
             (stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"], chains)
         canon = place_canon(loc["address"], [stall_key(s["name"]) for s in loc["stalls"]] + list(press))
-        loc["press"] = press_for_place(loc["stalls"], press, canon)
+        loc["press"] = attach_press_prices(press_for_place(loc["stalls"], press, canon), prices, canon)
         found = prices_for_place(loc["stalls"], [p.key for p in loc["_raw_posts"]], prices, multi_outlet,
                                  place_aliases(loc["address"]))
         if found["history"]:  # left out when empty, so places without prices are unchanged

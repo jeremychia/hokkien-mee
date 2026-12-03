@@ -331,6 +331,25 @@ class SameStallOverride(unittest.TestCase):
         self.assertEqual(len(got["current"]), 2)
 
 
+class PressPrices(unittest.TestCase):
+    OBS = [{"source": "press", "url": "u1", "stall_key": "ahhock",
+            "prices": [{"label": "small", "amount": 4.0, "quote": "S$4"}, {"label": None, "amount": 6.0, "quote": "S$6"}]},
+           {"source": "storefront", "url": "u2", "stall_key": "ahhock", "prices": [{"label": None, "amount": 9.0, "quote": ""}]}]
+
+    def test_an_article_shows_the_prices_it_quoted(self):
+        got = prices.attach_press_prices([{"url": "u1", "stall": "Ah Hock Hokkien Mee"}], self.OBS)
+        self.assertEqual([p["amount"] for p in got[0]["prices"]], [4.0, 6.0])
+        self.assertNotIn("quote", got[0]["prices"][0])  # the map needs the amounts, not the evidence
+
+    def test_an_article_that_quoted_nothing_is_unchanged(self):
+        e = {"url": "u3", "stall": "Ah Hock Hokkien Mee"}
+        self.assertEqual(prices.attach_press_prices([e], self.OBS), [e])
+
+    def test_only_press_prices_count_and_the_stall_must_match(self):
+        self.assertNotIn("prices", prices.attach_press_prices([{"url": "u2", "stall": "Ah Hock Hokkien Mee"}], self.OBS)[0])
+        self.assertNotIn("prices", prices.attach_press_prices([{"url": "u1", "stall": "Chuan Hokkien Mee"}], self.OBS)[0])
+
+
 class Audit(unittest.TestCase):
     def setUp(self):
         self.post = make_post("Small $5 plate", post_id="111")
