@@ -1067,3 +1067,8 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .idx-tab:hover { border-color: var(--primary); }
 .idx-tab[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
 .idx-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.idx-pairs li > span:last-child { white-space: nowrap; }
+.idx-up, .idx-down, .idx-flat { display: inline-block; min-width: 56px; margin-left: 4px; text-align: right; font-weight: 700; }
+.idx-up { color: var(--sambal); }
+.idx-down { color: #2e7d32; }
+.idx-flat { color: var(--text-secondary); font-weight: 500; }
