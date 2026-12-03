@@ -435,28 +435,69 @@ class PriceIndex(unittest.TestCase):
 
     def test_now_is_median_of_current_entry_prices(self):
         cur = [_o("storefront", "2026-05-01", a, k) for a, k in [(4, "a"), (5, "b"), (6, "c"), (8, "d")]]
-        now = prices.price_index(cur, cur)["now"]
+        now = prices.price_index(cur, cur)["views"]["entry"]["now"]
         self.assertEqual((now["n"], now["median"], now["min"], now["max"]), (4, 5.5, 4, 8))
         self.assertEqual({h["from"]: h["n"] for h in now["histogram"]}, {4: 1, 5: 1, 6: 1, 8: 1})
 
     def test_entry_price_is_the_cheapest_portion(self):
         o = _o("press", "2026-01-01", 8)
         o["prices"].append({"label": "big", "amount": 5, "quote": "x"})
-        self.assertEqual(prices.price_index([o], [o])["now"]["median"], 5)
+        self.assertEqual(prices.price_index([o], [o])["views"]["entry"]["now"]["median"], 5)
 
     def test_by_year_skips_thin_years_and_posts(self):
         obs = [_o("press", "2024-03-01", 5, k) for k in "abc"] + [_o("press", "2023-03-01", 4, "d"),
                _o("post", "2024-04-01", 99, "e"), _o("post", "2025-04-01", 9, "f"), _o("post", "2025-05-01", 9, "g"),
                _o("post", "2025-06-01", 9, "h")]
-        years = prices.price_index(obs[:1], obs)["by_year"]
+        years = prices.price_index(obs[:1], obs)["views"]["entry"]["by_year"]
         self.assertEqual(years, [{"year": "2024", "median": 5, "n": 3}])
 
     def test_matched_compares_the_same_stall_far_apart(self):
         obs = [_o("press", "2022-01-01", 4), _o("storefront", "2026-01-01", 6),
                _o("press", "2025-12-01", 5, "b"), _o("storefront", "2026-01-01", 5, "b")]  # too close
-        m = prices.price_index(obs[:1], obs)["matched"]
+        m = prices.price_index(obs[:1], obs)["views"]["entry"]["matched"]
         self.assertEqual((m["n"], m["median_from"], m["median_to"], m["median_change_pct"]), (1, 4, 6, 50))
 
     def test_posts_do_not_make_a_match(self):
         obs = [_o("press", "2022-01-01", 4), _o("post", "2026-01-01", 9)]
-        self.assertIsNone(prices.price_index(obs[:1], obs)["matched"])
+        self.assertIsNone(prices.price_index(obs[:1], obs)["views"]["entry"]["matched"])
+
+
+def _sized(source, date, amounts, labels=None, key="a"):
+    labels = labels or [""] * len(amounts)
+    return {"source": source, "date": date, "stall_key": key, "stall": key.upper(),
+            "prices": [{"label": l, "amount": a, "quote": "x"} for l, a in zip(labels, amounts)]}
+
+
+class Portions(unittest.TestCase):
+    def test_labels_name_the_size(self):
+        o = _sized("press", "2026-01-01", [5, 8, 10], ["Small (小)", "M", "大"])
+        self.assertEqual(prices.portions(o), {"S": 5, "M": 8, "L": 10})
+
+    def test_three_bare_prices_are_small_medium_large(self):
+        self.assertEqual(prices.portions(_sized("storefront", "2026-01-01", [5, 8, 10])), {"S": 5, "M": 8, "L": 10})
+
+    def test_two_bare_prices_are_small_and_large(self):
+        self.assertEqual(prices.portions(_sized("storefront", "2026-01-01", [5, 10])), {"S": 5, "L": 10})
+
+    def test_one_price_or_a_long_menu_is_not_guessed(self):
+        self.assertEqual(prices.portions(_sized("press", "2026-01-01", [6])), {})
+        self.assertEqual(prices.portions(_sized("press", "2026-01-01", [5, 6, 7, 8, 9])), {})
+
+    def test_extra_large_and_big_prawn_are_not_sizes(self):
+        self.assertIsNone(prices.size_of("Extra large"))
+        self.assertIsNone(prices.size_of("Big prawn"))
+
+    def test_sizes_are_compared_with_their_own_size(self):
+        cur = [_sized("storefront", "2026-05-01", [5, 8, 10], key=k) for k in "abc"]
+        views = prices.price_index(cur, cur)["views"]
+        self.assertEqual([views[s]["now"]["median"] for s in "SML"], [5, 8, 10])
+
+    def test_then_vs_now_needs_enough_stalls_per_size(self):
+        obs = []
+        for k in "abc":
+            obs += [_sized("press", "2022-01-01", [4, 8], key=k), _sized("storefront", "2026-01-01", [6, 8], key=k)]
+        views = prices.price_index(obs[:1], obs)["views"]
+        self.assertEqual(views["S"]["matched"]["median_change_pct"], 50)
+        self.assertEqual(views["L"]["matched"]["median_change_pct"], 0)
+        obs = obs[:2]  # one stall only
+        self.assertIsNone(prices.price_index(obs[:1], obs)["views"]["S"]["matched"])

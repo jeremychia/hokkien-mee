@@ -775,6 +775,42 @@ def attach_press_prices(entries: Iterable[Mapping], observations: Iterable[Mappi
 
 INDEX_MIN_YEAR_N = 3     # a year with fewer board readings is not shown
 INDEX_MATCH_DAYS = 300   # two readings of one stall must be this far apart to count as "then vs now"
+INDEX_MIN_PAIRS = 3      # a size with fewer matched stalls shows no then-vs-now figure
+SIZES = ("S", "M", "L")
+
+_SIZE_WORDS = ((re.compile(r"x+tra|extra|\bxl\b", re.I), None),  # extra large: not comparable, skipped
+               (re.compile(r"\bsmall|\bs\b|smallest|小", re.I), "S"),
+               (re.compile(r"\bmedium|\bm\b|\bregular|中", re.I), "M"),
+               (re.compile(r"\blarge|\bl\b|\bbig(?!\s*prawn)|\bbigger|大", re.I), "L"))
+
+
+def size_of(label: Optional[str]) -> Optional[str]:
+    """S, M or L when a price's own label names a size, else None."""
+    for pattern, size in _SIZE_WORDS:
+        if pattern.search(label or ""):
+            return size
+    return None
+
+
+def portions(o: Mapping) -> Dict[str, float]:
+    """{"S": amount, "M": amount, "L": amount} for the sizes a reading prices.
+
+    A label that names a size ("Small", "M", 大) is taken as it says. Most boards
+    print bare numbers, so a list with no size labels is read by position: boards
+    list smallest first (57 of 58 labelled lists do), so three prices are S/M/L and
+    two are S and L (of the labelled two-price lists, 12 are small/large and 5
+    small/medium). Longer lists mix in extras and sets and are not guessed at.
+    """
+    items = [(size_of(p["label"]), p["amount"]) for p in o["prices"]]
+    named = {size: amount for size, amount in items if size}
+    if named:
+        return named
+    amounts = [a for _, a in items]
+    if len(amounts) == 3:
+        return dict(zip(SIZES, amounts))
+    if len(amounts) == 2:
+        return {"S": amounts[0], "L": amounts[1]}
+    return {}
 
 
 def _entry(o: Mapping) -> float:
@@ -788,69 +824,84 @@ def _median(values: List[float]) -> float:
     return v[mid] if len(v) % 2 else round((v[mid - 1] + v[mid]) / 2, 2)
 
 
-def price_index(current: Iterable[Mapping], observations: Iterable[Mapping]) -> Optional[dict]:
-    """A price index for a plate of Hokkien mee, from what the pipeline found.
-
-    The unit is the *entry price*: the cheapest regular portion a stall lists.
-    Three views, each saying what it is made of:
-
-    now      median, quartiles and spread of the stalls' current entry prices
-             (`current`: one reading per stall, as prices_for_place picks it).
-    by_year  median entry price of dated press articles and storefront photos
-             per year. Different stalls are read in different years, so this
-             shows what was reported, not one basket repriced; years with fewer
-             than INDEX_MIN_YEAR_N readings are left out.
-    matched  the honest inflation figure: stalls read by press or photo at least
-             INDEX_MATCH_DAYS apart, oldest vs newest, same stall both times.
-
-    Posts and comments are left out of by_year and matched: they give one
-    portion's price, not a price list. Returns None when there is nothing to say.
-    """
-    entries = sorted(_entry(o) for o in current if o.get("prices"))
-    if not entries:
+def _view(price_of, current: List[Mapping], boards: List[Mapping], need_pairs: int = 1) -> Optional[dict]:
+    """now / by_year / matched for one measure. `price_of(reading)` is the amount that
+    measure takes from a reading, or None when the reading does not price it."""
+    amounts = sorted(a for a in (price_of(o) for o in current) if a is not None)
+    if not amounts:
         return None
-    n = len(entries)
-    q = lambda f: entries[min(n - 1, int(f * n))]
-    dated = [o for o in observations if o.get("date") and o.get("prices")]
-    boards = [o for o in dated if o["source"] in (SOURCE_PRESS, SOURCE_STOREFRONT)]
-
+    n = len(amounts)
+    q = lambda f: amounts[min(n - 1, int(f * n))]
+    buckets = defaultdict(int)
+    for a in amounts:
+        buckets[min(int(a), 9)] += 1  # $9 and up share a bucket
     years = defaultdict(list)
-    for o in boards:
-        years[o["date"][:4]].append(_entry(o))
-    by_year = [{"year": y, "median": _median(v), "n": len(v)}
-               for y, v in sorted(years.items()) if len(v) >= INDEX_MIN_YEAR_N]
-
     per_stall = defaultdict(list)
     for o in boards:
+        a = price_of(o)
+        if a is None:
+            continue
+        years[o["date"][:4]].append(a)
         if o.get("stall_key"):
-            per_stall[o["stall_key"]].append(o)
+            per_stall[o["stall_key"]].append((o, a))
+    by_year = [{"year": y, "median": _median(v), "n": len(v)}
+               for y, v in sorted(years.items()) if len(v) >= INDEX_MIN_YEAR_N]
     pairs = []
     for key, obs in per_stall.items():
-        obs.sort(key=lambda o: o["date"])
-        a, b = obs[0], obs[-1]
+        obs.sort(key=lambda t: t[0]["date"])
+        (a, fa), (b, fb) = obs[0], obs[-1]
         if (datetime.fromisoformat(b["date"]) - datetime.fromisoformat(a["date"])).days >= INDEX_MATCH_DAYS:
-            pairs.append({"stall": b.get("stall") or key, "from_date": a["date"], "from": _entry(a),
-                          "to_date": b["date"], "to": _entry(b)})
+            pairs.append({"stall": b.get("stall") or key, "from_date": a["date"], "from": fa,
+                          "to_date": b["date"], "to": fb})
     pairs.sort(key=lambda p: p["from_date"])
     matched = None
-    if pairs:
+    if len(pairs) >= need_pairs:
         rises = [(p["to"] - p["from"]) / p["from"] * 100 for p in pairs]
         matched = {"n": len(pairs), "median_from": _median([p["from"] for p in pairs]),
                    "median_to": _median([p["to"] for p in pairs]),
                    "median_change_pct": round(_median(rises)),
                    "same_or_higher": sum(1 for p in pairs if p["to"] >= p["from"]),
                    "pairs": pairs}
-
-    buckets = defaultdict(int)
-    for e in entries:
-        buckets[min(int(e), 9)] += 1  # $9 and up share a bucket
-    return {"as_of": max((o["date"] for o in dated), default=None),
-            "now": {"n": n, "median": _median(entries), "q1": q(0.25), "q3": q(0.75),
-                    "min": entries[0], "max": entries[-1],
+    return {"now": {"n": n, "median": _median(amounts), "q1": q(0.25), "q3": q(0.75),
+                    "min": amounts[0], "max": amounts[-1],
                     "histogram": [{"from": k, "n": buckets[k]} for k in sorted(buckets)]},
-            "by_year": by_year, "matched": matched,
-            "sources": {s: sum(1 for o in dated if o["source"] == s)
-                        for s in (SOURCE_PRESS, SOURCE_STOREFRONT, SOURCE_POST, SOURCE_COMMENT)}}
+            "by_year": by_year, "matched": matched}
+
+
+def price_index(current: Iterable[Mapping], observations: Iterable[Mapping]) -> Optional[dict]:
+    """A price index for a plate of Hokkien mee, from what the pipeline found.
+
+    `views` holds the same three measures for the *entry price* (the cheapest
+    regular portion a stall lists) and for each size, S, M and L, so a small plate
+    is compared with small plates and not with a large one:
+
+    now      median, quartiles and spread of the stalls' current prices
+             (`current`: one reading per stall, as prices_for_place picks it).
+    by_year  median of dated press articles and storefront photos per year.
+             Different stalls are read in different years, so this shows what was
+             reported, not one basket repriced; years with fewer than
+             INDEX_MIN_YEAR_N readings are left out.
+    matched  the like-for-like figure: stalls read by press or photo at least
+             INDEX_MATCH_DAYS apart, oldest vs newest, the same size both times.
+
+    Sizes come from `portions` (labels, else position). Posts and comments are
+    left out of by_year and matched: they give one portion's price, not a list.
+    Returns None when there is nothing to say.
+    """
+    current = [o for o in current if o.get("prices")]
+    dated = [o for o in observations if o.get("date") and o.get("prices")]
+    boards = [o for o in dated if o["source"] in (SOURCE_PRESS, SOURCE_STOREFRONT)]
+    entry = _view(_entry, current, boards)
+    if not entry:
+        return None
+    views = {"entry": entry}
+    for size in SIZES:
+        v = _view(lambda o, size=size: portions(o).get(size), current, boards, INDEX_MIN_PAIRS)
+        if v:
+            views[size] = v
+    return {"as_of": max((o["date"] for o in dated), default=None), "views": views,
+            "sources": {src: sum(1 for o in dated if o["source"] == src)
+                        for src in (SOURCE_PRESS, SOURCE_STOREFRONT, SOURCE_POST, SOURCE_COMMENT)}}
 
 
 def price_summary(found: Optional[Mapping]) -> Optional[dict]:
