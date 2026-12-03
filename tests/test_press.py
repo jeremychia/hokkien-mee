@@ -186,6 +186,28 @@ class Displayed(unittest.TestCase):
         self.assertEqual(list(press.stalls_from_names(names, only=keys)), ["ahhuat"])
 
 
+class FoldedNames(unittest.TestCase):
+    """A stall shown under one spelling still collects press filed under another."""
+
+    def test_a_stall_is_matched_under_every_spelling_its_posts_use(self):
+        from mentions import Mention
+        names = {"1": [{"name": "Sing Hi Noodles"}], "2": [{"name": "SING HI FRY"}]}
+        ms = [Mention(k, "resolved", ("x",), "x", "322 HOUGANG AVENUE 5 SINGAPORE 530322", 1.0, 103.0, "pid")
+              for k in names]
+        self.assertEqual(press.displayed_stall_keys(names, ms), {"singhi", "singhifry"})
+
+    def test_press_filed_under_the_other_spelling_shows_at_the_place(self):
+        e = {"url": "u1", "date": "2026-01-01", "title": "Sing Hi Fry: is it worth the hype?"}
+        canon = press.place_canon("322 HOUGANG AVENUE 5", ["singhi", "singhifry"])
+        got = press.press_for_place([{"name": "Sing Hi Noodles"}], {"singhifry": [e]}, canon)
+        self.assertEqual([x["url"] for x in got], ["u1"])
+        self.assertEqual(got[0]["stall"], "Sing Hi Noodles")
+
+    def test_without_the_fold_it_would_be_lost(self):
+        e = {"url": "u1", "date": "2026-01-01", "title": "t"}
+        self.assertEqual(press.press_for_place([{"name": "Sing Hi Noodles"}], {"singhifry": [e]}), [])
+
+
 class ForPlace(unittest.TestCase):
     def test_merges_stalls_dedupes_and_names_the_stall(self):
         e1 = {"url": "u1", "date": "2025-01-01", "title": "t"}

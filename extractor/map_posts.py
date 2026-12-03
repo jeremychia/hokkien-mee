@@ -39,6 +39,7 @@ from dataclasses import replace
 from mentions import RESOLVED, build_mention, with_canonical_places, write_mentions
 from posts import load_posts
 from press import load_press
+from prices import load_prices
 from site_builder import build_site
 from stall_names import load_chains, load_stall_names, sign_names_by_post
 
@@ -148,7 +149,7 @@ def main():
 
     # Build and save site
     print("\nBuilding map...")
-    html, full_data = build_site(geocoded, len(posts), stall_names, postals, load_press())
+    html, full_data = build_site(geocoded, len(posts), stall_names, postals, load_press(), load_prices())
 
     os.makedirs(os.path.dirname(OUTPUT_MAP), exist_ok=True)
     with open(OUTPUT_MAP, "w", encoding="utf-8") as f:

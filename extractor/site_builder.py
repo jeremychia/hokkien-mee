@@ -7,13 +7,15 @@ JSON inlined in the HTML plus the full data.json, using map_template.html.
 import json
 import os
 import re
+from collections import defaultdict
 from datetime import datetime, timezone
 
 from geocoding import postal_in
 from places import canonical_addresses, coord_key, place_id
-from press import press_for_place
+from press import place_canon, press_for_place
+from prices import price_summary, prices_for_place
 from sentiment import compute_location_sentiment
-from stall_names import consolidate_stalls, load_chains
+from stall_names import consolidate_stalls, load_chains, place_aliases, stall_key
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
 
@@ -88,7 +90,7 @@ def _clean_post_text(text):
 # ---------------------------------------------------------------------------
 # Map generation
 # ---------------------------------------------------------------------------
-def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, press=None):
+def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, press=None, prices=None):
     """Generate an interactive HTML map from the template and geocoded data.
 
     `geocoded_posts` items hold a typed `Post` under "post". `stall_names`
@@ -96,11 +98,13 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
     shows the stalls its posts name most. `postals` maps coord_key -> postal
     code for places whose address has none (geocoding.postal_for). `press` maps
     stall key -> food-site articles (press.load_press); each place lists the
-    articles about the stalls it shows.
+    articles about the stalls it shows. `prices` is prices.load_prices(): dated
+    price observations; a place that has any gets {"current", "history"}.
     """
     stall_names = stall_names or {}
     postals = postals or {}
     press = press or {}
+    prices = prices or []
     # Group posts by location
     canonical = canonical_addresses(
         (i["lat"], i["lng"], i["address"]) for i in geocoded_posts
@@ -149,6 +153,17 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
 
     chains = load_chains()
 
+    # Stalls that trade at more than one place price each outlet on its own.
+    stalls_by_place = {
+        key: consolidate_stalls((stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"], chains)
+        for key, loc in location_groups.items()}
+    places_of = defaultdict(set)
+    for key, stalls in stalls_by_place.items():
+        for s in stalls:
+            places_of[stall_key(s["name"])].add(key)
+    multi_outlet = {k for k, places in places_of.items() if len(places) > 1} \
+        | {stall_key(c) for c in chains}
+
     # Compute sentiment for each location
     for loc in location_groups.values():
         sentiment = compute_location_sentiment(loc["_raw_posts"])
@@ -160,7 +175,12 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
         }
         loc["stalls"] = consolidate_stalls(
             (stall_names.get(p.key, ()) for p in loc["_raw_posts"]), loc["address"], chains)
-        loc["press"] = press_for_place(loc["stalls"], press)
+        canon = place_canon(loc["address"], [stall_key(s["name"]) for s in loc["stalls"]] + list(press))
+        loc["press"] = press_for_place(loc["stalls"], press, canon)
+        found = prices_for_place(loc["stalls"], [p.key for p in loc["_raw_posts"]], prices, multi_outlet,
+                                 place_aliases(loc["address"]))
+        if found["history"]:  # left out when empty, so places without prices are unchanged
+            loc["prices"] = found
         del loc["_raw_posts"]  # don't include raw posts in output
 
     # Assign a stable ID to each location (short hash of address)
@@ -212,6 +232,7 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
             "address": loc["address"],
             "sentiment": loc.get("sentiment"),
             "stalls": loc.get("stalls", []),
+            "price": price_summary(loc.get("prices")),
             "postal": loc.get("postal"),
             "post_count": len(posts),
             "reactions": reactions,

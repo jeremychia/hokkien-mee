@@ -44,7 +44,9 @@ from stall_names import (
     _CJK_RE,
     _looks_like_address,
     consolidate_stalls,
+    fold_prefix_keys,
     load_chains,
+    place_aliases,
     is_generic,
     load_stall_names,
     stall_key,
@@ -298,7 +300,13 @@ def displayed_stall_keys(names_by_post: Mapping[str, List[dict]], mentions) -> s
     chains = load_chains()
     keys = set()
     for pid, per_post in by_place.items():
-        keys |= {stall_key(s["name"]) for s in consolidate_stalls(per_post, address[pid], chains)}
+        shown = {stall_key(s["name"]) for s in consolidate_stalls(per_post, address[pid], chains)}
+        # A stall the map shows under one name may be written another way in the posts
+        # ("Sing Hi Noodles" / "Sing Hi Fry"); articles can use either, so it is matched under all.
+        raw = {stall_key(n["name"]) for post in per_post for n in post} - {None}
+        canon = place_canon(address[pid], raw | shown)
+        roots = {canon.get(k, k) for k in shown}
+        keys |= shown | {k for k in raw if canon.get(k, k) in roots}
     return keys
 
 
@@ -541,17 +549,32 @@ def load_press(path: str = PRESS_FILE) -> Dict[str, List[dict]]:
         return json.load(f)
 
 
-def press_for_place(stalls: Iterable[Mapping], press: Mapping[str, List[dict]]) -> List[dict]:
+def place_canon(address: str, keys: Iterable[str]) -> Dict[str, str]:
+    """Stall key -> the key it counts as at this place: spelling variants fold
+    together (fold_prefix_keys) and the "same_stall" overrides for the address apply."""
+    aliases = place_aliases(address)
+    return {k: aliases.get(v, v) for k, v in fold_prefix_keys(keys).items()}
+
+
+def press_for_place(stalls: Iterable[Mapping], press: Mapping[str, List[dict]],
+                    canon: Optional[Mapping[str, str]] = None) -> List[dict]:
     """Coverage for the stalls shown at one place, one entry per article.
 
-    Each entry names the stall it is about. Newest first.
+    Each entry names the stall it is about. Newest first. `canon` (place_canon)
+    lets a stall shown under one spelling collect articles filed under another.
     """
+    canon = canon or {}
     seen, out = set(), []
     for s in stalls:
-        for e in press.get(stall_key(s["name"]) or "", ()):
-            if e["url"] not in seen:
-                seen.add(e["url"])
-                out.append({**e, "stall": s["name"]})
+        key = stall_key(s["name"]) or ""
+        root = canon.get(key, key)
+        for pkey, entries in press.items():
+            if canon.get(pkey, pkey) != root:
+                continue
+            for e in entries:
+                if e["url"] not in seen:
+                    seen.add(e["url"])
+                    out.append({**e, "stall": s["name"]})
     return sorted(out, key=lambda e: e["date"], reverse=True)
 
 
