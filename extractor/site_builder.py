@@ -233,6 +233,7 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
             "sentiment": loc.get("sentiment"),
             "stalls": loc.get("stalls", []),
             "price": price_summary(loc.get("prices")),
+            "press_count": len(loc.get("press") or []),  # for the card's press badge
             "postal": loc.get("postal"),
             "post_count": len(posts),
             "reactions": reactions,
