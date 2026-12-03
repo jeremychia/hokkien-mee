@@ -15,7 +15,7 @@ from places import canonical_addresses, coord_key, place_id
 from press import place_canon, press_for_place
 from prices import attach_press_prices, price_index, price_summary, prices_for_place
 from sentiment import compute_location_sentiment
-from stall_names import consolidate_stalls, load_chains, place_aliases, stall_key
+from stall_names import consolidate_stalls, foreign_sign_images, load_chains, place_aliases, stall_key
 
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
 
@@ -161,6 +161,16 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
     for key, stalls in stalls_by_place.items():
         for s in stalls:
             places_of[stall_key(s["name"])].add(key)
+    # A photo of another stall's sign, caught in a post that compares two stalls, is not this place's.
+    for key, loc in location_groups.items():
+        here = {stall_key(s["name"]) for s in stalls_by_place[key]}
+        elsewhere = {k for k, places in places_of.items() if places - {key}}
+        if not here:
+            continue
+        for post, raw in zip(loc["posts"], loc["_raw_posts"]):
+            gone = foreign_sign_images(stall_names.get(raw.key, ()), here, elsewhere)
+            if gone:
+                post["images"] = [im for im in post["images"] if im["local"][7:-4] not in gone]
     multi_outlet = {k for k, places in places_of.items() if len(places) > 1} \
         | {stall_key(c) for c in chains}
 

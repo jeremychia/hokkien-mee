@@ -448,6 +448,27 @@ def load_same_stall() -> List[dict]:
         return json.load(f).get("same_stall", [])
 
 
+def foreign_sign_images(names: Iterable[Mapping], here: Iterable[str], elsewhere: Iterable[str]) -> set:
+    """Image ids in one post whose signboard names a stall that trades elsewhere.
+
+    A post comparing two stalls ("lunch at Ah Ong vs Come Daily") is pinned to one
+    address, so the other stall's photo would sit in this place's gallery. `here`
+    is the stall keys shown at this place and `elsewhere` those shown at other
+    places. A photo goes only when its sign is a confident read of a stall that is
+    established elsewhere and is not this place's stall under another spelling
+    (a key that starts the other's is the same name, shorter or longer).
+    """
+    here = {k for k in here if k}
+    elsewhere = set(elsewhere)
+    gone = set()
+    for n in names:
+        key = stall_key(n["name"]) if n.get("source") == SOURCE_SIGN and n.get("image_id") else None
+        if (key and n.get("confidence") == "high" and key in elsewhere and key not in here
+                and not any(key.startswith(h) or h.startswith(key) for h in here)):
+            gone.add(n["image_id"])
+    return gone
+
+
 def place_aliases(address: str, same_stall: Optional[Iterable[Mapping]] = None) -> Dict[str, str]:
     """stall_key -> the key to show it under, for the stalls named twice at this place."""
     out = {}

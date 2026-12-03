@@ -399,5 +399,28 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(extract_candidates(post), extract_candidates(post, ()))
 
 
+class ForeignSignImages(unittest.TestCase):
+    """A post comparing two stalls puts the other stall's photo in this place's gallery."""
+
+    def sign(self, name, image_id, confidence="high"):
+        return {"name": name, "source": "sign", "image_id": image_id, "confidence": confidence}
+
+    def test_other_stalls_sign_is_dropped(self):
+        names = [self.sign("AH ONG", "p_1"), self.sign("COME DAILY", "p_3")]
+        self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily", "ahong"}), {"p_3"})
+
+    def test_same_stall_under_another_spelling_stays(self):
+        names = [self.sign("FUNG YI DELIGHTS", "p_2")]
+        self.assertEqual(stall_names.foreign_sign_images(names, {"fungyi"}, {"fungyidelights"}), set())
+
+    def test_unknown_or_unsure_signs_stay(self):
+        names = [self.sign("MUSHROOM", "p_1"), self.sign("COME DAILY", "p_2", "medium")]
+        self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily"}), set())
+
+    def test_text_mentions_are_not_photos(self):
+        names = [{"name": "Come Daily", "source": "text"}]
+        self.assertEqual(stall_names.foreign_sign_images(names, {"ahong"}, {"comedaily"}), set())
+
+
 if __name__ == "__main__":
     unittest.main()
