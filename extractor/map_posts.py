@@ -33,7 +33,7 @@ from geocoding import (
     save_postal_cache,
 )
 from locations import extract_candidates, split_tiers
-from places import coord_key, load_same_place, same_place_moves
+from places import apply_post_overrides, coord_key, load_post_overrides, load_same_place, same_place_moves
 from dataclasses import replace
 
 from mentions import RESOLVED, build_mention, with_canonical_places, write_mentions
@@ -110,6 +110,15 @@ def main():
             print(f"  ✓ [{i+1}/{len(posts)}] {post_id}: {query} → {address}")
         else:
             print(f"  ✗ [{i+1}/{len(posts)}] {post_id}: no match for {candidates[:2]}")
+
+    # Single posts pinned to the wrong place, or not about a stall (see "post_places" and
+    # "excluded_posts" in location_overrides.json)
+    post_places, excluded = load_post_overrides()
+    geocoded, mentions, problems = apply_post_overrides(geocoded, mentions, posts, post_places, excluded)
+    for problem in problems:
+        print(f"  ! {problem} (stale or mistyped override?)")
+    if post_places or excluded:
+        print(f"  Post overrides: {len(post_places)} pinned, {len(excluded)} excluded")
 
     # One real place pinned more than once (see "same_place" in location_overrides.json)
     moves, missing = same_place_moves(

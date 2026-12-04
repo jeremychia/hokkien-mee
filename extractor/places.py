@@ -42,6 +42,84 @@ def load_same_place() -> list:
         return json.load(f).get("same_place", [])
 
 
+def load_post_overrides() -> tuple:
+    """Per-post fixes from location_overrides.json: (post_places, excluded_posts).
+
+    post_places: [{"post", "address", "names"?, "note"}] pins one post to the place
+    whose address contains `address`; `names`, when given, replaces the stall names
+    read from that post (see stall_names.load_stall_names).
+    excluded_posts: [{"post", "note"}] keeps a post off the map.
+    """
+    path = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return data.get("post_places", []), data.get("excluded_posts", [])
+
+
+def apply_post_overrides(geocoded, mentions, posts, post_places, excluded):
+    """Pin or drop individual posts: (geocoded, mentions, problems).
+
+    A comparison post ("on par with Hokkien Mee Club at Newton") or a post about
+    the map itself can geocode to a place it is not about, and no spelling fix
+    reaches it. `geocoded` is the list of {"post", "lat", "lng", "query",
+    "address"}; `mentions` are the per-post decisions; `posts` are all the Posts.
+
+    An excluded post leaves the map and its mention becomes EXCLUDED. A pinned
+    post moves to the place that another geocoded post resolved to and whose
+    address contains the override's `address` (case-insensitive); that place must be
+    unambiguous. A post that geocoded nowhere is pinned too. `problems` lists the
+    overrides that matched nothing, so a stale or mistyped one is reported.
+    """
+    from dataclasses import replace
+    from mentions import EXCLUDED, RESOLVED
+
+    problems = []
+    by_key = {p.key: p for p in posts}
+    drop = {e["post"] for e in excluded}
+    for key in drop - set(by_key):
+        problems.append(f"excluded_posts: no post {key!r}")
+    pins = {e["post"]: e for e in post_places}
+    for key in set(pins) - set(by_key):
+        problems.append(f"post_places: no post {key!r}")
+
+    def place_for(piece):
+        found = {(g["lat"], g["lng"], g["address"]) for g in geocoded
+                 if g["post"].key not in pins and g["post"].key not in drop
+                 and piece.lower() in g["address"].lower()}
+        places = {coord_key(lat, lng): (lat, lng, address) for lat, lng, address in found}
+        if len(places) != 1:
+            problems.append(f"post_places: {piece!r} matches {len(places)} places, expected 1")
+            return None
+        return next(iter(places.values()))
+
+    targets = {key: place_for(e["address"]) for key, e in pins.items() if key in by_key}
+    out = []
+    for g in geocoded:
+        key = g["post"].key
+        if key in drop:
+            continue
+        target = targets.get(key)
+        out.append({**g, "lat": target[0], "lng": target[1], "address": target[2], "query": "override"}
+                   if target else g)
+    placed = {g["post"].key for g in geocoded}
+    for key, target in targets.items():
+        if target and key not in placed:
+            out.append({"post": by_key[key], "lat": target[0], "lng": target[1],
+                        "query": "override", "address": target[2]})
+
+    new_mentions = []
+    for m in mentions:
+        target = targets.get(m.post_key)
+        if m.post_key in drop:
+            m = replace(m, status=EXCLUDED, matched_query=None, address=None, lat=None, lng=None,
+                        place_id=None, source=None)
+        elif target:
+            m = replace(m, status=RESOLVED, matched_query="override", address=target[2], lat=target[0],
+                        lng=target[1], place_id=place_id(target[2]), source="override")
+        new_mentions.append(m)
+    return out, new_mentions, problems
+
+
 def same_place_moves(points, groups):
     """Which pins fold into which: (moves, missing).
 

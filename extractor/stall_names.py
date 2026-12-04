@@ -449,7 +449,16 @@ def load_stall_names(path: str = NAMES_FILE) -> Dict[str, List[dict]]:
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as f:
-        return {r["post_key"]: r["names"] for r in json.load(f)}
+        names = {r["post_key"]: r["names"] for r in json.load(f)}
+    # A post pinned by hand ("post_places") may also say what it names: [] for a post about a
+    # place with no stall of its own. Done here so the map, press and prices all agree.
+    if path == NAMES_FILE:  # not for a file passed in by a test or a one-off run
+        overrides = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+        with open(overrides, encoding="utf-8") as f:
+            for pin in json.load(f).get("post_places", []):
+                if "names" in pin:
+                    names[pin["post"]] = [{"name": n, "source": "override"} for n in pin["names"]]
+    return names
 
 
 def load_same_stall() -> List[dict]:

@@ -15,6 +15,7 @@ from places import canonical_addresses, coord_key, place_id
 RESOLVED = "resolved"  # a candidate geocoded to a food venue
 UNRESOLVED = "unresolved"  # candidates existed but none geocoded
 NO_CANDIDATES = "no_candidates"  # nothing in the post looked like a place
+EXCLUDED = "excluded"  # left off the map by "excluded_posts" in location_overrides.json
 
 
 @dataclass(frozen=True)
@@ -28,8 +29,9 @@ class Mention:
     lng: Optional[float] = None
     place_id: Optional[str] = None
     # Where in the post `matched_query` came from: "text", "checkin",
-    # "comment" or "guess" (see locations.SOURCE_*). None when unresolved, or
-    # for rows written before provenance was recorded.
+    # "comment" or "guess" (see locations.SOURCE_*), or "override" when
+    # "post_places" chose the place. None when unresolved, or for rows
+    # written before provenance was recorded.
     source: Optional[str] = None
 
 

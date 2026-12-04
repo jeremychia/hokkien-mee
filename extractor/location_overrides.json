@@ -262,5 +262,19 @@
           "address": "30 SENG POH ROAD",
           "names": ["Hong Heng Hokkien Mee", "Hong Heng Fried Sotong Prawn Mee"]
       }
+  ],
+  "post_places": [
+      {
+          "post": "29142287398773067",
+          "address": "660A EDGEDALE PLAINS",
+          "names": [],
+          "note": "A review of 660A (Punggol) that compares it with Herng and Hokkien Mee Club at Newton. It geocoded to Newton, so its $6/$8/$10 board and $6 price landed on Hokkien Mee Club. The post names no stall of its own, so its stall names are cleared too."
+      }
+  ],
+  "excluded_posts": [
+      {
+          "post": "29138647319137075",
+          "note": "The announcement of this map. It geocoded to 123 Bedok North St 2 only because a comment mentioned a stall relocating there; it reviews no stall."
+      }
   ]
 }

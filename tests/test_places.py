@@ -79,3 +79,81 @@ class CanonicalAddresses(unittest.TestCase):
 
         out = canonical_addresses([(1.0, 103.0, "X"), (1.1, 103.0, "Y")])
         self.assertEqual(sorted(out.values()), ["X", "Y"])
+
+
+class PostOverrides(unittest.TestCase):
+    """One post can be pinned to a place, or kept off the map."""
+
+    NEWTON = (1.3100, 103.8400, "500 CLEMENCEAU AVENUE NORTH NEWTON FOOD CENTRE SINGAPORE 229495")
+    EDGEDALE = (1.4000, 103.9000, "660A EDGEDALE PLAINS WATERWAY SUNDEW SINGAPORE 821660")
+
+    def setUp(self):
+        from tests.helpers import make_post
+        self.review = make_post("a review of 660A", post_id="1")
+        self.other = make_post("Hokkien Mee Club at Newton", post_id="2")
+        self.edgedale = make_post("Block 660A Edgedale Plains", post_id="3")
+        self.announce = make_post("a map of hokkien mee", post_id="4")
+        self.posts = [self.review, self.other, self.edgedale, self.announce]
+
+    def geocoded(self, *pairs):
+        return [{"post": p, "lat": at[0], "lng": at[1], "query": "q", "address": at[2]} for p, at in pairs]
+
+    def mentions(self, *pairs):
+        from mentions import build_mention
+        return [build_mention(p.key, ["x"], (at[0], at[1], "q", at[2])) for p, at in pairs]
+
+    def run_overrides(self, pins, drop, pairs=None):
+        from places import apply_post_overrides
+        pairs = pairs or [(self.review, self.NEWTON), (self.other, self.NEWTON), (self.edgedale, self.EDGEDALE),
+                          (self.announce, self.NEWTON)]
+        return apply_post_overrides(self.geocoded(*pairs), self.mentions(*pairs), self.posts, pins, drop)
+
+    def test_a_pinned_post_moves_to_the_named_place(self):
+        geo, ments, problems = self.run_overrides([{"post": "1", "address": "660A Edgedale"}], [])
+        self.assertEqual(problems, [])
+        moved = [g for g in geo if g["post"].key == "1"][0]
+        self.assertEqual((moved["lat"], moved["lng"], moved["address"]), self.EDGEDALE)
+        self.assertEqual([g["address"] for g in geo if g["post"].key == "2"], [self.NEWTON[2]])
+        m = [m for m in ments if m.post_key == "1"][0]
+        self.assertEqual((m.status, m.address, m.source), ("resolved", self.EDGEDALE[2], "override"))
+
+    def test_an_excluded_post_leaves_the_map_and_is_recorded_as_excluded(self):
+        geo, ments, problems = self.run_overrides([], [{"post": "4"}])
+        self.assertEqual(problems, [])
+        self.assertEqual(sorted(g["post"].key for g in geo), ["1", "2", "3"])
+        m = [m for m in ments if m.post_key == "4"][0]
+        self.assertEqual((m.status, m.address, m.place_id), ("excluded", None, None))
+
+    def test_a_post_that_geocoded_nowhere_can_still_be_pinned(self):
+        pairs = [(self.other, self.NEWTON), (self.edgedale, self.EDGEDALE)]
+        geo, ments, problems = self.run_overrides([{"post": "1", "address": "660A Edgedale"}], [], pairs)
+        self.assertEqual(problems, [])
+        self.assertEqual(sorted(g["post"].key for g in geo), ["1", "2", "3"])
+
+    def test_an_address_that_matches_no_place_is_reported(self):
+        geo, ments, problems = self.run_overrides([{"post": "1", "address": "999 NOWHERE"}], [])
+        self.assertEqual(len(problems), 1)
+        self.assertEqual([g["address"] for g in geo if g["post"].key == "1"], [self.NEWTON[2]])  # unchanged
+
+    def test_an_address_that_matches_two_places_is_reported(self):
+        geo, ments, problems = self.run_overrides([{"post": "1", "address": "SINGAPORE"}], [])
+        self.assertEqual(len(problems), 1)
+
+    def test_an_override_for_a_missing_post_is_reported(self):
+        geo, ments, problems = self.run_overrides([], [{"post": "nope"}])
+        self.assertEqual(problems, ["excluded_posts: no post 'nope'"])
+
+    def test_a_pinned_post_does_not_count_as_the_place_it_is_pinned_to(self):
+        pairs = [(self.review, self.EDGEDALE), (self.other, self.NEWTON)]
+        geo, ments, problems = self.run_overrides([{"post": "1", "address": "660A Edgedale"}], [], pairs)
+        self.assertEqual(len(problems), 1)  # nothing else resolved there, so there is no place to pin to
+
+
+class PostNamesOverride(unittest.TestCase):
+    def test_the_shipped_overrides_name_real_posts_and_are_well_formed(self):
+        from places import load_post_overrides
+        pins, drop = load_post_overrides()
+        for e in pins + drop:
+            self.assertTrue(e["post"].isdigit() and e.get("note"), e)
+        for e in pins:
+            self.assertTrue(e["address"])
