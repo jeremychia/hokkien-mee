@@ -725,6 +725,14 @@ function pressHtml(loc) {
   </section>`;
 }
 
+// A closed / moved / moving warning from a user report (see "notices" in location_overrides.json)
+const NOTICE_LABEL = { closed: 'Closed', moved: 'Moved', moving: 'Moving soon' };
+function noticeHtml(loc, cls) {
+  const n = loc.notice;
+  if (!n) return '';
+  return `<p class="${cls} notice-${escapeHtml(n.status)}" role="note"><strong>${escapeHtml(NOTICE_LABEL[n.status] || 'Notice')}:</strong> ${escapeHtml(n.text)}</p>`;
+}
+
 function buildPopupHtml(loc) {
   if (!loc.posts && fullDataFailed) {
     return `<div class="tp tp-error" role="alert">Couldn't load this stall's photos and posts. Check your connection and reload the page.</div>`;
@@ -878,6 +886,7 @@ function buildPopupHtml(loc) {
         `<span class="tp-stall">${escapeHtml(s.name)}${s.count > 1 ? ` <span class="tp-stall-count">×${s.count}</span>` : ''}</span>`).join('')}</p>` : ''}
       <p class="tp-meta">${count} post${count !== 1 ? 's' : ''}</p>
     </header>
+    ${noticeHtml(loc, 'tp-notice')}
     ${pricesHtml(loc)}
     <a class="tp-cta" href="${gmapsUrl}" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1123,6 +1132,7 @@ MAP_DATA.locations.forEach((loc, i) => {
       ${thumbHtml}
       <span class="loc-card-body">
         <span class="loc-name">${escapeHtml(displayName(loc))}</span>
+        ${noticeHtml(loc, 'loc-notice')}
         ${cardPriceHtml(loc)}
         ${addressLine(loc) ? cardAddressHtml(loc) : ''}
         <span class="loc-meta"></span>

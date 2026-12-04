@@ -1072,3 +1072,17 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .idx-up { color: var(--sambal); }
 .idx-down { color: #2e7d32; }
 .idx-flat { color: var(--text-secondary); font-weight: 500; }
+
+/* Closed / moved / moving warning from a user report */
+.loc-notice, .tp-notice {
+  margin: 4px 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+  background: var(--primary-light);
+  color: var(--text);
+  font: 500 12px/1.35 var(--font);
+  white-space: normal;
+}
+.notice-closed { border-left-color: #A32020; background: #FBE4E1; }
+.tp-notice { margin: 8px 14px; }

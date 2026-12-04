@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 from geocoding import postal_in
-from places import canonical_addresses, coord_key, place_id
+from places import canonical_addresses, coord_key, load_notices, place_id
 from press import place_canon, press_for_place
 from prices import attach_press_prices, price_index, price_summary, prices_for_place
 from sentiment import compute_location_sentiment
@@ -199,6 +199,14 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
         # Shown separately from the address so the ID above is unaffected.
         loc["postal"] = postal_in(loc["address"]) or postals.get(key)
 
+    # Warnings from user reports (closed / moved / moving), shown on the card and popup
+    for n in load_notices():
+        hits = [l for l in location_groups.values() if n["address"].lower() in l["address"].lower()]
+        if len(hits) != 1:
+            print(f"  ! notices: {n['address']!r} matches {len(hits)} places, expected 1 (stale or mistyped?)")
+            continue
+        hits[0]["notice"] = {k: n[k] for k in ("status", "text") if k in n}
+
     # Sort locations: most posts first, then alphabetically
     locations = sorted(
         location_groups.values(),
@@ -245,6 +253,7 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
             "price": price_summary(loc.get("prices")),
             "press_count": len(loc.get("press") or []),  # for the card's press badge
             "postal": loc.get("postal"),
+            "notice": loc.get("notice"),
             "post_count": len(posts),
             "reactions": reactions,
             "thumb": first_img,

@@ -269,6 +269,26 @@
           "address": "660A EDGEDALE PLAINS",
           "names": [],
           "note": "A review of 660A (Punggol) that compares it with Herng and Hokkien Mee Club at Newton. It geocoded to Newton, so its $6/$8/$10 board and $6 price landed on Hokkien Mee Club. The post names no stall of its own, so its stall names are cleared too."
+      },
+      {
+          "post": "25795334676801706",
+          "query": "680302",
+          "note": "Reported 4 Dec 2026: Seng Huat is at 302 Choa Chu Kang Ave 4 (680302), not 307 (680307, which the post's postal code gave)."
+      },
+      {
+          "post": "26598119186523247",
+          "query": "680302",
+          "note": "Same stall as above (302 Choa Chu Kang Ave 4)."
+      },
+      {
+          "post": "28028681626800322",
+          "query": "68 Orchard Road Plaza Singapura 238839",
+          "note": "Sing Hi Noodles after it closed at 322 Hougang Ave 5: Kopitiam, Plaza Singapura Level 6."
+      },
+      {
+          "post": "28239365395731943",
+          "query": "68 Orchard Road Plaza Singapura 238839",
+          "note": "Sing Hi Noodles after it closed at 322 Hougang Ave 5: Kopitiam, Plaza Singapura Level 6."
       }
   ],
   "excluded_posts": [
@@ -276,5 +296,15 @@
           "post": "29138647319137075",
           "note": "The announcement of this map. It geocoded to 123 Bedok North St 2 only because a comment mentioned a stall relocating there; it reviews no stall."
       }
+  ],
+  "notices": [
+      {"address": "322 HOUGANG AVENUE 5", "status": "moved",
+       "text": "Sing Hi Noodles has closed here and moved to the Kopitiam food court at Plaza Singapura (Level 6). Reported 4 Dec 2026."},
+      {"address": "780 WOODLANDS CRESCENT", "status": "closed",
+       "text": "Reported closed, no longer available here. New location unknown. Reported 4 Dec 2026."},
+      {"address": "110 PASIR RIS CENTRAL", "status": "closed",
+       "text": "Wang Xiang has moved out of Pasir Ris Hawker Centre. New location unknown. Reported 4 Dec 2026."},
+      {"address": "136 BEDOK NORTH AVENUE 3", "status": "moving",
+       "text": "New Generation is relocating to Blk 123 Bedok North St 2 from 6 Dec 2026. Reported 4 Dec 2026."}
   ]
 }

@@ -150,10 +150,23 @@ class PostOverrides(unittest.TestCase):
 
 
 class PostNamesOverride(unittest.TestCase):
+    def test_a_pin_with_a_query_goes_to_the_geocoded_place_even_when_no_post_resolved_there(self):
+        from places import apply_post_overrides
+        from tests.helpers import make_post
+        post = make_post("moved")
+        g = [{"post": post, "lat": 1.0, "lng": 103.0, "query": "q", "address": "OLD"}]
+        out, _, problems = apply_post_overrides(
+            g, [], [post], [{"post": post.key, "query": "680302", "note": "n"}], [],
+            geocode=lambda q: (1.5, 103.7, "NEW " + q))
+        self.assertEqual((out[0]["address"], problems), ("NEW 680302", []))
+        _, _, problems = apply_post_overrides(
+            g, [], [post], [{"post": post.key, "query": "x", "note": "n"}], [], geocode=lambda q: None)
+        self.assertEqual(len(problems), 1)
+
     def test_the_shipped_overrides_name_real_posts_and_are_well_formed(self):
         from places import load_post_overrides
         pins, drop = load_post_overrides()
         for e in pins + drop:
             self.assertTrue(e["post"].isdigit() and e.get("note"), e)
         for e in pins:
-            self.assertTrue(e["address"])
+            self.assertTrue(e.get("address") or e.get("query"), e)  # an existing place, or one to geocode

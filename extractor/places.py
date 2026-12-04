@@ -56,7 +56,7 @@ def load_post_overrides() -> tuple:
     return data.get("post_places", []), data.get("excluded_posts", [])
 
 
-def apply_post_overrides(geocoded, mentions, posts, post_places, excluded):
+def apply_post_overrides(geocoded, mentions, posts, post_places, excluded, geocode=None):
     """Pin or drop individual posts: (geocoded, mentions, problems).
 
     A comparison post ("on par with Hokkien Mee Club at Newton") or a post about
@@ -67,7 +67,9 @@ def apply_post_overrides(geocoded, mentions, posts, post_places, excluded):
     An excluded post leaves the map and its mention becomes EXCLUDED. A pinned
     post moves to the place that another geocoded post resolved to and whose
     address contains the override's `address` (case-insensitive); that place must be
-    unambiguous. A post that geocoded nowhere is pinned too. `problems` lists the
+    unambiguous. A post that geocoded nowhere is pinned too. An override with a
+    `query` instead of an address is geocoded with `geocode(query)` -> (lat, lng,
+    address) or None, for a place no other post resolved to (a stall that moved). `problems` lists the
     overrides that matched nothing, so a stale or mistyped one is reported.
     """
     from dataclasses import replace
@@ -82,7 +84,12 @@ def apply_post_overrides(geocoded, mentions, posts, post_places, excluded):
     for key in set(pins) - set(by_key):
         problems.append(f"post_places: no post {key!r}")
 
-    def place_for(piece):
+    def place_for(piece, query=None):
+        if query:
+            hit = geocode(query) if geocode else None
+            if not hit:
+                problems.append(f"post_places: {query!r} did not geocode")
+            return hit
         found = {(g["lat"], g["lng"], g["address"]) for g in geocoded
                  if g["post"].key not in pins and g["post"].key not in drop
                  and piece.lower() in g["address"].lower()}
@@ -92,7 +99,7 @@ def apply_post_overrides(geocoded, mentions, posts, post_places, excluded):
             return None
         return next(iter(places.values()))
 
-    targets = {key: place_for(e["address"]) for key, e in pins.items() if key in by_key}
+    targets = {key: place_for(e.get("address"), e.get("query")) for key, e in pins.items() if key in by_key}
     out = []
     for g in geocoded:
         key = g["post"].key
@@ -152,3 +159,14 @@ def same_place_moves(points, groups):
             elif other != target:
                 moves[coord_key(other[0], other[1])] = target
     return moves, missing
+
+
+def load_notices() -> list:
+    """Warnings shown on a place: [{"address", "status", "text", "reported"?}].
+
+    `address` is a case-insensitive piece of the place's address; `status` is
+    "closed", "moved" or "moving" (see location_overrides.json "notices").
+    """
+    path = os.path.join(os.path.dirname(__file__), "location_overrides.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("notices", [])

@@ -23,6 +23,7 @@ import sys
 
 from geocoding import (
     clean_stale_cache,
+    geocode_candidates,
     geocode_tiers,
     get_onemap_token,
     load_cache,
@@ -114,7 +115,11 @@ def main():
     # Single posts pinned to the wrong place, or not about a stall (see "post_places" and
     # "excluded_posts" in location_overrides.json)
     post_places, excluded = load_post_overrides()
-    geocoded, mentions, problems = apply_post_overrides(geocoded, mentions, posts, post_places, excluded)
+    def geocode_query(query):
+        hit = geocode_candidates([query], token, cache)
+        return (hit[0], hit[1], hit[3]) if hit else None
+    geocoded, mentions, problems = apply_post_overrides(
+        geocoded, mentions, posts, post_places, excluded, geocode=geocode_query)
     for problem in problems:
         print(f"  ! {problem} (stale or mistyped override?)")
     if post_places or excluded:

@@ -4993,5 +4993,26 @@
     "lat": 1.329198686678403,
     "lng": 103.9373433478773,
     "address": "123 BEDOK NORTH STREET 2 SINGAPORE 460123"
+  },
+  "onemap:302 choa chu kang loop 680302": null,
+  "onemap:302 choa chu kang loop 680302 singapore": null,
+  "nominatim:302 choa chu kang loop 680302": {
+    "lat": 1.3850912,
+    "lng": 103.743188,
+    "address": "Choa Chu Kang Loop, Choa Chu Kang Central, Choa Chu Kang"
+  },
+  "onemap:plaza singapura": null,
+  "onemap:plaza singapura singapore": null,
+  "nominatim:plaza singapura": null,
+  "nominatim:plaza singapura singapore": null,
+  "onemap:68 orchard road plaza singapura 238839": {
+    "lat": 1.300747709639166,
+    "lng": 103.8450475734307,
+    "address": "68 ORCHARD ROAD PLAZA SINGAPURA SINGAPORE 238839"
+  },
+  "onemap:680302": {
+    "lat": 1.385016544235488,
+    "lng": 103.7433394099155,
+    "address": "302 CHOA CHU KANG AVENUE 4 SINGAPORE 680302"
   }
 }
