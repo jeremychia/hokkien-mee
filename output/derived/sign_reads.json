@@ -3338,5 +3338,40 @@
   "name": "YOU FU Fried Hokkien Prawn Noodle / 友富福建面",
   "confidence": "high",
   "evidence": "Yellow sign above the stall, with a round logo reading 友富 beside the Chinese characters 友富福建面. Below these, in English, \"YOU FU\" and \"FRIED HOKKIEN PRAWN NOODLE\". The unit number #02-186 is printed at the bottom left of the sign. A \"Singapore Best Foods 2024\" plaque is on the right side of the stall."
+ },
+ "29142248752110265_0": {
+  "name": "AH ONG",
+  "confidence": "high",
+  "evidence": "Large black sign above the counter reads \"AH ONG\" in red English letters, with the Chinese \"炒福建虾面\" printed beneath it. That Chinese text is the dish line (Fried Hokkien Prawn Noodle), not a separate stall name, so only the English name is reported. The small duck logo at top-left carries a tagline (\"WOK HEI TASTY... FRESH PRAWNS DAILY SINCE 2023\") that is not part of the name."
+ },
+ "29142248752110265_2": {
+  "name": "AH ONG",
+  "confidence": "high",
+  "evidence": "Large red-and-white banner sign above the stall counter reads \"AH ONG\" in English, with \"炒福建虾面\" (fried Hokkien prawn noodle) and \"啦啦米粉\" (La La Bee Hoon) as dish lines beneath. No Chinese stall name is legible, so the name is given in English only. \"BOMB'S kitchen\" on the neighbouring stall is a different stall and was not used."
+ },
+ "29142227158779091_1": {
+  "name": null,
+  "confidence": "low",
+  "evidence": "The stall-front signs in the photo are a blue-and-yellow banner reading 福建 with smaller text beside it, and a small sign above reading 福建炒虾面 (a dish line). The banner's smaller text is too small and blurry to read, so no stall name can be confirmed. \"Five Ten\" on the red menu board to the left and \"Village\" on the sign at the top left belong to other stalls. The image is also too low-resolution to read the banner's smaller text reliably."
+ },
+ "29142227158779091_2": {
+  "name": "HOKKIEN MEE / 福建",
+  "confidence": "medium",
+  "evidence": "Top sign above the stall: a round logo emblem reading \"福建\" with \"HOKKIEN MEE\" in small English letters, beside the dish line \"福建炒虾面\" / \"Hokkien Fried Prawn Noodle\". The main lightbox also shows \"福建 炒虾面 Hokkien Fried Prawn Noodle\" with prices $6/$8/$10. The only name-like text separate from the dish line is the logo \"HOKKIEN MEE / 福建\", but \"Hokkien\" is also the dish name, so the stall's own name is not clearly distinct from the dish description."
+ },
+ "29131969666471507_2": {
+  "name": "泉記熟食",
+  "confidence": "high",
+  "evidence": "Large sign across the top of the stall reads 泉記熟食 in Chinese characters. No English stall name is printed; the English text beneath the characters (\"Fried Hokkien Prawn Mee\", \"Fried Kway Teow Mee\") is dish description only. The menu board below also lists dishes without a stall name."
+ },
+ "29131969666471507_3": {
+  "name": null,
+  "confidence": "high",
+  "evidence": "The price board above the counter lists only dish lines: \"FRIED KWAY TEOW\" ($4.50/$5.50) and \"FRIED HOKKIEN NOODLE\" ($5.00/$6.00/$7.00), with Chinese 炒粿条 and 福建虾面. Other signs are \"SELF-SERVICE\" (自助服务), \"OFF ON EVERY TUESDAY\" (每逢星期二休息), \"Pls Q Up\" (请排队), and a poster labelled \"Fried Hokkien Prawn Mee\". No legible stall or brand name appears anywhere in the photo."
+ },
+ "29111537751848032_0": {
+  "name": "CENTRE HOKKIEN MEE / 中心福建麵",
+  "confidence": "high",
+  "evidence": "Banner across the top of the stall front. The English name \"CENTRE HOKKIEN MEE\" sits beneath the Chinese \"中心福建麵\" in gold lettering. The red oval \"218\" is separate from the name and looks like a stall number, so I left it out. The dish line \"Fried Hokkien Prawn Mee\" is printed on the menu panel, not part of the name."
  }
 }

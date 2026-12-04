@@ -4978,5 +4978,20 @@
   "onemap:you fu fried hokkien prawn noodle / 友富福建面 singapore": null,
   "nominatim:you fu fried hokkien prawn noodle / 友富福建面": null,
   "nominatim:you fu fried hokkien prawn noodle /": null,
-  "nominatim:you fu fried hokkien prawn noodle / 友富福建面 singapore": null
+  "nominatim:you fu fried hokkien prawn noodle / 友富福建面 singapore": null,
+  "onemap:hokkien mee / 福建": null,
+  "onemap:hokkien mee /": null,
+  "onemap:hokkien mee / 福建 singapore": null,
+  "nominatim:hokkien mee / 福建": null,
+  "nominatim:hokkien mee /": null,
+  "nominatim:hokkien mee / 福建 singapore": null,
+  "onemap:泉記熟食": null,
+  "onemap:泉記熟食 singapore": null,
+  "nominatim:泉記熟食": null,
+  "nominatim:泉記熟食 singapore": null,
+  "onemap:123 bedok north st 2": {
+    "lat": 1.329198686678403,
+    "lng": 103.9373433478773,
+    "address": "123 BEDOK NORTH STREET 2 SINGAPORE 460123"
+  }
 }

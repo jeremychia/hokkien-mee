@@ -275,18 +275,6 @@
    "url": "https://eatbook.sg/teng-sheng-korean-bbq/"
   }
  ],
- "ahlong": [
-  {
-   "date": "2012-05-21",
-   "focus": false,
-   "mentions": 1,
-   "snippet": "…ude Fung Wong Confectionery, Petaling Street Famous Porridge, Ah Mei Hokkien Prawn Mee, Hai Beng Hainan Lor Mee, Penang Ah Long Lor Bak, Roti Canai & Nasi Biryani, Kampung Nasi Lemak, Malacca Chicken Rice Ball, Petaling Jaya Dim Sum and Dri…",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "RWS Malaysia Food Street – Don’t Have To Travel North for Malaysian Hawker Fare",
-   "url": "https://danielfooddiary.com/2012/05/21/rws-malaysia-food-street/"
-  }
- ],
  "bugisfishheadsteamboat": [
   {
    "date": "2026-08-09",
@@ -477,6 +465,16 @@
    "source_name": "Seth Lui",
    "title": "Netizens’ choice Hokkien mee showdown: Fung Yi Delights vs Chuan Fried Hokkien Prawn Mee",
    "url": "https://sethlui.com/fung-yi-delights-chuan-singapore/"
+  },
+  {
+   "date": "2026-12-04",
+   "focus": true,
+   "mentions": 1,
+   "snippet": "Having watched several YouTube videos of people raving about the Fried Hokkien Mee from Fung Yi Delights 豐億, I was curious enough to go check it out for myself.",
+   "source": "danielfooddiary",
+   "source_name": "DanielFoodDiary",
+   "title": "Fung Yi Delights 豐億 – Much Raved-About Hokkien Mee At Tampines And Chai Chee",
+   "url": "https://danielfooddiary.com/2026/12/04/fungyidelights/"
   }
  ],
  "fungyidelights": [
@@ -489,6 +487,16 @@
    "source_name": "Seth Lui",
    "title": "Netizens’ choice Hokkien mee showdown: Fung Yi Delights vs Chuan Fried Hokkien Prawn Mee",
    "url": "https://sethlui.com/fung-yi-delights-chuan-singapore/"
+  },
+  {
+   "date": "2026-12-04",
+   "focus": true,
+   "mentions": 1,
+   "snippet": "Having watched several YouTube videos of people raving about the Fried Hokkien Mee from Fung Yi Delights 豐億, I was curious enough to go check it out for myself.",
+   "source": "danielfooddiary",
+   "source_name": "DanielFoodDiary",
+   "title": "Fung Yi Delights 豐億 – Much Raved-About Hokkien Mee At Tampines And Chai Chee",
+   "url": "https://danielfooddiary.com/2026/12/04/fungyidelights/"
   }
  ],
  "hainan": [
@@ -621,7 +629,7 @@
    "snippet": "That was how I spotted HERNG Hao Chi 好吃 Hokkien Mee at #01-52, with its bright yellow signboard, young hawkers behind the wok, and a name that already sounds like it is making a promise.",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/"
   },
   {
@@ -1115,7 +1123,7 @@
    "snippet": "Now officially known as “Original Simon Road Hokkien Mee”, it has outlets at Hougang Street 21, Telok Blangah Crescent , St George's Road, Toa Payoh Lor 8, and Anchorvale Village Hawker Centre.",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
+   "title": "Original Simon Road Hokkien Mee – Multiple Outlets In Singapore, Including Anchorvale Village Hawker Centre Stall",
    "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/"
   },
   {
@@ -1195,7 +1203,7 @@
    "snippet": "There are like three (or more?) stalls already (like Original Simon Road Hokkien Mee and Changi Village Fried Hokkien Mee?).",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/"
   },
   {
@@ -1217,7 +1225,7 @@
    "snippet": "Now officially known as “Original Simon Road Hokkien Mee”, it has outlets at Hougang Street 21, Telok Blangah Crescent , St George's Road, Toa Payoh Lor 8, and Anchorvale Village Hawker Centre.",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
+   "title": "Original Simon Road Hokkien Mee – Multiple Outlets In Singapore, Including Anchorvale Village Hawker Centre Stall",
    "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/"
   },
   {
@@ -1297,7 +1305,7 @@
    "snippet": "There are like three (or more?) stalls already (like Original Simon Road Hokkien Mee and Changi Village Fried Hokkien Mee?).",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/"
   },
   {
@@ -1331,6 +1339,16 @@
    "source_name": "DanielFoodDiary",
    "title": "Fuji Prawn Noodles 弗記傳承肉骨蝦麵 – Under-The-Radar Toa Payoh Prawn Mee For Supper With Big Prawns And Pork Ribs From $6.50",
    "url": "https://danielfooddiary.com/2026/09/25/fujiprawnnoodles/"
+  },
+  {
+   "date": "2025-09-02",
+   "focus": true,
+   "mentions": 5,
+   "snippet": "Middle Road Pork Ribs Prawn Mee is reopening in Pek Kio Image credit: CK C via Google Maps Earlier this year, the popular Middle Road Pork Ribs Prawn Mee seemed to be closed for good.",
+   "source": "eatbook",
+   "source_name": "Eatbook",
+   "title": "Popular Middle Road Pork Ribs Prawn Mee To Reopen In Pek Kio",
+   "url": "https://eatbook.sg/middle-road-pork-ribs-prawn-mee/"
   },
   {
    "date": "2025-07-29",
@@ -1421,16 +1439,6 @@
    "source_name": "DanielFoodDiary",
    "title": "12 Must-Try Prawn Noodles aka Hae Mee In Singapore – From Da Dong, Beach Road Prawn Noodle House, To Blanco Court Prawn Mee",
    "url": "https://danielfooddiary.com/2019/05/16/prawnnoodles/"
-  },
-  {
-   "date": "2026-06-20",
-   "focus": false,
-   "mentions": 5,
-   "snippet": "Over here, you can order Prawn Noodles ($4.50), Prawn Pork Ribs Noodles ($4.80), Prawn Dumplings Noodles ($4.80), Pork Ribs Noodles ($4), Pork Dumplings Noodles ($3.80), and Wanton Noodles ($3.50).",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "Qian Duo Duo ShangHai Prawn Noodles Xiaolongbao – La Mian Style Noodles Meet Local Prawn Mee At ABC Brickworks Food Centre",
-   "url": "https://danielfooddiary.com/2026/06/20/qianduoduo/"
   }
  ],
  "rainbowricehouse": [
@@ -1477,6 +1485,16 @@
    "url": "https://danielfooddiary.com/2022/01/03/senghuat/"
   },
   {
+   "date": "2024-06-28",
+   "focus": false,
+   "mentions": 1,
+   "snippet": "Alternatively, check out our Seng Huat Prawn Noodles review for old-school hei mee in Telok Blangah.",
+   "source": "eatbook",
+   "source_name": "Eatbook",
+   "title": "Sixth Avenue Porky Prawn Noodle Review: New Prawn Mee Stall With 11 Toppings In Bukit Timah",
+   "url": "https://eatbook.sg/sixth-avenue-porky-prawn-noodle/"
+  },
+  {
    "date": "2023-12-09",
    "focus": false,
    "mentions": 1,
@@ -1515,7 +1533,7 @@
    "snippet": "This unit was previously occupied by Serangoon Garden Fried Prawn Mee, and HERNG 好吃 has since taken over the space.",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/"
   },
   {
@@ -1679,7 +1697,7 @@
    "snippet": "If it reminds you of Shiok Hokkien Mee , that's because the owner used to cook for them.",
    "source": "danielfooddiary",
    "source_name": "DanielFoodDiary",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/"
   },
   {
@@ -1731,128 +1749,6 @@
    "source_name": "Eatbook",
    "title": "New Kovan Stall Sells Hokkien Mee With Shiok Wok Hei And Lard, Has Prawn Mee With Abalone Too",
    "url": "https://eatbook.sg/davis-prawn-court-kovan/"
-  }
- ],
- "simonroad": [
-  {
-   "date": "2024-07-24",
-   "focus": true,
-   "mentions": 7,
-   "snippet": "Now officially known as “Original Simon Road Hokkien Mee”, it has outlets at Hougang Street 21, Telok Blangah Crescent , St George's Road, Toa Payoh Lor 8, and Anchorvale Village Hawker Centre.",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
-   "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/"
-  },
-  {
-   "date": "2026-09-18",
-   "focus": true,
-   "mentions": 6,
-   "snippet": "When I saw the Original Simon Road Hokkien Mee signboard at the 6 Saint George's Road coffeeshop (Chang Sheng Eating House) , I assumed (like you?) that the Hokkien Mee here was being whipped up by the smiling gentleman shown in the picture…",
-   "source": "sethlui",
-   "source_name": "Seth Lui",
-   "title": "Original Simon Road Hokkien Mee: Sour chilli makes these noodles stand out",
-   "url": "https://sethlui.com/original-simon-road-hokkien-mee-singapore/"
-  },
-  {
-   "date": "2023-01-04",
-   "focus": true,
-   "mentions": 5,
-   "snippet": "Original Simon Road Hokkien Mee opens in Toa Payoh Lorong 8 Market Original Simon Road Hokkien Mee is a familiar name to those living in Hougang and Kovan, for the stall whips up some of the best hokkien mee you can get in the ‘hood.",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "Famous Original Simon Road Hokkien Mee Opens In Toa Payoh",
-   "url": "https://eatbook.sg/simon-road-hokkien-mee-toa-payoh/"
-  },
-  {
-   "date": "2020-05-02",
-   "focus": true,
-   "mentions": 2,
-   "snippet": "This stall previously known as “Nam Heng Hokkien Mee”, has moved to a kopitiam at Hougang Street 21 a few years ago, and is now officially known as “Simon Road Hokkien Mee”.",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "Simon Road Hokkien Mee – Popular “Food King Good” Hokkien Mee At Hougang",
-   "url": "https://danielfooddiary.com/2020/05/02/simonroadhokkienmee/"
-  },
-  {
-   "date": "2025-03-20",
-   "focus": false,
-   "mentions": 4,
-   "snippet": "This is confirmed by You Ri, owner of Original Simon Road Hokkien Mee , who follows a recipe that's been around since 1960.",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "Singapore VS KL Hokkien Mee: Same Name, But Mostly Different",
-   "url": "https://eatbook.sg/singapore-vs-kl-hokkien-mee/"
-  },
-  {
-   "date": "2022-05-25",
-   "focus": false,
-   "mentions": 4,
-   "snippet": "Simon Road Hokkien Mee in Hougang Fans of hokkien mee ought to add this stall to their radar: Simon Road Hokkien Mee is a legendary, three-generation-strong stall that is famed for their wet-style hokkien mee.",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "This Hougang Stall Serves Wet-Style Hokkien Mee With Generous Lard For Just $5",
-   "url": "https://eatbook.sg/simon-road-hokkien-mee/"
-  },
-  {
-   "date": "2026-10-15",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Original Simon Road Hokkien Mee Kovan and Hougang peeps are definitely familiar with Original Simon Road Hokkien Mee , which has opened multiple outlets across the island, though its original Hougang coffeeshop location at Kovan 209 Market…",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "11 Best Hokkien Mee In Singapore Ranked—Nam Sing, Xiao Di, Geylang Lorong 29 And More",
-   "url": "https://eatbook.sg/best-hokkien-mee-singapore/"
-  },
-  {
-   "date": "2024-07-16",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Original Simon Road Hokkien Mee Photography: Original Simon Road Hokkien Mee via Facebook Those living in the northeast might be familiar with this stall, which is often lauded for whipping up a mean plate of Hokkien mee .",
-   "source": "honeycombers",
-   "source_name": "The Honeycombers",
-   "title": "Get ready to fill your stomach with top food choices at Anchorvale Village Hawker Centre",
-   "url": "https://thehoneycombers.com/singapore/anchorvale-village-hawker-centre-food/"
-  },
-  {
-   "date": "2024-07-10",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Original Simon Road Hokkien Mee Image credit: @simonroadhkm If you live in Kovan, you would've probably heard of Original Simon Road Hokkien Mee , an eatery that sells a wet-style version of the dish that's chock full of wok hei.",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "20 Hokkien Mee Stalls In Singapore Every Local Foodie Must Try",
-   "url": "https://eatbook.sg/hokkien-mee-singapore/"
-  },
-  {
-   "date": "2022-10-18",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Original Simon Road Hokkien Mee You know a food stall is good if it has more than one outlet in Singapore.",
-   "source": "honeycombers",
-   "source_name": "The Honeycombers",
-   "title": "Visit the food haven of Boon Keng: Hip cafes and food stalls you can’t miss when you’re in the ‘hood",
-   "url": "https://thehoneycombers.com/singapore/boon-keng-food-guide/"
-  },
-  {
-   "date": "2020-05-28",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Photo Credit: Simon Road Hokkien Mee SIMON ROAD FRIED HOKKIEN MEE Yes, your favourite hokkien mee stall is doing islandwide delivery!",
-   "source": "ladyironchef",
-   "source_name": "Lady Iron Chef",
-   "title": "10 Islandwide Deliveries For Your Favourite Hokkien Mee In Singapore For A Hae-ppy Meal",
-   "url": "https://www.ladyironchef.com/2020/05/hokkien-mee-delivery/"
-  },
-  {
-   "date": "2019-04-21",
-   "focus": false,
-   "mentions": 3,
-   "snippet": "Chia Keng Hokkien Mee (Serangoon Garden) Simon Road Hokkien Mee 210 Hougang Street 21, Singapore 530210 Tel: +65 9820 2888 Opening Hours: 10:30am – 10pm (Wed – Sun), Closed Mon, Tues This stall previously known as “Nam Heng Hokkien Mee”, ha…",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "20 Must-Try HOKKIEN MEE In Singapore – From Geylang Lor 29, Swee Guan, Ah Hock, To Tiong Bahru Yi Sheng",
-   "url": "https://danielfooddiary.com/2019/04/21/hokkienmee/"
   }
  ],
  "singhi": [

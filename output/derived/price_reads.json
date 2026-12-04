@@ -1140,22 +1140,25 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2026/06/17/hernghaochi/|herng": {
-  "hash": "43af42655a96",
+  "hash": "cea07be85744",
   "prices": [
    {
     "label": "Classic Hokkien Mee",
     "amount": 5.0,
-    "quote": "Classic Hokkien Mee ($5)"
+    "quote": "Classic Hokkien Mee ($5)",
+    "from": "post"
    },
    {
     "label": "Medium Hokkien Mee",
     "amount": 8.0,
-    "quote": "Medium Hokkien Mee ($8)"
+    "quote": "Medium Hokkien Mee ($8)",
+    "from": "post"
    },
    {
     "label": "Large Hokkien Mee",
     "amount": 10.0,
-    "quote": "Large Hokkien Mee ($10)"
+    "quote": "Large Hokkien Mee ($10)",
+    "from": "post"
    }
   ],
   "confidence": "high",
@@ -1766,7 +1769,7 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/|originalsimonroad": {
-  "hash": "f7e268cf07a7",
+  "hash": "11eb854b6220",
   "prices": [
    {
     "label": null,
@@ -1876,7 +1879,7 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2026/06/17/hernghaochi/|originalsimonroad": {
-  "hash": "71b81dfccd48",
+  "hash": "85560f05df35",
   "prices": [],
   "confidence": "high",
   "as_of": null,
@@ -2091,7 +2094,7 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2026/06/17/hernghaochi/|serangoongarden": {
-  "hash": "9e674742c06d",
+  "hash": "1cbf6296bcc9",
   "prices": [],
   "confidence": "high",
   "as_of": null,
@@ -20932,7 +20935,7 @@
   "rejected": []
  },
  "post:27192497473752079": {
-  "hash": "734641f86d0b",
+  "hash": "366deb471906",
   "prices": [
    {
     "label": null,
@@ -23167,7 +23170,7 @@
   "rejected": []
  },
  "post:29118578041144003": {
-  "hash": "5fe7b62a9822",
+  "hash": "d82f4ac324fe",
   "prices": [],
   "confidence": "high",
   "as_of": null,
@@ -23175,7 +23178,7 @@
   "rejected": []
  },
  "post:29096504740018000": {
-  "hash": "6e3ee6aa89d2",
+  "hash": "630e1ad1d58f",
   "prices": [
    {
     "label": null,
@@ -23190,7 +23193,7 @@
   "rejected": []
  },
  "post:29095681240100350": {
-  "hash": "0225e7ca8770",
+  "hash": "99a744cd586c",
   "prices": [
    {
     "label": null,
@@ -23205,16 +23208,9 @@
   "rejected": []
  },
  "post:29085924351076039": {
-  "hash": "22412d3bfd75",
-  "prices": [
-   {
-    "label": null,
-    "amount": 5.0,
-    "quote": "Got $5 want a not?",
-    "from": "comment 1"
-   }
-  ],
-  "confidence": "medium",
+  "hash": "eb82493ea447",
+  "prices": [],
+  "confidence": "low",
   "as_of": null,
   "board_text": "",
   "rejected": []
@@ -23812,7 +23808,7 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/|originalsimon": {
-  "hash": "60e00c13fff7",
+  "hash": "9e9b4726c500",
   "prices": [
    {
     "label": null,
@@ -23920,8 +23916,330 @@
   "rejected": []
  },
  "press:https://danielfooddiary.com/2026/06/17/hernghaochi/|originalsimon": {
-  "hash": "aa82daf40389",
+  "hash": "9b1ca3b2b42e",
   "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://eatbook.sg/heyme-prawn-noodles/|boonkeng": {
+  "hash": "bc6579f8a1b4",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://eatbook.sg/yu-xia-ge/|boonkeng": {
+  "hash": "7512c1bc0ea5",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://danielfooddiary.com/2026/12/04/fungyidelights/|fungyi": {
+  "hash": "b8454f93177c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "the regular Fried Hokkien Mee ($6, $8, $10)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "the regular Fried Hokkien Mee ($6, $8, $10)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "the regular Fried Hokkien Mee ($6, $8, $10)",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://danielfooddiary.com/2026/12/04/fungyidelights/|fungyidelights": {
+  "hash": "58e33cabc57a",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Fried Hokkien Mee ($6, $8, $10)"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "Fried Hokkien Mee ($6, $8, $10)"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "Fried Hokkien Mee ($6, $8, $10)"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29142248752110265_0": {
+  "hash": "dee0b6da4509",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$6/$8/$10/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "Hokkien Mee $6/$8/$10/$12\nLa La Bee Hoon $6/$8/$10/$12",
+  "rejected": []
+ },
+ "img:29142248752110265_2": {
+  "hash": "161f07ba9621",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$6/$8/$10/$12"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "AH ONG 炒福建虾面 福建虾面 Hokkien Mee $6/$8/$10/$12 ; 啦啦米粉 La La Bee Hoon $6/$8/$10/$12",
+  "rejected": []
+ },
+ "img:29142227158779091_1": {
+  "hash": "66360ec81069",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "$6/$8/$10 (printed small on the Hokkien Mee banner, appears as \"S6/S8/S10\")",
+  "rejected": []
+ },
+ "img:29142227158779091_2": {
+  "hash": "3623b1f40b92",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10",
+  "rejected": []
+ },
+ "img:29131969666471507_2": {
+  "hash": "18b7a6a7289d",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "FRIED HOKKIEN NOODLE $5.00"
+   },
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6.00"
+   },
+   {
+    "label": null,
+    "amount": 7.0,
+    "quote": "$7.00"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00\nSELF - SERVICE\nOFF ON EVERY TUESDAY",
+  "rejected": []
+ },
+ "img:29131969666471507_3": {
+  "hash": "76fd155bdfa7",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "FRIED HOKKIEN NOODLE $5.00"
+   },
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "FRIED HOKKIEN NOODLE $6.00"
+   },
+   {
+    "label": null,
+    "amount": 7.0,
+    "quote": "FRIED HOKKIEN NOODLE $7.00"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00",
+  "rejected": []
+ },
+ "img:29111537751848032_0": {
+  "hash": "7fcc1c8802c1",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.5,
+    "quote": "$5.50/$7.50/$9.50"
+   },
+   {
+    "label": null,
+    "amount": 7.5,
+    "quote": "$5.50/$7.50/$9.50"
+   },
+   {
+    "label": null,
+    "amount": 9.5,
+    "quote": "$5.50/$7.50/$9.50"
+   }
+  ],
+  "confidence": "low",
+  "as_of": null,
+  "board_text": "218 Centre Hokkien Mee 中心福建麵 - 炒福建虾面 Fried Hokkien Prawn Mee: $5.50/$7.50/$9.50 (small, partly blurred print; middle price is the least clear)",
+  "rejected": []
+ },
+ "img:29142287398773067_0": {
+  "hash": "5360267fb36f",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10",
+  "rejected": []
+ },
+ "img:29130051693329971_0": {
+  "hash": "6ad8ace38db8",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "No legible price board; only the stall signboard \"Chuan Fried Hokkien Prawn Mee\" (02-05) is readable.",
+  "rejected": []
+ },
+ "post:29131969666471507": {
+  "hash": "177b70f11459",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "We share a plate of $6.",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29131453613189779": {
+  "hash": "6132e124712c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 9.0,
+    "quote": "Da bao-ed the $9 portion",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29142287398773067": {
+  "hash": "56e236ddb01b",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "I paid $6 for a slightly smallish plate of slightly wet noodles",
+    "from": "post"
+   }
+  ],
   "confidence": "high",
   "as_of": null,
   "board_text": "",

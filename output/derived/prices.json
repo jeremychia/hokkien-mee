@@ -1,6 +1,377 @@
 {
- "generated_at": "2026-12-03T20:36:09.494586+01:00",
+ "generated_at": "2026-12-04T10:08:57.069125+01:00",
  "observations": [
+  {
+   "id": "press:https://danielfooddiary.com/2026/12/04/fungyidelights/|fungyi",
+   "source": "press",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "fungyi",
+   "stall": "豐億 FUNG YI",
+   "post_key": null,
+   "date": "2026-12-04",
+   "date_precision": "day",
+   "url": "https://danielfooddiary.com/2026/12/04/fungyidelights/",
+   "title": "Fung Yi Delights 豐億 – Much Raved-About Hokkien Mee At Tampines And Chai Chee",
+   "source_name": "DanielFoodDiary",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "the regular Fried Hokkien Mee ($6, $8, $10)"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "the regular Fried Hokkien Mee ($6, $8, $10)"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "the regular Fried Hokkien Mee ($6, $8, $10)"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "press:https://danielfooddiary.com/2026/12/04/fungyidelights/|fungyidelights",
+   "source": "press",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "fungyidelights",
+   "stall": "FUNG YI DELIGHTS",
+   "post_key": null,
+   "date": "2026-12-04",
+   "date_precision": "day",
+   "url": "https://danielfooddiary.com/2026/12/04/fungyidelights/",
+   "title": "Fung Yi Delights 豐億 – Much Raved-About Hokkien Mee At Tampines And Chai Chee",
+   "source_name": "DanielFoodDiary",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Fried Hokkien Mee ($6, $8, $10)"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "Fried Hokkien Mee ($6, $8, $10)"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "Fried Hokkien Mee ($6, $8, $10)"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29142248752110265_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29142248752110265",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142248752110265_0",
+   "date": "2026-12-04",
+   "date_precision": "minute",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "Hokkien Mee $6/$8/$10/$12\nLa La Bee Hoon $6/$8/$10/$12"
+  },
+  {
+   "id": "img:29142248752110265_2",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29142248752110265",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142248752110265_2",
+   "date": "2026-12-04",
+   "date_precision": "minute",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "AH ONG 炒福建虾面 福建虾面 Hokkien Mee $6/$8/$10/$12 ; 啦啦米粉 La La Bee Hoon $6/$8/$10/$12"
+  },
+  {
+   "id": "img:29142227158779091_1",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "福建",
+   "stall": "HOKKIEN MEE / 福建",
+   "post_key": "29142227158779091",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142227158779091/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142227158779091_1",
+   "date": "2026-12-04",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "$6/$8/$10 (printed small on the Hokkien Mee banner, appears as \"S6/S8/S10\")"
+  },
+  {
+   "id": "img:29142227158779091_2",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "福建",
+   "stall": "HOKKIEN MEE / 福建",
+   "post_key": "29142227158779091",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142227158779091/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142227158779091_2",
+   "date": "2026-12-04",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
+  },
+  {
+   "id": "img:29142287398773067_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29142287398773067",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142287398773067/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142287398773067_0",
+   "date": "2026-12-04",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
+  },
+  {
+   "id": "post:29142287398773067",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29142287398773067",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142287398773067/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-04",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "I paid $6 for a slightly smallish plate of slightly wet noodles"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29131969666471507_2",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29131969666471507_2",
+   "date": "2026-12-03",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "FRIED HOKKIEN NOODLE $5.00"
+    },
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6.00"
+    },
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "$7.00"
+    }
+   ],
+   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00\nSELF - SERVICE\nOFF ON EVERY TUESDAY"
+  },
+  {
+   "id": "img:29131969666471507_3",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29131969666471507_3",
+   "date": "2026-12-03",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "FRIED HOKKIEN NOODLE $5.00"
+    },
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "FRIED HOKKIEN NOODLE $6.00"
+    },
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "FRIED HOKKIEN NOODLE $7.00"
+    }
+   ],
+   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00"
+  },
+  {
+   "id": "post:29131969666471507",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-03",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "We share a plate of $6."
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29131453613189779",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29131453613189779",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131453613189779/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-03",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 9.0,
+     "quote": "Da bao-ed the $9 portion"
+    }
+   ],
+   "board_text": ""
+  },
   {
    "id": "img:29120089784326162_3",
    "source": "storefront",
@@ -14,7 +385,7 @@
    "source_name": null,
    "image_id": "29120089784326162_3",
    "date": "2026-12-02",
-   "date_precision": "hour",
+   "date_precision": "day",
    "prices": [
     {
      "label": null,
@@ -52,7 +423,7 @@
    "source_name": null,
    "image_id": "29118699684465172_0",
    "date": "2026-12-02",
-   "date_precision": "hour",
+   "date_precision": "day",
    "prices": [
     {
      "label": null,
@@ -127,7 +498,7 @@
    "title": null,
    "source_name": null,
    "image_id": "29098236406511500_0",
-   "date": "2026-11-30",
+   "date": "2026-12-01",
    "date_precision": "day",
    "prices": [
     {
@@ -142,6 +513,28 @@
     }
    ],
    "board_text": "古早味 福建面 $5/$8 TRADITIONAL FRIED HOKKIEN MEE"
+  },
+  {
+   "id": "post:29095681240100350",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29095681240100350",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29095681240100350/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-01",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "the fried hkm that i like, $6."
+    }
+   ],
+   "board_text": ""
   },
   {
    "id": "img:29097333136601827_2",
@@ -210,6 +603,39 @@
    "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
   },
   {
+   "id": "img:29085124564489351_1",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "namsing",
+   "stall": "NAM SING HOKKIEN FRIED MEE",
+   "post_key": "29085124564489351",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29085124564489351/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29085124564489351_1",
+   "date": "2026-11-30",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": "Small 小",
+     "amount": 5.0,
+     "quote": "Small 小 $5"
+    },
+    {
+     "label": "Medium 中",
+     "amount": 8.0,
+     "quote": "Medium 中 $8"
+    },
+    {
+     "label": "Large 大",
+     "amount": 10.0,
+     "quote": "Large 大 $10"
+    }
+   ],
+   "board_text": "Small 小 $5\nMedium 中 $8\nLarge 大 $10\nWE DO NOT PROVIDE EMPTY PLATES"
+  },
+  {
    "id": "post:29096504740018000",
    "source": "post",
    "confidence": "medium",
@@ -227,50 +653,6 @@
      "label": null,
      "amount": 8.0,
      "quote": "$8 plate"
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "post:29095681240100350",
-   "source": "post",
-   "confidence": "high",
-   "as_of": null,
-   "stall_key": null,
-   "stall": null,
-   "post_key": "29095681240100350",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29095681240100350/",
-   "title": null,
-   "source_name": null,
-   "date": "2026-11-30",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "the fried hkm that i like, $6."
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "post:29085924351076039#comment 1",
-   "source": "comment",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "福建炒虾面",
-   "stall": "福建炒虾面 / Hokkien Fried Prawn Noodle",
-   "post_key": "29085924351076039",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29085924351076039/",
-   "title": null,
-   "source_name": null,
-   "date": "2026-11-30",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "Got $5 want a not?"
     }
    ],
    "board_text": ""
@@ -307,39 +689,6 @@
     }
    ],
    "board_text": "炒福建麺 $5/6/8\nFried Hokkien Mee\n炒粿條麵 $4/5\nFried Kway Teow\n加料另计 Additional Item Extra Charge"
-  },
-  {
-   "id": "img:29085124564489351_1",
-   "source": "storefront",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "namsing",
-   "stall": "NAM SING HOKKIEN FRIED MEE",
-   "post_key": "29085124564489351",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29085124564489351/",
-   "title": null,
-   "source_name": null,
-   "image_id": "29085124564489351_1",
-   "date": "2026-11-29",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": "Small 小",
-     "amount": 5.0,
-     "quote": "Small 小 $5"
-    },
-    {
-     "label": "Medium 中",
-     "amount": 8.0,
-     "quote": "Medium 中 $8"
-    },
-    {
-     "label": "Large 大",
-     "amount": 10.0,
-     "quote": "Large 大 $10"
-    }
-   ],
-   "board_text": "Small 小 $5\nMedium 中 $8\nLarge 大 $10\nWE DO NOT PROVIDE EMPTY PLATES"
   },
   {
    "id": "img:29075596535442154_0",
@@ -4105,28 +4454,6 @@
      "label": null,
      "amount": 10.0,
      "quote": "Hokkien Mee (S$6/S$8/S$10)"
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "press:https://sethlui.com/original-simon-road-hokkien-mee-singapore/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
-   "post_key": null,
-   "date": "2026-09-18",
-   "date_precision": "day",
-   "url": "https://sethlui.com/original-simon-road-hokkien-mee-singapore/",
-   "title": "Original Simon Road Hokkien Mee: Sour chilli makes these noodles stand out",
-   "source_name": "Seth Lui",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "the Hokkien Mee (S$6/S$8/S$10)"
     }
    ],
    "board_text": ""
@@ -9812,7 +10139,7 @@
    "date": "2026-06-17",
    "date_precision": "day",
    "url": "https://danielfooddiary.com/2026/06/17/hernghaochi/",
-   "title": "HERNG Hao Chi Hokkien Mee – NEW Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
+   "title": "HERNG Hao Chi Hokkien Mee – Toa Payoh Lor 8 Stall By Young Hawkers With Flavourful Stock",
    "source_name": "DanielFoodDiary",
    "prices": [
     {
@@ -25224,7 +25551,7 @@
    "date": "2024-07-24",
    "date_precision": "day",
    "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
+   "title": "Original Simon Road Hokkien Mee – Multiple Outlets In Singapore, Including Anchorvale Village Hawker Centre Stall",
    "source_name": "DanielFoodDiary",
    "prices": [
     {
@@ -25256,39 +25583,7 @@
    "date": "2024-07-24",
    "date_precision": "day",
    "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
-   "source_name": "DanielFoodDiary",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "The Hokkien Mee is sold at $5, $8 and $10 versions."
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "The Hokkien Mee is sold at $5, $8 and $10 versions."
-    },
-    {
-     "label": null,
-     "amount": 10.0,
-     "quote": "The Hokkien Mee is sold at $5, $8 and $10 versions."
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "press:https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
-   "post_key": null,
-   "date": "2024-07-24",
-   "date_precision": "day",
-   "url": "https://danielfooddiary.com/2024/07/24/originalsimonroadhokkienmee/",
-   "title": "Original Simon Road Hokkien Mee – 5 Outlets In Singapore, Including NEW Anchorvale Village Hawker Centre Stall",
+   "title": "Original Simon Road Hokkien Mee – Multiple Outlets In Singapore, Including Anchorvale Village Hawker Centre Stall",
    "source_name": "DanielFoodDiary",
    "prices": [
     {
@@ -25338,28 +25633,6 @@
    "as_of": null,
    "stall_key": "originalsimonroad",
    "stall": "ORIGINAL SIMON ROAD HOKKIEN MEE",
-   "post_key": null,
-   "date": "2024-07-16",
-   "date_precision": "day",
-   "url": "https://thehoneycombers.com/singapore/anchorvale-village-hawker-centre-food/",
-   "title": "Get ready to fill your stomach with top food choices at Anchorvale Village Hawker Centre",
-   "source_name": "The Honeycombers",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "A $5 serving comes with loads of ingredients, including fresh shrimp, pork belly slices, and a generous spoonful of lard."
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "press:https://thehoneycombers.com/singapore/anchorvale-village-hawker-centre-food/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
    "post_key": null,
    "date": "2024-07-16",
    "date_precision": "day",
@@ -25584,33 +25857,6 @@
    "board_text": ""
   },
   {
-   "id": "press:https://eatbook.sg/hokkien-mee-singapore/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
-   "post_key": null,
-   "date": "2024-07-10",
-   "date_precision": "day",
-   "url": "https://eatbook.sg/hokkien-mee-singapore/",
-   "title": "20 Hokkien Mee Stalls In Singapore Every Local Foodie Must Try",
-   "source_name": "Eatbook",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "Prices start at $5"
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "we recommend going for the $8 option"
-    }
-   ],
-   "board_text": ""
-  },
-  {
    "id": "press:https://eatbook.sg/hokkien-mee-singapore/|xiaodi",
    "source": "press",
    "confidence": "medium",
@@ -25773,33 +26019,6 @@
    "board_text": ""
   },
   {
-   "id": "press:https://eatbook.sg/simon-road-hokkien-mee-toa-payoh/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
-   "post_key": null,
-   "date": "2023-01-04",
-   "date_precision": "day",
-   "url": "https://eatbook.sg/simon-road-hokkien-mee-toa-payoh/",
-   "title": "Famous Original Simon Road Hokkien Mee Opens In Toa Payoh",
-   "source_name": "Eatbook",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "Prices start at $5"
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "the $8 portion"
-    }
-   ],
-   "board_text": ""
-  },
-  {
    "id": "press:https://eatbook.sg/xiao-di-fried-prawn-noodle/|xiaodi",
    "source": "press",
    "confidence": "medium",
@@ -25822,28 +26041,6 @@
      "label": null,
      "amount": 5.5,
      "quote": "A plate of his wet-style Hokkien Mee is priced at either $4.50 or $5.50 here."
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "press:https://eatbook.sg/simon-road-hokkien-mee/|simonroad",
-   "source": "press",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "simonroad",
-   "stall": "Simon Road Hokkien Mee",
-   "post_key": null,
-   "date": "2022-05-25",
-   "date_precision": "day",
-   "url": "https://eatbook.sg/simon-road-hokkien-mee/",
-   "title": "This Hougang Stall Serves Wet-Style Hokkien Mee With Generous Lard For Just $5",
-   "source_name": "Eatbook",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "Prices start at $5 a plate"
     }
    ],
    "board_text": ""
