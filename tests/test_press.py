@@ -186,6 +186,16 @@ class Displayed(unittest.TestCase):
         self.assertEqual(list(press.stalls_from_names(names, only=keys)), ["ahhuat"])
 
 
+class VenueNamedStall(unittest.TestCase):
+    def test_a_stall_named_after_its_market_is_not_matched_by_that_name(self):
+        from mentions import Mention
+        names = {"1": [{"name": "BOON KENG FRIED HOKKIEN PRAWN MEE", "source": "sign", "confidence": "high"}],
+                 "2": [{"name": "Boon Keng / 文庆", "source": "sign", "confidence": "high"}]}
+        address = "17 UPPER BOON KENG ROAD UPPER BOON KENG MARKET AND FOOD CENTRE SINGAPORE 380017"
+        ms = [Mention(k, "resolved", ("x",), "x", address, 1.0, 103.0, "pid") for k in names]
+        self.assertEqual(press.displayed_stall_keys(names, ms), set())
+
+
 class FoldedNames(unittest.TestCase):
     """A stall shown under one spelling still collects press filed under another."""
 

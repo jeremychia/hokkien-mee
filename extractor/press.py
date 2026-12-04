@@ -42,7 +42,9 @@ from stall_names import (
     _GENERIC_WORDS,
     _LATIN_RE,
     _CJK_RE,
+    _is_venue,
     _looks_like_address,
+    _tokens,
     consolidate_stalls,
     fold_prefix_keys,
     load_chains,
@@ -300,7 +302,10 @@ def displayed_stall_keys(names_by_post: Mapping[str, List[dict]], mentions) -> s
     chains = load_chains()
     keys = set()
     for pid, per_post in by_place.items():
-        shown = {stall_key(s["name"]) for s in consolidate_stalls(per_post, address[pid], chains)}
+        # A stall named after its own market ("Boon Keng" at Upper Boon Keng Market) is kept on the
+        # map from its signboard, but its name alone would match every article about the area.
+        shown = {stall_key(s["name"]) for s in consolidate_stalls(per_post, address[pid], chains)
+                 if not (_tokens(s["name"]) and _is_venue(s["name"], address[pid]))}
         # A stall the map shows under one name may be written another way in the posts
         # ("Sing Hi Noodles" / "Sing Hi Fry"); articles can use either, so it is matched under all.
         raw = {stall_key(n["name"]) for post in per_post for n in post} - {None}
