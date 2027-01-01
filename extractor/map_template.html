@@ -184,6 +184,11 @@
   </aside>
 
   <div id="map"></div>
+  <!-- Phones: search sits on the map, where map apps put it, instead of behind the menu -->
+  <button class="map-search" id="mapSearch" type="button" aria-controls="sidebar">
+    <svg aria-hidden="true"><use href="#icon-search"/></svg>
+    <span class="map-search-text" id="mapSearchText">Search stalls or places</span>
+  </button>
 </main>
 
 <!-- Image lightbox -->
@@ -1600,6 +1605,19 @@ sidebarToggle.addEventListener('click', () => {
 new MutationObserver(syncSidebarState).observe(sidebarEl, { attributes: true, attributeFilter: ['class'] });
 mobileQuery.addEventListener('change', syncSidebarState);
 syncSidebarState();
+
+const mapSearchText = document.getElementById('mapSearchText');
+document.getElementById('mapSearch').addEventListener('click', () => {
+  sidebarEl.classList.add('open');
+  syncSidebarState();  // un-inert before focusing
+  searchInput.focus();
+});
+// The map's search box shows what the list is filtered by
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  mapSearchText.textContent = q || 'Search stalls or places';
+  mapSearchText.classList.toggle('has-query', !!q);
+});
 
 map.on('click', () => {
   if (window.innerWidth <= 768)
