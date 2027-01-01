@@ -101,8 +101,7 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 }
 .header-stat:hover .stat-tooltip,
 .header-stat:focus-within .stat-tooltip { display: block; }
-.tip-dismissed .stat-tooltip,
-.tip-dismissed .privacy-tooltip { display: none !important; }
+.tip-dismissed .stat-tooltip { display: none !important; }
 .header-stat:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -237,46 +236,6 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 }
 .search-hint.located { color: var(--primary); }
 .search-hint.error { color: var(--sambal); font-weight: 600; }
-
-.privacy-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  padding-left: 2px;
-}
-.privacy-trigger {
-  border: 1px solid var(--border-control);
-  background: var(--card);
-  color: var(--text-secondary);
-  font-size: 12px;
-  border-radius: 999px;
-  padding: 6px 10px;
-  cursor: pointer;
-  line-height: 1.2;
-}
-.privacy-trigger:hover { color: var(--text); border-color: var(--primary); }
-.privacy-tooltip {
-  display: none;
-  position: absolute;
-  left: 0;
-  top: calc(100% + 6px);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  box-shadow: var(--shadow-lg);
-  font-size: 12px;
-  color: var(--text);
-  width: min(320px, calc(100vw - 40px));
-  line-height: 1.4;
-  z-index: 1200;
-}
-.privacy-wrap:hover .privacy-tooltip,
-.privacy-wrap:focus-within .privacy-tooltip {
-  display: block;
-}
 
 /* Sort pills */
 .sort-row {
@@ -1025,7 +984,6 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .tp button:focus-visible,
 .report-option:focus-visible,
 .report-cancel:focus-visible,
-.privacy-trigger:focus-visible,
 .loc-card-btn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

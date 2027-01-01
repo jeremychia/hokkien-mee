@@ -132,8 +132,8 @@
         <div class="search-wrap">
           <svg class="search-icon"><use href="#icon-search"/></svg>
           <input class="search-input" id="searchInput" type="search"
-                 placeholder="Search by location…"
-                 autocomplete="off" aria-label="Search by location">
+                 placeholder="Search stalls or places…"
+                 autocomplete="off" aria-label="Search stalls or places">
         </div>
         <button class="locate-btn" id="locateBtn" title="Find Hokkien Mee near you">
           <svg><use href="#icon-locate"/></svg>
@@ -141,10 +141,6 @@
         </button>
       </div>
       <div class="search-hint" id="searchHint" role="status">Showing all stalls</div>
-      <div class="privacy-wrap">
-        <button class="privacy-trigger" id="privacyTrigger" aria-describedby="privacyTooltip" aria-label="Location privacy info">Privacy ⓘ</button>
-        <div class="privacy-tooltip" id="privacyTooltip" role="tooltip">When you tap “Near me”, your location is used on this device only to sort stalls by distance. It is not stored.</div>
-      </div>
     </div>
 
     <!-- Sort pills -->
@@ -434,8 +430,6 @@ function setupAccessibility() {
   const ratingInfo = document.getElementById('ratingInfoBtn');
   setAria(ratingInfo, { 'aria-label': 'How ratings are calculated' });
 
-  const privacyTrigger = document.getElementById('privacyTrigger');
-  setAria(privacyTrigger, { 'aria-haspopup': 'true' });
 
   document.querySelectorAll('.sort-pill').forEach(btn => {
     setAria(btn, { role: 'button', 'aria-pressed': btn.classList.contains('active') ? 'true' : 'false' });
@@ -1244,6 +1238,10 @@ function showSearchHint(text, state = '') {
   searchHint.className = 'search-hint' + (state ? ' ' + state : '');
 }
 let searchTimeout;
+// The privacy note shows when it applies: as the visitor shares their location
+const LOCATING_HINT = 'Finding you. Your location stays on this device and is not stored.';
+const LOCATED_HINT = 'Sorted by distance from you. Your location is not stored.';
+showSearchHint(`Showing all ${MAP_DATA.locations.length} stalls`);
 
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimeout);
@@ -1289,7 +1287,7 @@ function filterLocations() {
     searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''}${priceText}${q ? ` matching "${searchInput.value.trim()}"` : ''}${unpriced ? ` · ${unpriced} have no price listed` : ''}`;
     searchHint.className = 'search-hint';
   } else if (userLatLng) {
-    searchHint.textContent = 'Sorted by distance from you';
+    searchHint.textContent = LOCATED_HINT;
     searchHint.className = 'search-hint located';
   } else {
     searchHint.textContent = `Showing all ${MAP_DATA.locations.length} stalls`;
@@ -1435,6 +1433,7 @@ locateBtn.addEventListener('click', () => {
   locateBtn.setAttribute('aria-busy', 'true');
   locateBtn.setAttribute('aria-pressed', 'true');
   locateBtn.querySelector('.btn-label').textContent = 'Locating…';
+  showSearchHint(LOCATING_HINT, 'located');
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -1525,14 +1524,14 @@ document.querySelectorAll('#sortRow .sort-pill').forEach(pill => {
 });
 
 // Hover/focus tooltips: Esc dismisses them without moving focus (WCAG 1.4.13)
-document.querySelectorAll('.header-stat, .privacy-wrap').forEach(wrap => {
+document.querySelectorAll('.header-stat').forEach(wrap => {
   const reset = () => wrap.classList.remove('tip-dismissed');
   wrap.addEventListener('mouseleave', reset);
   wrap.addEventListener('focusout', reset);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  document.querySelectorAll('.header-stat, .privacy-wrap').forEach(wrap => {
+  document.querySelectorAll('.header-stat').forEach(wrap => {
     if (wrap.matches(':hover, :focus-within')) wrap.classList.add('tip-dismissed');
   });
 });
@@ -1597,7 +1596,7 @@ function sortByDistance() {
     renderCardMeta(idx);
   }
 
-  searchHint.textContent = 'Sorted by distance from you';
+  searchHint.textContent = LOCATED_HINT;
   searchHint.className = 'search-hint located';
   setSortPillsDisabled(true);
 }
