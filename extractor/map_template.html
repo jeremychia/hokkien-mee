@@ -304,6 +304,10 @@ const map = L.map('map', {
   zoom: 15,
   zoomControl: false,
   attributionControl: false,
+  // OneMap only draws Singapore: keep the view from drifting off it
+  minZoom: 11,
+  maxBounds: [[1.13, 103.55], [1.50, 104.13]],
+  maxBoundsViscosity: 1.0,
 });
 
 // On phones the popup fills the top-right corner and covers its close button, so put zoom bottom-left
