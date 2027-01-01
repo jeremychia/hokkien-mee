@@ -309,13 +309,22 @@ const map = L.map('map', {
 // On phones the popup fills the top-right corner and covers its close button, so put zoom bottom-left
 L.control.zoom({ position: window.matchMedia('(max-width: 768px)').matches ? 'bottomleft' : 'topright' }).addTo(map);
 
-L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Original/{z}/{x}/{y}.png', {
+L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png', {
   maxZoom: 19,
 }).addTo(map);
 
 // ── Marker cluster ──────────────────────────────────────────────
+// Zoomed out, group wider so the island shows a handful of areas rather than dozens of badges
+const clusterRadius = zoom => zoom <= 12 ? 80 : zoom <= 14 ? 60 : 40;
+// One colour for every group, bigger for more stalls: a red group read as a warning
+const clusterIcon = group => {
+  const n = group.getChildCount();
+  const size = n < 10 ? 34 : n < 25 ? 42 : 50;
+  return L.divIcon({ html: `<span>${n}</span>`, className: 'hkm-cluster', iconSize: [size, size] });
+};
 const cluster = L.markerClusterGroup({
-  maxClusterRadius: 40,
+  maxClusterRadius: clusterRadius,
+  iconCreateFunction: clusterIcon,
   spiderfyOnMaxZoom: true,
   showCoverageOnHover: false,
   zoomToBoundsOnClick: true,
@@ -1242,6 +1251,7 @@ searchInput.addEventListener('input', () => {
 });
 
 let priceMax = null;  // null = any; else a plain plate must cost at most this
+let lastFittedQuery = '';
 
 /** Whether a place passes the price filter (always, when it is off). */
 function priceOk(idx) {
@@ -1256,18 +1266,22 @@ function filterLocations() {
   const prev = locationList.querySelector('.no-results');
   if (prev) prev.remove();
 
+  // The map shows the same stalls as the list
   let visible = 0;
+  const matched = [];
   for (const [idx, card] of Object.entries(cardMap)) {
     const match = (!q || card.dataset.search.includes(q)) && priceOk(idx);
     card.style.display = match ? '' : 'none';
-    if (match) visible++;
+    const marker = markerMap[idx];
+    if (match && !cluster.hasLayer(marker)) cluster.addLayer(marker);
+    else if (!match && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+    if (match) { visible++; matched.push([locData[idx].lat, locData[idx].lng]); }
   }
-  // The price filter clears the map too (search only narrows the list).
-  for (const [idx, marker] of Object.entries(markerMap)) {
-    const show = priceOk(idx);
-    if (show && !cluster.hasLayer(marker)) cluster.addLayer(marker);
-    else if (!show && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+  // A new search moves the map to its matches
+  if (q && q !== lastFittedQuery && matched.length) {
+    map.fitBounds(matched, { padding: [60, 60], maxZoom: 16, animate: !prefersReducedMotion.matches });
   }
+  lastFittedQuery = q;
 
   const priceText = priceMax === null ? '' : ` with a plate up to $${priceMax}`;
   const unpriced = priceMax === null ? 0 : MAP_DATA.locations.filter(l => !l.price).length;
@@ -1770,13 +1784,13 @@ const initialId = urlParams.get('id');
 map.whenReady(() => {
   if (initialId && initialId in idToIndex) {
     const idx = idToIndex[initialId];
+    const loc = locData[idx];
+    // Clustering stops at zoom 17, so the stall's own pin is on the map there
     setTimeout(() => {
-      const marker = markerMap[idx];
-      cluster.zoomToShowLayer(marker, () => {
-        marker.openPopup();
-        setActiveLocation(idx);
-        scrollCardIntoView(idx);
-      });
+      map.setView([loc.lat, loc.lng], 17, { animate: false });
+      markerMap[idx].openPopup();
+      setActiveLocation(idx);
+      scrollCardIntoView(idx);
     }, 500);
   }
 });

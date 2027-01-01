@@ -351,11 +351,11 @@ Results outside Singapore's bounding box (lat 1.15–1.47, lng 103.60–104.05) 
 
 The generated map (`docs/index.html`) includes:
 
-- 🗺️ **Interactive map** — Leaflet 1.9.4 with OneMap Singapore tiles and MarkerCluster
-- 📍 **Custom markers** — Hokkien Mee bowl icon for each stall location; from zoom 16 each pin also shows the price of the cheapest plate
+- 🗺️ **Interactive map** — Leaflet 1.9.4 with OneMap's Grey tiles, so the stall pins stand out, and MarkerCluster
+- 📍 **Custom markers** — Hokkien Mee bowl icon for each stall location
 - ⭐ **Sentiment ratings** — star ratings (1-5) based on comment sentiment analysis
 - 🏷️ **Stall name first, address second** — a place is titled by the stall its posts name most (e.g. "Chuan Fried Hokkien Prawn Mee"), with the address and **postal code** underneath ("Singapore 370080" in the popup, the shorter "(S) 370080" on the narrow sidebar card), since the postal code is what people navigate by. Other stalls named there appear in the popup ("Also named"). Places with no stall name fall back to the venue name from the address.
-- 🔍 **Location search** — filter sidebar by location or stall name
+- 🔍 **Location search** — filter the list and the map by location or stall name, and move the map to the matches
 - 📡 **"Near me" geolocation** — uses browser Geolocation API with haversine distance calculation, sorts stalls by proximity
 - 🖼️ **Photo thumbnails** — sidebar cards show actual food photos from posts
 - 💬 **Rich popups** — click a marker to see all posts for that location with images, reactions, and Facebook links
