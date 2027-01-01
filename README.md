@@ -361,7 +361,7 @@ The generated map (`docs/index.html`) includes:
 - 💬 **Rich popups** — click a marker to see all posts for that location with images, reactions, and Facebook links
 - 🔗 **Image lightbox** — click any photo to enlarge
 - 📊 **Metadata badge** — shows total posts, locations, and average rating with privacy tooltip
-- 📱 **Responsive** — works on mobile with collapsible sidebar
+- 📱 **Responsive** — works on mobile with collapsible sidebar; on a phone a stall opens in a sheet from the bottom, so the map and the pin stay in view
 - ♿ **Accessibility** — high-contrast mode, keyboard navigation, reduced motion support, ARIA labels
 
 ---
