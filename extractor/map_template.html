@@ -1059,9 +1059,12 @@ MAP_DATA.locations.forEach((loc, i) => {
   locData[i] = loc;
 
   // Marker with custom HKM icon
+  // The cheapest plate, shown under the pin once the map is zoomed in to street level
+  const pinPrice = loc.price
+    ? `<span class="marker-price${priceIsStale(loc.price) ? ' stale' : ''}" aria-hidden="true">${money(loc.price.from)}</span>` : '';
   const marker = L.marker([loc.lat, loc.lng], {
     icon: L.divIcon({
-      html: `<div class="marker-icon">${HKM_MARKER_SVG}</div>`,
+      html: `<div class="marker-icon">${HKM_MARKER_SVG}</div>${pinPrice}`,
       className: '',
       iconSize: [36, 36],
       iconAnchor: [18, 18],
@@ -1090,7 +1093,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   // Markers are focusable buttons; give them the stall name (re-applied each time the cluster re-adds them)
   marker.on('add', () => {
     const el = marker.getElement();
-    if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${postCountLabel(postCount)}`);
+    if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${loc.price ? `from ${money(loc.price.from)}, ` : ''}${postCountLabel(postCount)}`);
   });
   cluster.addLayer(marker);
   markerMap[i] = marker;
@@ -1170,6 +1173,12 @@ MAP_DATA.locations.forEach((loc, i) => {
 ensureRovingCard();
 
 map.addLayer(cluster);
+
+// Street level is where a visitor compares stalls, so the pins carry their price there
+const PIN_PRICE_ZOOM = 16;
+const syncPinPrices = () => map.getContainer().classList.toggle('show-prices', map.getZoom() >= PIN_PRICE_ZOOM);
+map.on('zoomend', syncPinPrices);
+syncPinPrices();
 
 // ── Stats ───────────────────────────────────────────────────────
 document.getElementById('statStalls').textContent = MAP_DATA.locations.length;
