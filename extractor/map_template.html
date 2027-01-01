@@ -241,6 +241,15 @@
   </div>
 </div>
 
+<!-- Stall details on phones: a sheet from the bottom keeps the map and the pin in view -->
+<section class="sheet" id="sheet" aria-label="Stall details" hidden>
+  <div class="sheet-bar">
+    <button class="sheet-handle" id="sheetHandle" type="button" aria-expanded="false" aria-label="Show more of this stall"></button>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Close stall details">×</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
 <!-- Map attribution -->
 <div class="map-attr">
   Map © <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener">OneMap</a>
@@ -307,8 +316,9 @@ const map = L.map('map', {
   attributionControl: false,
 });
 
-// On phones the popup fills the top-right corner and covers its close button, so put zoom bottom-left
-L.control.zoom({ position: window.matchMedia('(max-width: 768px)').matches ? 'bottomleft' : 'topright' }).addTo(map);
+// Phones show a stall in a bottom sheet instead of a map popup
+const phoneLayout = window.matchMedia('(max-width: 768px)').matches;
+L.control.zoom({ position: phoneLayout ? 'bottomleft' : 'topright' }).addTo(map);
 
 L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png', {
   maxZoom: 19,
@@ -750,6 +760,7 @@ function buildPopupHtml(loc) {
     fullDataReady.then(() => {
       const popup = map.openPopups ? null : null;
       // Find and refresh any open popup for this location
+      if (sheetIdx !== null && locData[sheetIdx] === loc) renderSheet();
       map.eachLayer(layer => {
         if (layer.getPopup && layer.isPopupOpen && layer.isPopupOpen()) {
           const p = layer.getPopup();
@@ -1079,7 +1090,7 @@ MAP_DATA.locations.forEach((loc, i) => {
     }),
   });
 
-  marker.bindPopup(() => buildPopupHtml(loc), {
+  if (!phoneLayout) marker.bindPopup(() => buildPopupHtml(loc), {
     maxWidth: 360,
     minWidth: 250,
     maxHeight: Math.max(420, Math.min(640, window.innerHeight - 140)),
@@ -1094,6 +1105,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   );
 
   marker.on('click', () => {
+    if (phoneLayout) openSheet(i);
     setActiveLocation(i);
     scrollCardIntoView(i);
   });
@@ -1155,7 +1167,7 @@ MAP_DATA.locations.forEach((loc, i) => {
     map.setView([loc.lat, loc.lng], 17, { animate: !prefersReducedMotion.matches });
     const delay = prefersReducedMotion.matches ? 0 : 350;
     setTimeout(() => {
-      marker.openPopup();
+      openStall(i);
       setActiveLocation(i);
     }, delay);
     if (window.innerWidth <= 768) {
@@ -1644,6 +1656,7 @@ searchInput.addEventListener('input', () => {
 map.on('click', () => {
   if (window.innerWidth <= 768)
     document.getElementById('sidebar').classList.remove('open');
+  closeSheet();
 });
 
 // ── Lightbox ────────────────────────────────────────────────────
@@ -1661,7 +1674,7 @@ let lightboxReturnFocus = null;
 
 /** Make everything behind a modal dialog inert (dialogs live at the body root). */
 function setBackgroundInert(on) {
-  document.querySelectorAll('.header, .main, .map-attr').forEach(el => { el.inert = on; });
+  document.querySelectorAll('.header, .main, .map-attr, .sheet').forEach(el => { el.inert = on; });
 }
 
 function setMapInteractionLocked(locked) {
@@ -1777,6 +1790,62 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
 
+// ── Bottom sheet (phones) ───────────────────────────────────────
+const sheet = document.getElementById('sheet');
+const sheetBody = document.getElementById('sheetBody');
+const sheetHandle = document.getElementById('sheetHandle');
+let sheetIdx = null;
+
+/** Open a stall the way this layout shows it: a popup on the map, or the sheet on a phone. */
+function openStall(idx) {
+  if (phoneLayout) openSheet(idx);
+  else markerMap[idx].openPopup();
+}
+
+function renderSheet() {
+  sheetBody.innerHTML = buildPopupHtml(locData[sheetIdx]);
+  sheetBody.scrollTop = 0;
+}
+
+function setSheetExpanded(expanded) {
+  sheet.classList.toggle('expanded', expanded);
+  sheetHandle.setAttribute('aria-expanded', String(expanded));
+  sheetHandle.setAttribute('aria-label', expanded ? 'Show less of this stall' : 'Show more of this stall');
+}
+
+function openSheet(idx) {
+  sheetIdx = idx;
+  setSheetExpanded(false);
+  renderSheet();
+  sheet.hidden = false;
+  // Keep the pin in the strip of map above the sheet
+  const size = map.getSize();
+  const pin = map.latLngToContainerPoint([locData[idx].lat, locData[idx].lng]);
+  map.panBy([pin.x - size.x / 2, pin.y - (size.y - sheet.offsetHeight) / 2], { animate: !prefersReducedMotion.matches });
+  const title = sheetBody.querySelector('.tp-name');
+  if (title) title.focus({ preventScroll: true });
+}
+
+function closeSheet() {
+  if (sheet.hidden) return;
+  const hadFocus = sheet.contains(document.activeElement);
+  sheet.hidden = true;
+  sheetBody.innerHTML = '';
+  const marker = markerMap[sheetIdx];
+  sheetIdx = null;
+  if (hadFocus && marker && marker.getElement()) marker.getElement().focus({ preventScroll: true });
+}
+
+sheetHandle.addEventListener('click', () => setSheetExpanded(!sheet.classList.contains('expanded')));
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+// Scrolling the details up is the same gesture as pulling the sheet up
+sheetBody.addEventListener('scroll', () => { if (sheetBody.scrollTop > 24) setSheetExpanded(true); }, { passive: true });
+// Capture phase: runs before the dialogs' own Escape handlers, so Escape closes only the topmost layer
+document.addEventListener('keydown', (e) => {
+  const dialogOpen = document.querySelector('.lightbox.open, .report-modal-backdrop.open');
+  if (e.key === 'Escape' && !sheet.hidden && !dialogOpen) closeSheet();
+}, true);
+
 // ── Fit map to markers ──────────────────────────────────────────
 if (MAP_DATA.locations.length > 0) {
   const bounds = L.latLngBounds(MAP_DATA.locations.map(l => [l.lat, l.lng]));
@@ -1805,7 +1874,7 @@ map.whenReady(() => {
     // Clustering stops at zoom 17, so the stall's own pin is on the map there
     setTimeout(() => {
       map.setView([loc.lat, loc.lng], 17, { animate: false });
-      markerMap[idx].openPopup();
+      openStall(idx);
       setActiveLocation(idx);
       scrollCardIntoView(idx);
     }, 500);

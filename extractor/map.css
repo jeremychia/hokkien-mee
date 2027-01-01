@@ -664,6 +664,43 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   .leaflet-popup-close-button { width: 40px !important; height: 40px !important; line-height: 40px !important; font-size: 20px !important; top: 8px !important; right: 8px !important; }
 }
 
+/* ── Bottom sheet (phones) ───────────────────────────────────── */
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  z-index: 1060;
+  display: flex; flex-direction: column;
+  max-height: 52vh;
+  background: var(--card);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px rgba(40,25,10,0.22);
+  transition: max-height 0.25s ease;
+  animation: sheet-in 0.25s ease-out;
+}
+.sheet[hidden] { display: none; }
+.sheet.expanded { max-height: calc(100vh - var(--header-height) - 8px); }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+.sheet-bar { position: relative; flex: none; height: 44px; }
+.sheet-handle {
+  position: absolute; inset: 0 56px;
+  border: 0; background: none; cursor: pointer;
+}
+.sheet-handle::before {
+  content: ''; position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+  width: 40px; height: 5px; border-radius: 3px; background: var(--border);
+}
+.sheet-close {
+  position: absolute; top: 2px; right: 6px;
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: var(--bg);
+  color: var(--text-secondary); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.sheet-handle:focus-visible, .sheet-close:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+/* A short photo strip, so the name, price and directions show without scrolling */
+.sheet .tp-hero { aspect-ratio: 3 / 1; }
+.sheet .tp { padding-top: 0; }
+.sheet .tp-name:focus { outline: none; }
+
 /* ── Loading ─────────────────────────────────────────────────── */
 .loading-overlay {
   position: fixed; inset: 0;
