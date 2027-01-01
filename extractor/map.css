@@ -659,6 +659,11 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   /* 44px is the smallest target a thumb hits reliably */
   .header { padding: 0 8px 0 4px; }
   .header-group { display: none; }  /* the sidebar footer links to the same group */
+  /* the list's controls: 44px tall, the smallest target a thumb hits reliably */
+  .search-input { min-height: 44px; font-size: 16px; }
+  .locate-btn { min-width: 44px; min-height: 44px; }
+  .sort-pill { min-height: 44px; padding: 0 12px; }
+  .rating-info-btn { min-width: 44px; min-height: 44px; }
   .sidebar-toggle { flex: none; width: 44px; height: 44px; padding: 0; }
   .leaflet-touch .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; }
   .leaflet-popup-close-button { width: 40px !important; height: 40px !important; line-height: 40px !important; font-size: 20px !important; top: 8px !important; right: 8px !important; }
