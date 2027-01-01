@@ -531,21 +531,15 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   box-shadow: 0 0 0 4px rgba(59,130,246,0.25), 0 2px 6px rgba(0,0,0,0.3);
 }
 
-/* MarkerCluster overrides */
-.marker-cluster-small { background-color: rgba(200,118,28,0.20) !important; }
-.marker-cluster-small div {
-  background-color: rgba(200,118,28,0.78) !important;
-  color: white !important; font-weight: 700;
-}
-.marker-cluster-medium { background-color: rgba(192,58,31,0.25) !important; }
-.marker-cluster-medium div {
-  background-color: rgba(192,58,31,0.80) !important;
-  color: white !important; font-weight: 700;
-}
-.marker-cluster-large { background-color: rgba(142,42,20,0.30) !important; }
-.marker-cluster-large div {
-  background-color: rgba(142,42,20,0.88) !important;
-  color: white !important; font-weight: 700;
+/* Stall groups: one colour, size says how many */
+.hkm-cluster {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-marker);
+  color: #fff;
+  font: 700 13px var(--font);
 }
 
 /* Leaflet tooltip */

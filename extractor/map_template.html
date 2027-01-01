@@ -314,8 +314,17 @@ L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 // ── Marker cluster ──────────────────────────────────────────────
+// Zoomed out, group wider so the island shows a handful of areas rather than dozens of badges
+const clusterRadius = zoom => zoom <= 12 ? 80 : zoom <= 14 ? 60 : 40;
+// One colour for every group, bigger for more stalls: a red group read as a warning
+const clusterIcon = group => {
+  const n = group.getChildCount();
+  const size = n < 10 ? 34 : n < 25 ? 42 : 50;
+  return L.divIcon({ html: `<span>${n}</span>`, className: 'hkm-cluster', iconSize: [size, size] });
+};
 const cluster = L.markerClusterGroup({
-  maxClusterRadius: 40,
+  maxClusterRadius: clusterRadius,
+  iconCreateFunction: clusterIcon,
   spiderfyOnMaxZoom: true,
   showCoverageOnHover: false,
   zoomToBoundsOnClick: true,
