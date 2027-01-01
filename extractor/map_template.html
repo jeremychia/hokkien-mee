@@ -1102,6 +1102,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   marker.on('add', () => {
     const el = marker.getElement();
     if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${loc.price ? `from ${money(loc.price.from)}, ` : ''}${postCountLabel(postCount)}`);
+    if (el) el.classList.toggle('pin-active', activeLocationIdx === i);  // the cluster re-creates the element
   });
   cluster.addLayer(marker);
   markerMap[i] = marker;
@@ -1164,6 +1165,9 @@ MAP_DATA.locations.forEach((loc, i) => {
   };
 
   card.addEventListener('click', focusCard);
+  // Pointing at a card marks its pin, or the group it is in, so the list and the map read as one
+  card.addEventListener('mouseenter', () => setPinHover(i, true));
+  card.addEventListener('mouseleave', () => setPinHover(i, false));
   card.addEventListener('keydown', (event) => {
     const currentIdx = Number(card.dataset.idx);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -1208,12 +1212,32 @@ function setActiveLocation(idx) {
   if (activeLocationIdx !== null && cardMap[activeLocationIdx]) {
     cardMap[activeLocationIdx].classList.remove('active');
     cardButton(cardMap[activeLocationIdx]).removeAttribute('aria-current');
+    setPinActive(activeLocationIdx, false);
   }
   activeLocationIdx = idx;
   if (cardMap[idx]) {
     cardMap[idx].classList.add('active');
     cardButton(cardMap[idx]).setAttribute('aria-current', 'true');
+    setPinActive(idx, true);
   }
+}
+
+/** The selected stall's pin is drawn larger and above its neighbours. */
+function setPinActive(idx, on) {
+  const marker = markerMap[idx];
+  marker.setZIndexOffset(on ? 1000 : 0);
+  const el = marker.getElement();
+  if (el) el.classList.toggle('pin-active', on);
+}
+
+/** The pin on screen for a stall: its own, or the group it is folded into. */
+let hoveredPin = null;
+function setPinHover(idx, on) {
+  if (hoveredPin) { hoveredPin.classList.remove('pin-hover'); hoveredPin = null; }
+  if (!on) return;
+  const shown = cluster.getVisibleParent(markerMap[idx]);
+  hoveredPin = shown && shown.getElement ? shown.getElement() : null;
+  if (hoveredPin) hoveredPin.classList.add('pin-hover');
 }
 
 function scrollCardIntoView(idx) {

@@ -481,6 +481,9 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   background: var(--bg-noodle);
 }
 .leaflet-marker-icon:hover .marker-icon { transform: scale(1.15); }
+/* The stall whose card is pointed at or selected */
+.pin-hover .marker-icon, .pin-active .marker-icon { transform: scale(1.3); border-color: var(--primary); }
+.hkm-cluster.pin-hover { box-shadow: 0 0 0 5px var(--primary-light), 0 0 0 7px var(--primary); }
 
 /* Price under a pin, shown only at street level */
 .marker-price {
