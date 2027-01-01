@@ -1630,6 +1630,7 @@ function syncSidebarState() {
 }
 sidebarToggle.setAttribute('aria-controls', 'sidebar');
 sidebarToggle.addEventListener('click', () => {
+  closeSheet();  // the list and a stall's sheet never show at once
   sidebarEl.classList.toggle('open');
   syncSidebarState();  // un-inert before focusing (the observer runs a tick later)
   if (sidebarEl.classList.contains('open') && mobileQuery.matches) {
@@ -1642,6 +1643,7 @@ syncSidebarState();
 
 const mapSearchText = document.getElementById('mapSearchText');
 document.getElementById('mapSearch').addEventListener('click', () => {
+  closeSheet();
   sidebarEl.classList.add('open');
   syncSidebarState();  // un-inert before focusing
   searchInput.focus();
