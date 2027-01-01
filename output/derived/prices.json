@@ -1,6 +1,1359 @@
 {
- "generated_at": "2026-12-04T10:15:30.806060+01:00",
+ "generated_at": "2027-01-01T16:35:33.432106+01:00",
  "observations": [
+  {
+   "id": "img:29462370106764793_2",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "soonhock",
+   "stall": "SOON HOCK / 順福",
+   "post_key": "29462370106764793",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29462370106764793/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29462370106764793_2",
+   "date": "2027-01-01",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "$5 /$8.5/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.5,
+     "quote": "$5 /$8.5/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$5 /$8.5/$12"
+    }
+   ],
+   "board_text": "福建炒虾面 $5 /$8.5/$12\nFried Hokkien Prawn Noodle"
+  },
+  {
+   "id": "post:29461162846885519",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29461162846885519",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29461162846885519/",
+   "title": null,
+   "source_name": null,
+   "date": "2027-01-01",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "Adequate ingredients (2 prawns, lots of 3 layer pork and sotong) for this $5 plate."
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29448649584803512_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "mr",
+   "stall": "Mr. Hokkien Mee / 虾面佬",
+   "post_key": "29448649584803512",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29448649584803512/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29448649584803512_0",
+   "date": "2026-12-31",
+   "date_precision": "hour",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.5,
+     "quote": "$6.50 福建炒虾面 Prawn Fried Hokkien Mee"
+    },
+    {
+     "label": null,
+     "amount": 9.0,
+     "quote": "$9.00 福建炒虾面 Prawn Fried Hokkien Mee"
+    }
+   ],
+   "board_text": "$6.50 / $9.00 福建炒虾面 Prawn Fried Hokkien Mee\n$13.00 虾婆福建面 Crayfish Fried Hokkien Mee\n$8.00 炸鱼福建面 Fried Fish Hokkien Mee"
+  },
+  {
+   "id": "img:29447115371623600_2",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29447115371623600",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29447115371623600/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29447115371623600_2",
+   "date": "2026-12-31",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12"
+  },
+  {
+   "id": "img:29417927541209050_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG 炒福建虾面 / Hokkien Mee",
+   "post_key": "29417927541209050",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29417927541209050/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29417927541209050_1",
+   "date": "2026-12-28",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Hokkien Mee $6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "Hokkien Mee $6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "Hokkien Mee $6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "Hokkien Mee $6/$8/$10/$12"
+    }
+   ],
+   "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12"
+  },
+  {
+   "id": "img:29408905908777880_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "fungyidelights",
+   "stall": "FUNG YI DELIGHTS / 豐億",
+   "post_key": "29408905908777880",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29408905908777880/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29408905908777880_1",
+   "date": "2026-12-28",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+    }
+   ],
+   "board_text": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee\n$9/$13 鲍鱼福建面 Abalone Hokkien Mee\n$9.50/$12 乌巴叶福建面 Opeh Leaf Hokkien Mee"
+  },
+  {
+   "id": "post:29417927541209050",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG 炒福建虾面 / Hokkien Mee",
+   "post_key": "29417927541209050",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29417927541209050/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-28",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6 plate got 3 prawns"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29408905908777880",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "fungyidelights",
+   "stall": "FUNG YI DELIGHTS / 豐億",
+   "post_key": "29408905908777880",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29408905908777880/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-28",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "HKM - 10 SGD"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29400020026333135_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29400020026333135",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29400020026333135/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29400020026333135_1",
+   "date": "2026-12-27",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12"
+  },
+  {
+   "id": "post:29405208622480942",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29405208622480942",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29405208622480942/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-27",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 7.5,
+     "quote": "from S$7.50"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:25604648269203682_1",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "umami",
+   "stall": "UMAMI",
+   "post_key": "25604648269203682",
+   "url": "https://www.facebook.com/groups/227074250721100/permalink/25604648269203682/",
+   "title": null,
+   "source_name": null,
+   "image_id": "25604648269203682_1",
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6 / $8"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6 / $8"
+    }
+   ],
+   "board_text": "$6 / $8"
+  },
+  {
+   "id": "img:29387805680887903_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "originalsimonroad",
+   "stall": "ORIGINAL SIMON ROAD HOKKIEN MEE",
+   "post_key": "29387805680887903",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29387805680887903/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29387805680887903_0",
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "炒福建面 Fried Hokkien Mee $6/$8/$10"
+  },
+  {
+   "id": "img:29395258506809287_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "umami",
+   "stall": "UMAMI / 乌妈咪",
+   "post_key": "29395258506809287",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29395258506809287/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29395258506809287_1",
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6 / $8"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6 / $8"
+    }
+   ],
+   "board_text": "$6 / $8"
+  },
+  {
+   "id": "post:25604648269203682",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "umami",
+   "stall": "UMAMI",
+   "post_key": "25604648269203682",
+   "url": "https://www.facebook.com/groups/227074250721100/permalink/25604648269203682/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "This is the smaller of the two sizes ($6 & $8) avail"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "This is the smaller of the two sizes ($6 & $8) avail"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29397658113235993",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29397658113235993",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29397658113235993/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": "Small",
+     "amount": 7.5,
+     "quote": "Price: small S$7.50"
+    },
+    {
+     "label": "Large",
+     "amount": 10.5,
+     "quote": "large S$10.50"
+    },
+    {
+     "label": "Big prawn",
+     "amount": 13.9,
+     "quote": "big prawn S$13.90"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29395258506809287",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "umami",
+   "stall": "UMAMI / 乌妈咪",
+   "post_key": "29395258506809287",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29395258506809287/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-26",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "the smaller of the two sizes ($6 & $8)"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "the smaller of the two sizes ($6 & $8)"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29365846283083843_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "chinatowncomplex",
+   "stall": "Chinatown Complex",
+   "post_key": "29365846283083843",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29365846283083843/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29365846283083843_1",
+   "date": "2026-12-25",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+    }
+   ],
+   "board_text": "炒福建面 Fried Hokkien Noodle $6/8/10"
+  },
+  {
+   "id": "img:29320790537589418_0",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "doublehappiness",
+   "stall": "Double Happiness Fried Hokkien Mee / 双喜炒福建虾面",
+   "post_key": "29320790537589418",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29320790537589418/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29320790537589418_0",
+   "date": "2026-12-25",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "S$5.00"
+    }
+   ],
+   "board_text": "Fried Hokkien Mee\n福建虾面\nS$5.00"
+  },
+  {
+   "id": "post:29320790537589418",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "doublehappiness",
+   "stall": "Double Happiness Fried Hokkien Mee / 双喜炒福建虾面",
+   "post_key": "29320790537589418",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29320790537589418/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-25",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "for $5"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29320555150946290",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29320555150946290",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29320555150946290/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-25",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "Plates are S$5 or S$6"
+    },
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Plates are S$5 or S$6"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29331117033223435",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29331117033223435",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29331117033223435/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-20",
+   "date_precision": "day",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "for S$6"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29295405803461225",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29295405803461225",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29295405803461225/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-19",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6 got 3 prawns, pork belly but I find a little bit of sotong"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29283749201293552",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29283749201293552",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29283749201293552/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-19",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "ordered this $8 portion"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29263084806693325",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29263084806693325",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29263084806693325/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-19",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "At $6, it's such a satisfying meal."
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29250812764587196",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29250812764587196",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29250812764587196/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-19",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": "pack",
+     "amount": 8.0,
+     "quote": "Ordered the $8 pack to take away"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29286432047691934_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29286432047691934",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29286432047691934/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29286432047691934_0",
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "$6/$8/$10"
+  },
+  {
+   "id": "img:29270052842663188_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "firststreet",
+   "stall": "FIRST STREET FRIED PRAWN NOODLES / 第一街炒虾面",
+   "post_key": "29270052842663188",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29270052842663188/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29270052842663188_1",
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": "Small",
+     "amount": 6.5,
+     "quote": "SMALL $6.5"
+    },
+    {
+     "label": "Regular",
+     "amount": 8.0,
+     "quote": "REGULAR $8.0"
+    },
+    {
+     "label": "Large",
+     "amount": 10.0,
+     "quote": "LARGE $10"
+    }
+   ],
+   "board_text": "FRIED PRAWN NOODLES 炒虾面\nSMALL $6.5  REGULAR $8.0\nLARGE $10\nTIGER PRAWN FRIED PRAWN NOODLES $12 大虾炒虾面"
+  },
+  {
+   "id": "img:29264706233197849_1",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "老三",
+   "stall": "老三",
+   "post_key": "29264706233197849",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29264706233197849/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29264706233197849_1",
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6.00"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$8.00"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$10.00"
+    }
+   ],
+   "board_text": "HOKKIEN MEE\n福建面\n$6.00\n$8.00\n$10.00\nKosong $3.50\nAdd egg 加蛋 $1.00"
+  },
+  {
+   "id": "img:29264706233197849_2",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "tasbic",
+   "stall": "tasbic",
+   "post_key": "29264706233197849",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29264706233197849/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29264706233197849_2",
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6.00"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$8.00"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$10.00"
+    }
+   ],
+   "board_text": "HOKKIEN MEE\n福建面\n$6.00\n$8.00\n$10.00"
+  },
+  {
+   "id": "post:29286432047691934",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29286432047691934",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29286432047691934/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "7 prawns for $10"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29264706233197849",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "老三",
+   "stall": "老三",
+   "post_key": "29264706233197849",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29264706233197849/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Fujian fried shrimp noodles $6.00"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29249717411363398",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29249717411363398",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29249717411363398/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "the S$10 portion"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29249565201378619",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29249565201378619",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29249565201378619/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6 with extra $1 egg"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29142248752110265_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29142248752110265",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142248752110265_0",
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "Hokkien Mee $6/$8/$10/$12\nLa La Bee Hoon $6/$8/$10/$12"
+  },
+  {
+   "id": "img:29142248752110265_2",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "AH ONG",
+   "post_key": "29142248752110265",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29142248752110265_2",
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$6/$8/$10/$12"
+    }
+   ],
+   "board_text": "AH ONG 炒福建虾面 福建虾面 Hokkien Mee $6/$8/$10/$12 ; 啦啦米粉 La La Bee Hoon $6/$8/$10/$12"
+  },
+  {
+   "id": "post:29239167122418427",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29239167122418427",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29239167122418427/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Ordered both the $6 and $8 portions"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "Ordered both the $6 and $8 portions"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29237753152559824",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29237753152559824",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29237753152559824/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "pretty generous for S$5"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29236603149341491",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29236603149341491",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29236603149341491/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "S$6 / S$8 / S$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "S$6 / S$8 / S$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "S$6 / S$8 / S$10"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29225903237078149",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29225903237078149",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29225903237078149/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "I ordered the $6 plate"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29189227254079081",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "foodvillage",
+   "stall": "Food Village Hokkien Mee",
+   "post_key": "29189227254079081",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29189227254079081/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": "medium",
+     "amount": 8.0,
+     "quote": "Level 2 Food Village HKM medium for $8"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29168875129447627",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "shiok",
+   "stall": "shiok hokkien mee",
+   "post_key": "29168875129447627",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29168875129447627/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 10.5,
+     "quote": "Shared this $10.50 portion"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29165542743114199",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "rainbowricehouse",
+   "stall": "Rainbow Rice House",
+   "post_key": "29165542743114199",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29165542743114199/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-12",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": "small",
+     "amount": 6.0,
+     "quote": "$6 small plates comes with 3 fresh small prawns, pork belly and sotong."
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "img:29192676353734171_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29192676353734171",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29192676353734171/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29192676353734171_0",
+   "date": "2026-12-11",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "$6/$8/$10"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "$6/$8/$10"
+    }
+   ],
+   "board_text": "$6/$8/$10"
+  },
+  {
+   "id": "img:29178672881801185_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "lixing",
+   "stall": "LI XING FRIED HOKKIEN PRAWN MEE / 利兴",
+   "post_key": "29178672881801185",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29178672881801185/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29178672881801185_0",
+   "date": "2026-12-11",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.5,
+     "quote": "$5.50/$7/$9/$12"
+    },
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "$5.50/$7/$9/$12"
+    },
+    {
+     "label": null,
+     "amount": 9.0,
+     "quote": "$5.50/$7/$9/$12"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "$5.50/$7/$9/$12"
+    }
+   ],
+   "board_text": "① 炒福建虾面 Fried Hokkien Prawn Mee: $5.50/$7/$9/$12\n② 带子炒福建虾面 Fried Hokkien Prawn Mee w/ Scallop: $6.50/$8/$12/$15"
+  },
+  {
+   "id": "img:29156657824002691_0",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "yiji",
+   "stall": "YI JI FRIED HOKKIEN PRAWN MEE / 義記福建炒蝦面",
+   "post_key": "29156657824002691",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29156657824002691/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29156657824002691_0",
+   "date": "2026-12-11",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6/$9"
+    },
+    {
+     "label": null,
+     "amount": 9.0,
+     "quote": "$6/$9"
+    }
+   ],
+   "board_text": "Yi Ji Fried Hokkien Prawn Mee $6/$9\n菜头粿(黑/白) Carrot Cake (Black or White) $4/$6\n蚝煎、虾煎 Fried Oyster, Prawn Omelette $6/$9"
+  },
+  {
+   "id": "post:29192676353734171",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29192676353734171",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29192676353734171/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-11",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "My portion is $6"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29178672881801185",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "lixing",
+   "stall": "LI XING FRIED HOKKIEN PRAWN MEE / 利兴",
+   "post_key": "29178672881801185",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29178672881801185/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-11",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "We ordered the $7 portion"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "press:https://sethlui.com/ah-ong-hokkien-mee-reopens-geylang-bahru-singapore-dec-2026/|ahong",
+   "source": "press",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "ahong",
+   "stall": "ah ong hokkien mee",
+   "post_key": null,
+   "date": "2026-12-05",
+   "date_precision": "day",
+   "url": "https://sethlui.com/ah-ong-hokkien-mee-reopens-geylang-bahru-singapore-dec-2026/",
+   "title": "Ah Ong Hokkien Mee reopens after closure due to owner’s health",
+   "source_name": "Seth Lui",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)"
+    },
+    {
+     "label": null,
+     "amount": 8.0,
+     "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)"
+    },
+    {
+     "label": null,
+     "amount": 10.0,
+     "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)"
+    },
+    {
+     "label": null,
+     "amount": 12.0,
+     "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29154489337552873",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29154489337552873",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29154489337552873/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-05",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "Ordered the $6 plate."
+    }
+   ],
+   "board_text": ""
+  },
   {
    "id": "press:https://danielfooddiary.com/2026/12/04/fungyidelights/|fungyi",
    "source": "press",
@@ -66,19 +1419,19 @@
    "board_text": ""
   },
   {
-   "id": "img:29142248752110265_0",
+   "id": "img:29120089784326162_3",
    "source": "storefront",
    "confidence": "high",
    "as_of": null,
    "stall_key": "ahong",
-   "stall": "AH ONG",
-   "post_key": "29142248752110265",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
+   "stall": "Ah Ong Hokkien Mee",
+   "post_key": "29120089784326162",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29120089784326162/",
    "title": null,
    "source_name": null,
-   "image_id": "29142248752110265_0",
+   "image_id": "29120089784326162_3",
    "date": "2026-12-04",
-   "date_precision": "minute",
+   "date_precision": "week",
    "prices": [
     {
      "label": null,
@@ -104,44 +1457,6 @@
    "board_text": "Hokkien Mee $6/$8/$10/$12\nLa La Bee Hoon $6/$8/$10/$12"
   },
   {
-   "id": "img:29142248752110265_2",
-   "source": "storefront",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "ahong",
-   "stall": "AH ONG",
-   "post_key": "29142248752110265",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29142248752110265/",
-   "title": null,
-   "source_name": null,
-   "image_id": "29142248752110265_2",
-   "date": "2026-12-04",
-   "date_precision": "minute",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 10.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 12.0,
-     "quote": "$6/$8/$10/$12"
-    }
-   ],
-   "board_text": "AH ONG 炒福建虾面 福建虾面 Hokkien Mee $6/$8/$10/$12 ; 啦啦米粉 La La Bee Hoon $6/$8/$10/$12"
-  },
-  {
    "id": "img:29142227158779091_1",
    "source": "storefront",
    "confidence": "medium",
@@ -154,7 +1469,7 @@
    "source_name": null,
    "image_id": "29142227158779091_1",
    "date": "2026-12-04",
-   "date_precision": "hour",
+   "date_precision": "week",
    "prices": [
     {
      "label": null,
@@ -187,7 +1502,7 @@
    "source_name": null,
    "image_id": "29142227158779091_2",
    "date": "2026-12-04",
-   "date_precision": "hour",
+   "date_precision": "week",
    "prices": [
     {
      "label": null,
@@ -206,6 +1521,72 @@
     }
    ],
    "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
+  },
+  {
+   "id": "img:29131969666471507_2",
+   "source": "storefront",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29131969666471507_2",
+   "date": "2026-12-04",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "FRIED HOKKIEN NOODLE $5.00"
+    },
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "$6.00"
+    },
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "$7.00"
+    }
+   ],
+   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00\nSELF - SERVICE\nOFF ON EVERY TUESDAY"
+  },
+  {
+   "id": "img:29131969666471507_3",
+   "source": "storefront",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "image_id": "29131969666471507_3",
+   "date": "2026-12-04",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 5.0,
+     "quote": "FRIED HOKKIEN NOODLE $5.00"
+    },
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "FRIED HOKKIEN NOODLE $6.00"
+    },
+    {
+     "label": null,
+     "amount": 7.0,
+     "quote": "FRIED HOKKIEN NOODLE $7.00"
+    }
+   ],
+   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00"
   },
   {
    "id": "img:29142287398773067_0",
@@ -241,6 +1622,50 @@
    "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
   },
   {
+   "id": "post:29131969666471507",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "泉記熟食",
+   "stall": "泉記熟食",
+   "post_key": "29131969666471507",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-04",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "We share a plate of $6"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:29131453613189779",
+   "source": "post",
+   "confidence": "medium",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "29131453613189779",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/29131453613189779/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-12-04",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 9.0,
+     "quote": "Da bao-ed the $9 portion"
+    }
+   ],
+   "board_text": ""
+  },
+  {
    "id": "post:29142287398773067",
    "source": "post",
    "confidence": "high",
@@ -261,154 +1686,6 @@
     }
    ],
    "board_text": ""
-  },
-  {
-   "id": "img:29131969666471507_2",
-   "source": "storefront",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "泉記熟食",
-   "stall": "泉記熟食",
-   "post_key": "29131969666471507",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
-   "title": null,
-   "source_name": null,
-   "image_id": "29131969666471507_2",
-   "date": "2026-12-03",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "FRIED HOKKIEN NOODLE $5.00"
-    },
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "$6.00"
-    },
-    {
-     "label": null,
-     "amount": 7.0,
-     "quote": "$7.00"
-    }
-   ],
-   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00\nSELF - SERVICE\nOFF ON EVERY TUESDAY"
-  },
-  {
-   "id": "img:29131969666471507_3",
-   "source": "storefront",
-   "confidence": "high",
-   "as_of": null,
-   "stall_key": "泉記熟食",
-   "stall": "泉記熟食",
-   "post_key": "29131969666471507",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
-   "title": null,
-   "source_name": null,
-   "image_id": "29131969666471507_3",
-   "date": "2026-12-03",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 5.0,
-     "quote": "FRIED HOKKIEN NOODLE $5.00"
-    },
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "FRIED HOKKIEN NOODLE $6.00"
-    },
-    {
-     "label": null,
-     "amount": 7.0,
-     "quote": "FRIED HOKKIEN NOODLE $7.00"
-    }
-   ],
-   "board_text": "FRIED KWAY TEOW $4.50 $5.50\nFRIED HOKKIEN NOODLE $5.00 $6.00 $7.00"
-  },
-  {
-   "id": "post:29131969666471507",
-   "source": "post",
-   "confidence": "high",
-   "as_of": null,
-   "stall_key": "泉記熟食",
-   "stall": "泉記熟食",
-   "post_key": "29131969666471507",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29131969666471507/",
-   "title": null,
-   "source_name": null,
-   "date": "2026-12-03",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "We share a plate of $6."
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "post:29131453613189779",
-   "source": "post",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": null,
-   "stall": null,
-   "post_key": "29131453613189779",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29131453613189779/",
-   "title": null,
-   "source_name": null,
-   "date": "2026-12-03",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 9.0,
-     "quote": "Da bao-ed the $9 portion"
-    }
-   ],
-   "board_text": ""
-  },
-  {
-   "id": "img:29120089784326162_3",
-   "source": "storefront",
-   "confidence": "high",
-   "as_of": null,
-   "stall_key": "ahong",
-   "stall": "Ah Ong Hokkien Mee",
-   "post_key": "29120089784326162",
-   "url": "https://www.facebook.com/groups/227074250721100/posts/29120089784326162/",
-   "title": null,
-   "source_name": null,
-   "image_id": "29120089784326162_3",
-   "date": "2026-12-02",
-   "date_precision": "day",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 10.0,
-     "quote": "$6/$8/$10/$12"
-    },
-    {
-     "label": null,
-     "amount": 12.0,
-     "quote": "$6/$8/$10/$12"
-    }
-   ],
-   "board_text": "Hokkien Mee $6/$8/$10/$12\nLa La Bee Hoon $6/$8/$10/$12"
   },
   {
    "id": "img:29118699684465172_0",
@@ -7330,34 +8607,6 @@
    "board_text": "SIBEI SHIOK MENU\nSIZES 分量\nSMALL 小 $6.00\nMEDIUM 中 $8.00\nLARGE 大 $10.00\nKOSONG 只有面 $3.50\nADD-ONS 添加\nNOODLES 面 $1.00\nEGG 鸡蛋 $0.80\nALL INGREDIENTS 所有的料 $2.00\nTAKE NOTE 注意\nTAKEAWAY 打包 $0.30\nPORK LARD UPON REQUEST"
   },
   {
-   "id": "img:25604648269203682_1",
-   "source": "storefront",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "umami",
-   "stall": "UMAMI",
-   "post_key": "25604648269203682",
-   "url": "https://m.facebook.com/groups/227074250721100/permalink/25604648269203682/",
-   "title": null,
-   "source_name": null,
-   "image_id": "25604648269203682_1",
-   "date": "2026-07-25",
-   "date_precision": "week",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "$6 / $8"
-    },
-    {
-     "label": null,
-     "amount": 8.0,
-     "quote": "$6 / $8"
-    }
-   ],
-   "board_text": "$6 / $8"
-  },
-  {
    "id": "img:27421577060844118_2",
    "source": "storefront",
    "confidence": "medium",
@@ -7531,28 +8780,6 @@
     }
    ],
    "board_text": "Hokkien Fried Prawn Noodle $6/$8/$10"
-  },
-  {
-   "id": "post:25604648269203682",
-   "source": "post",
-   "confidence": "medium",
-   "as_of": null,
-   "stall_key": "umami",
-   "stall": "UMAMI",
-   "post_key": "25604648269203682",
-   "url": "https://m.facebook.com/groups/227074250721100/permalink/25604648269203682/",
-   "title": null,
-   "source_name": null,
-   "date": "2026-07-25",
-   "date_precision": "week",
-   "prices": [
-    {
-     "label": null,
-     "amount": 6.0,
-     "quote": "Umami @709 Geylang Road (Lor 37) $6 + 30c per takeaway box"
-    }
-   ],
-   "board_text": ""
   },
   {
    "id": "post:27430178053317352",
@@ -8186,6 +9413,28 @@
      "label": null,
      "amount": 5.0,
      "quote": "@$5"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:27269503236051502",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": "rainbowricehouse",
+   "stall": "Rainbow Rice House",
+   "post_key": "27269503236051502",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/27269503236051502/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-07-18",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.5,
+     "quote": "At $6.50, i find the price very reasonable"
     }
    ],
    "board_text": ""
@@ -9210,6 +10459,28 @@
      "label": null,
      "amount": 5.0,
      "quote": "$5 for a very small plate"
+    }
+   ],
+   "board_text": ""
+  },
+  {
+   "id": "post:27194403996894760",
+   "source": "post",
+   "confidence": "high",
+   "as_of": null,
+   "stall_key": null,
+   "stall": null,
+   "post_key": "27194403996894760",
+   "url": "https://www.facebook.com/groups/227074250721100/posts/27194403996894760/",
+   "title": null,
+   "source_name": null,
+   "date": "2026-07-04",
+   "date_precision": "week",
+   "prices": [
+    {
+     "label": null,
+     "amount": 6.0,
+     "quote": "for $6 got you 2 prawns, 3 slices of sotong, maybe 8 strips of pork belly"
     }
    ],
    "board_text": ""

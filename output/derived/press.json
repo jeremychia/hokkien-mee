@@ -275,6 +275,18 @@
    "url": "https://eatbook.sg/teng-sheng-korean-bbq/"
   }
  ],
+ "ahong": [
+  {
+   "date": "2026-12-05",
+   "focus": true,
+   "mentions": 4,
+   "snippet": "If your go-to hokkien mee stall is Ah Ong Hokkien Mee , you can look forward to having your favourite plate of delicious noodles once again.",
+   "source": "sethlui",
+   "source_name": "Seth Lui",
+   "title": "Ah Ong Hokkien Mee reopens after closure due to owner’s health",
+   "url": "https://sethlui.com/ah-ong-hokkien-mee-reopens-geylang-bahru-singapore-dec-2026/"
+  }
+ ],
  "bugisfishheadsteamboat": [
   {
    "date": "2026-08-09",
@@ -285,6 +297,18 @@
    "source_name": "Seth Lui",
    "title": "Bugis Fish Head Steamboat: 35-yr-old zi char spot with solid Hokkien mee & Mongolian pork ribs",
    "url": "https://sethlui.com/bugis-fish-head-steamboat-singapore/"
+  }
+ ],
+ "changcheng": [
+  {
+   "date": "2026-12-31",
+   "focus": false,
+   "mentions": 1,
+   "snippet": "October Chang Cheng Hokkien Mee — After 32 years, the stall at Serangoon Avenue 3 has closed following the deterioration of owner Mr Wu's health.",
+   "source": "sethlui",
+   "source_name": "Seth Lui",
+   "title": "14 hawker stalls in Singapore that closed permanently in 2026",
+   "url": "https://sethlui.com/hawker-stalls-closed-singapore-dec-2026/"
   }
  ],
  "chuan": [
@@ -1681,6 +1705,16 @@
    "url": "https://danielfooddiary.com/2024/08/01/youfuhokkienmee/"
   },
   {
+   "date": "2026-12-19",
+   "focus": false,
+   "mentions": 1,
+   "snippet": "Hokkien Mee Club – Voted by Dean (Media) The premium concept of Shiok Hokkien Mee, Hokkien Mee Club at Newton Food Centre serves regular Hokkien Mee (S$6.50/S$10/S$15) , but I'd return for the Hokkien Mee with Opeh Leaf (S$9.50/S$15) .",
+   "source": "sethlui",
+   "source_name": "Seth Lui",
+   "title": "10 best hawker stalls in Singapore 2026: Seth Lui team’s picks",
+   "url": "https://sethlui.com/best-hawker-stalls-2026-food-guide-singapore/"
+  },
+  {
    "date": "2026-10-02",
    "focus": false,
    "mentions": 1,
@@ -1739,16 +1773,6 @@
    "source_name": "DanielFoodDiary",
    "title": "61 Must-Try Singapore Hawker Food – A-Z List From Ayam Penyet, Chicken Rice, to Zi Char",
    "url": "https://danielfooddiary.com/2025/08/09/sghawkerfood/"
-  },
-  {
-   "date": "2022-12-12",
-   "focus": false,
-   "mentions": 1,
-   "snippet": "Davis Prawn Court in Kovan 209 Market & Food Centre has shiok Hokkien mee Those who live in Kovan will probably be familiar with Teow Heng Cooked Food, a now-defunct economy rice stall located in the Kovan 209 Market & Food Centre .",
-   "source": "eatbook",
-   "source_name": "Eatbook",
-   "title": "New Kovan Stall Sells Hokkien Mee With Shiok Wok Hei And Lard, Has Prawn Mee With Abalone Too",
-   "url": "https://eatbook.sg/davis-prawn-court-kovan/"
   }
  ],
  "singhi": [
@@ -1883,6 +1907,16 @@
    "url": "https://eatbook.sg/xiao-di-fried-prawn-noodle/"
   },
   {
+   "date": "2026-12-19",
+   "focus": true,
+   "mentions": 3,
+   "snippet": "Regulars of Xiao Di Fried Prawn Noodle at 153 Serangoon North Ave 1 will soon have to bid farewell to their familiar makan spot, as the stall is moving out after close to 15 years at Guan Hock Tiong Eating House .",
+   "source": "sethlui",
+   "source_name": "Seth Lui",
+   "title": "After nearly 15 years, Xiao Di Fried Prawn Noodle leaving Serangoon North after 26 Dec",
+   "url": "https://sethlui.com/xiao-di-fried-prawn-noodle-relocating-serangoon-north-singapore-dec-2026/"
+  },
+  {
    "date": "2020-06-08",
    "focus": true,
    "mentions": 2,
@@ -1951,16 +1985,6 @@
    "source_name": "Seth Lui",
    "title": "New 32-stall Peranakan-themed food hall with HJH Maimunah, salt-baked chicken & fresh oysters",
    "url": "https://sethlui.com/kopitiam-food-hall-parkway-parade-singapore-apr-2025/"
-  },
-  {
-   "date": "2022-02-22",
-   "focus": false,
-   "mentions": 1,
-   "snippet": "…ny regulars in Serangoon; while there are also supporters for Chia Keng Fried Hokkien Mee (Stall #11 at Chomp Chomp) or Xiao Di Fried Prawn Noodle 小弟炒虾面 (at 153 Serangoon North Ave 1).…",
-   "source": "danielfooddiary",
-   "source_name": "DanielFoodDiary",
-   "title": "10 Michelin-Recommended Hawker Food In The NORTH Of Singapore",
-   "url": "https://danielfooddiary.com/2022/02/22/michelinnorth/"
   }
  ],
  "yangzhou": [

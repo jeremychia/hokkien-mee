@@ -10145,5 +10145,402 @@
     "source": "text"
    }
   ]
+ },
+ {
+  "post_key": "29387805680887903",
+  "names": [
+   {
+    "name": "ORIGINAL SIMON ROAD HOKKIEN MEE",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29387805680887903_0",
+    "evidence": "Large yellow illuminated sign above the stall reads \"ORIGINAL SIMON ROAD\" on the first line and \"HOKKIEN MEE\" on the second, with \"SINCE 1960\" beneath. The round logo on the left repeats \"Original Simon Road Hokkien Mee\". No Chinese stall name is legible on the sign itself; the Chinese text visible (美食天堂) is on a newspaper clipping, not the stall name."
+   }
+  ]
+ },
+ {
+  "post_key": "29372732342395237",
+  "names": [
+   {
+    "name": "XO Hokkien Mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29365846283083843",
+  "names": [
+   {
+    "name": "Chinatown Complex",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29342900688711736",
+  "names": [
+   {
+    "name": "ah ong hokkien mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29341667288835076",
+  "names": [
+   {
+    "name": "Ah Jie Hokkien Mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29324014047267067",
+  "names": [
+   {
+    "name": "the HOKKIEN MEE CLUB",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29324014047267067_0",
+    "evidence": "Large red illuminated signboard above the stall reads \"the HOKKIEN MEE CLUB\" in white lettering, with a circular noodle logo on the left and the unit number \"#01-70\" in small text at the lower right. A second red banner below reads \"Stock. Fresh Ingredients. Wok Hei. PROUDLY SINGAPOREAN\" with the same logo. No Chinese characters are visible on the stall's signs, so only the English name is reported."
+   }
+  ]
+ },
+ {
+  "post_key": "29320790537589418",
+  "names": [
+   {
+    "name": "Double Happiness Fried Hokkien Mee / 双喜炒福建虾面",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29320790537589418_0",
+    "evidence": "Large yellow signboard across the top of the stall (unit 01-78). Chinese line reads 双喜炒福建虾面; English line beneath reads \"Double Happiness Fried Hokkien Mee\". Text is clearly legible. The Hawker-style photo also shows a smaller \"Fried Hokkien Prawn Mee\" price card (S$5.00) on the left, but that is a menu card, not the sign name."
+   }
+  ]
+ },
+ {
+  "post_key": "29302189599449512",
+  "names": [
+   {
+    "name": "hokkien mee club",
+    "source": "text"
+   },
+   {
+    "name": "Newton",
+    "source": "text"
+   },
+   {
+    "name": "Golden Mile",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29270052842663188",
+  "names": [
+   {
+    "name": "FIRST STREET FRIED PRAWN NOODLES / 第一街炒虾面",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29270052842663188_1",
+    "evidence": "The main menu board header reads \"第一街炒虾面\" in red Chinese characters, with \"FIRST STREET FRIED PRAWN NOODLES\" in English printed beneath it, both flanked by prawn illustrations. The same name appears on the small counter sign (\"第一街炒虾面\"). The board's dish items (\"FRIED PRAWN NOODLES 炒虾面\") are dish lines, not the stall name. The \"Second Generation of First Street Family Legacy\" banner and the Grab Food sticker are not used for the name."
+   }
+  ]
+ },
+ {
+  "post_key": "29264706233197849",
+  "names": [
+   {
+    "name": "老三",
+    "source": "sign",
+    "confidence": "medium",
+    "image_id": "29264706233197849_1",
+    "evidence": "Stall logo at the top left of the menu board reads 老三 (Chinese characters), with a tiny line of English text beneath it that is too small to read reliably. The board's dish headings are \"HOKKIEN MEE\" and 福建面, which are dish lines, not the stall name. No English stall name could be confirmed, so the name is reported as the Chinese characters only."
+   },
+   {
+    "name": "tasbic",
+    "source": "sign",
+    "confidence": "medium",
+    "image_id": "29264706233197849_2",
+    "evidence": "The small logo \"tasbic\" sits at the top-left of the large Nasi Lemak / Bee Hoon menu board, and \"tasbic\" is also printed on the cardboard boxes at the bottom-left of the counter. The \"HOKKIEN MEE / 福建面\" sign on the counter is only a dish line, with no stall name on it. The logo is small and partly cropped, so the exact lettering is not fully certain. No Chinese stall name is legible."
+   }
+  ]
+ },
+ {
+  "post_key": "29323409023994236",
+  "names": [
+   {
+    "name": "Rainbow Rice House",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29250812764587196",
+  "names": [
+   {
+    "name": "mayflower hawker center",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29201941452807661",
+  "names": [
+   {
+    "name": "Rainbow Rice House",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29189227254079081",
+  "names": [
+   {
+    "name": "Food Village Hokkien Mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29171972189137921",
+  "names": [
+   {
+    "name": "hokkien mee club",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29178672881801185",
+  "names": [
+   {
+    "name": "LI XING FRIED HOKKIEN PRAWN MEE / 利兴",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29178672881801185_0",
+    "evidence": "Shop signboard above the stall, #01-013: \"LI XING FRIED HOKKIEN PRAWN MEE\" in English letters with 炒福建虾麵 in Chinese characters. A vertical red sign at the right edge reads 利兴. The stall name is \"LI XING\" (利兴). The rest of the English line is the dish name. Per the rules, the brand sits on the same sign as the dish line, so both are reported together as printed."
+   }
+  ]
+ },
+ {
+  "post_key": "29168875129447627",
+  "names": [
+   {
+    "name": "shiok hokkien mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29167560829579057",
+  "names": [
+   {
+    "name": "Rainbow Rice House",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29165542743114199",
+  "names": [
+   {
+    "name": "Rainbow Rice House",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29156657824002691",
+  "names": [
+   {
+    "name": "YI JI FRIED HOKKIEN PRAWN MEE / 義記福建炒蝦面",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29156657824002691_0",
+    "evidence": "Main signboard above the stall: a red-and-gold 義記 logo beside 福建炒蝦面 (Chinese), with \"YI JI FRIED HOKKIEN PRAWN MEE\" printed in English on the right. The same name appears on the menu board and the counter panel below."
+   }
+  ]
+ },
+ {
+  "post_key": "29462370106764793",
+  "names": [
+   {
+    "name": "SOON HOCK / 順福",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29462370106764793_2",
+    "evidence": "Illuminated menu board above the stall. The left panel shows the Chinese characters 順 (red panel) over 福 (yellow panel), with \"SOON HOCK\" in English printed beneath them. The dish line \"福建炒虾面 / Fried Hokkien Prawn Noodle, $5 /$8.5/$12\" is on the right and is not the stall name."
+   }
+  ]
+ },
+ {
+  "post_key": "29459187160416421",
+  "names": [
+   {
+    "name": "WANG XIANG KITCHEN / 旺香小炒",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29459187160416421_0",
+    "evidence": "Main black signboard above the stall: gold Chinese characters 旺香小炒 with the English 'WANG XIANG KITCHEN' printed beneath; red circular logo reading 旺香 with 小炒 beside it at the left. The menu board shows general stir-fry dishes rather than Hokkien mee."
+   }
+  ]
+ },
+ {
+  "post_key": "29449909764677494",
+  "names": [
+   {
+    "name": "ENJOY / 享受",
+    "source": "sign",
+    "confidence": "medium",
+    "image_id": "29449909764677494_2",
+    "evidence": "A yellow wall poster in the lower left reads \"ENJOY\" with \"享受\" beneath it and smaller text \"EATING HOUSE AND BAR\" (the small text is hard to read). The wooden sign above the counter carries the Chinese phrase 享受熟食饮料, which is a slogan-like line rather than a clear stall name. The name is taken from the poster, which is the only legible English-plus-Chinese name; this is not a Hokkien mee stall sign."
+   }
+  ]
+ },
+ {
+  "post_key": "29458003757201428",
+  "names": [
+   {
+    "name": "shiok hokkien mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29457565130578624",
+  "names": [
+   {
+    "name": "618 HOKKIEN MEE",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29457565130578624_0",
+    "evidence": "Illuminated signboard above the stall counter reads \"618 HOKKIEN MEE\" in large white letters, with a cartoon mascot logo at the top left. Beneath it, the dish lines \"Fried Hokkien Mee\" and \"Fried Kway Teow\" appear on food photos. No Chinese characters beside the stall name are legible at this resolution, so only the English name is reported."
+   }
+  ]
+ },
+ {
+  "post_key": "29448649584803512",
+  "names": [
+   {
+    "name": "Mr. Hokkien Mee / 虾面佬",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29448649584803512_0",
+    "evidence": "Black signboard across the top of the stall. The logo at the left reads \"Mr. Hokkien Mee\" in English with \"虾面佬\" in Chinese characters beneath it, and a smaller line below reads 新加坡福建炒虾面. The dish lines on the same board (\"Prawn Fried Hokkien Mee\", \"Crayfish Fried Hokkien Mee\", \"Fried Fish Hokkien Mee\") are menu items, not the stall name. The stall number \"01-119\" is on a green sign at the left of the counter."
+   }
+  ]
+ },
+ {
+  "post_key": "29447115371623600",
+  "names": [
+   {
+    "name": "Blk 68 Geylang Bahru",
+    "source": "text"
+   },
+   {
+    "name": "AH ONG",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29447115371623600_2",
+    "evidence": "Black hanging sign above the stall counter. \"AH ONG\" is printed in large red letters with a cartoon duck mascot, above the Chinese dish line 炒福建虾面 (a dish line, not a separate stall name). The sign also shows \"Hokkien Mee\" and \"La La Bee Hoon\" as dish names, and the tagline \"WOK HEI TASTE · FRESH PRAWNS DAILY · SINCE 2023\". No Chinese stall name is printed separately, so only the English name is reported. The overlay caption on the photo was ignored."
+   }
+  ]
+ },
+ {
+  "post_key": "29437135695954901",
+  "names": [
+   {
+    "name": "SHIOK HOKKIEN MEE Fried Prawn Noodles / 福建面",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29437135695954901_0",
+    "evidence": "Red signboard above the stall. The logo on the left reads \"SHIOK HOKKIEN MEE\" (SHIOK in gold, HOKKIEN MEE in white beneath a logo). Beside it, the Chinese characters 福建面 and the white text \"FRIED PRAWN NOODLES\" form the dish line. The logo and dish line sit on the same sign, so they are reported together as printed. Unit number 01-57 is visible at the bottom right. The Chinese 福建面 is the dish name in the dish line, not a separate stall name, so it is appended after the dish line."
+   }
+  ]
+ },
+ {
+  "post_key": "29419374177731053",
+  "names": [
+   {
+    "name": "ah ong hokkien mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29417927541209050",
+  "names": [
+   {
+    "name": "AH ONG 炒福建虾面 / Hokkien Mee",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29417927541209050_1",
+    "evidence": "Large yellow-and-red banner above the stall counter reads \"AH ONG\" in red letters, with \"炒福建虾面\" and \"Hokkien Mee\" printed beneath it in the price strip (S$6/S$8/S$10/S$12). The same banner also lists \"La La Bee Hoon\". No separate Chinese stall name is legible; the Chinese characters are part of the dish line, so they are included with the logo as printed."
+   }
+  ]
+ },
+ {
+  "post_key": "29408905908777880",
+  "names": [
+   {
+    "name": "FUNG YI DELIGHTS / 豐億",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29408905908777880_1",
+    "evidence": "Illuminated menu board above the counter. The logo at top left reads \"FUNG YI\" with \"DELIGHTS\" beneath and \"豐億\" in Chinese characters. The board lists dish lines (\"Fried Hokkien Mee\", \"Fried Oyster\", \"Satay\") beside the logo. The black sign to the right shows 金福 with a partial \"K...\" and is a different stall, so I did not use it."
+   }
+  ]
+ },
+ {
+  "post_key": "29400020026333135",
+  "names": [
+   {
+    "name": "AH ONG",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29400020026333135_1",
+    "evidence": "Large red banner across the top of the stall front reads \"AH ONG\" in English, with \"炒福建虾面\" printed beneath it. That Chinese line is the dish name (fried Hokkien prawn noodle), not a separate stall name, so I reported only the English name. The sign also shows a duck mascot logo with \"SINCE 2023\" and the dishes \"Hokkien Mee\" (福建虾面) and \"La La Bee Hoon\" (啦啦米粉) with prices. Nothing on the sign gives a separate Chinese stall name."
+   }
+  ]
+ },
+ {
+  "post_key": "29395258506809287",
+  "names": [
+   {
+    "name": "UMAMI / 乌妈咪",
+    "source": "sign",
+    "confidence": "high",
+    "image_id": "29395258506809287_1",
+    "evidence": "The stall's circular logo on the top signboard shows \"UMAMI\" in English letters and \"乌妈咪\" in Chinese characters. The same logo appears on the \"FRIED HOKKIEN MEE\" poster on the right side of the stall."
+   }
+  ]
+ },
+ {
+  "post_key": "29348538388147966",
+  "names": [
+   {
+    "name": "ah ong hokkien mee",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29178647905137016",
+  "names": [
+   {
+    "name": "Rainbow Rice House",
+    "source": "text"
+   }
+  ]
+ },
+ {
+  "post_key": "29144585531876587",
+  "names": [
+   {
+    "name": "Block 80 Circuit Road, #02-05, Singapore 370080",
+    "source": "text"
+   }
+  ]
  }
 ]

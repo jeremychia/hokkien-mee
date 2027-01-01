@@ -351,16 +351,22 @@
   "rejected": []
  },
  "post:25604648269203682": {
-  "hash": "58261fc15170",
+  "hash": "df02907bb77a",
   "prices": [
    {
     "label": null,
     "amount": 6.0,
-    "quote": "Umami @709 Geylang Road (Lor 37) $6 + 30c per takeaway box",
+    "quote": "This is the smaller of the two sizes ($6 & $8) avail",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "This is the smaller of the two sizes ($6 & $8) avail",
     "from": "post"
    }
   ],
-  "confidence": "medium",
+  "confidence": "high",
   "as_of": null,
   "board_text": "",
   "rejected": []
@@ -24201,12 +24207,12 @@
   "rejected": []
  },
  "post:29131969666471507": {
-  "hash": "177b70f11459",
+  "hash": "e40d5b320681",
   "prices": [
    {
     "label": null,
     "amount": 6.0,
-    "quote": "We share a plate of $6.",
+    "quote": "We share a plate of $6",
     "from": "post"
    }
   ],
@@ -24216,7 +24222,7 @@
   "rejected": []
  },
  "post:29131453613189779": {
-  "hash": "6132e124712c",
+  "hash": "a4766ac5896a",
   "prices": [
    {
     "label": null,
@@ -24227,7 +24233,7 @@
   ],
   "confidence": "medium",
   "as_of": null,
-  "board_text": "",
+  "board_text": "null",
   "rejected": []
  },
  "post:29142287398773067": {
@@ -24241,6 +24247,1065 @@
    }
   ],
   "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://sethlui.com/ah-ong-hokkien-mee-reopens-geylang-bahru-singapore-dec-2026/|ahong": {
+  "hash": "41132a5dca54",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "Fried Hokkien Prawn Noodle (S$6/S$8/S$10/S$12)",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "press:https://sethlui.com/best-hawker-stalls-2026-food-guide-singapore/|shiok": {
+  "hash": "f4ca78ad5e74",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29387805680887903_0": {
+  "hash": "a5b4ed1f34d7",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "炒福建面 Fried Hokkien Mee $6/$8/$10",
+  "rejected": []
+ },
+ "img:29365846283083843_1": {
+  "hash": "bf3742a849f4",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "炒福建面 Fried Hokkien Noodle $6/8/10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "炒福建面 Fried Hokkien Noodle $6/8/10",
+  "rejected": []
+ },
+ "img:29365846283083843_2": {
+  "hash": "5bb4518f88b1",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29324014047267067_0": {
+  "hash": "fbf7ff2bf496",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29320790537589418_0": {
+  "hash": "f2693e453b54",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "S$5.00"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "Fried Hokkien Mee\n福建虾面\nS$5.00",
+  "rejected": []
+ },
+ "img:29286432047691934_0": {
+  "hash": "c3872f6ac76e",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "$6/$8/$10",
+  "rejected": []
+ },
+ "img:29270052842663188_1": {
+  "hash": "dda9fc6eca8f",
+  "prices": [
+   {
+    "label": "Small",
+    "amount": 6.5,
+    "quote": "SMALL $6.5"
+   },
+   {
+    "label": "Regular",
+    "amount": 8.0,
+    "quote": "REGULAR $8.0"
+   },
+   {
+    "label": "Large",
+    "amount": 10.0,
+    "quote": "LARGE $10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "FRIED PRAWN NOODLES 炒虾面\nSMALL $6.5  REGULAR $8.0\nLARGE $10\nTIGER PRAWN FRIED PRAWN NOODLES $12 大虾炒虾面",
+  "rejected": []
+ },
+ "img:29264706233197849_1": {
+  "hash": "9d174a5ad004",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6.00"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$8.00"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$10.00"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "HOKKIEN MEE\n福建面\n$6.00\n$8.00\n$10.00\nKosong $3.50\nAdd egg 加蛋 $1.00",
+  "rejected": []
+ },
+ "img:29264706233197849_2": {
+  "hash": "6c9bd2d9cfe0",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6.00"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$8.00"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$10.00"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "HOKKIEN MEE\n福建面\n$6.00\n$8.00\n$10.00",
+  "rejected": []
+ },
+ "img:29249565201378619_2": {
+  "hash": "ee7b1152a02d",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29249565201378619_3": {
+  "hash": "60184d9c2a4d",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29192676353734171_0": {
+  "hash": "5dc57af7cf81",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "$6/$8/$10",
+  "rejected": []
+ },
+ "img:29178672881801185_0": {
+  "hash": "a14cb97758ba",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.5,
+    "quote": "$5.50/$7/$9/$12"
+   },
+   {
+    "label": null,
+    "amount": 7.0,
+    "quote": "$5.50/$7/$9/$12"
+   },
+   {
+    "label": null,
+    "amount": 9.0,
+    "quote": "$5.50/$7/$9/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$5.50/$7/$9/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "① 炒福建虾面 Fried Hokkien Prawn Mee: $5.50/$7/$9/$12\n② 带子炒福建虾面 Fried Hokkien Prawn Mee w/ Scallop: $6.50/$8/$12/$15",
+  "rejected": []
+ },
+ "img:29156657824002691_0": {
+  "hash": "72b59bc646c8",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$9"
+   },
+   {
+    "label": null,
+    "amount": 9.0,
+    "quote": "$6/$9"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "Yi Ji Fried Hokkien Prawn Mee $6/$9\n菜头粿(黑/白) Carrot Cake (Black or White) $4/$6\n蚝煎、虾煎 Fried Oyster, Prawn Omelette $6/$9",
+  "rejected": []
+ },
+ "img:29462370106764793_2": {
+  "hash": "59bafce4c1dc",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "$5 /$8.5/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.5,
+    "quote": "$5 /$8.5/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$5 /$8.5/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "福建炒虾面 $5 /$8.5/$12\nFried Hokkien Prawn Noodle",
+  "rejected": []
+ },
+ "img:29459187160416421_0": {
+  "hash": "cb02b0abcf92",
+  "prices": [],
+  "confidence": "low",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29449909764677494_2": {
+  "hash": "05d34fdb95d8",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29458003757201428_0": {
+  "hash": "17195f9da1a6",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29457565130578624_0": {
+  "hash": "4cd830324daa",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29448669834801487_0": {
+  "hash": "ff2fff5ddd77",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29448649584803512_0": {
+  "hash": "3fb3670a0dff",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.5,
+    "quote": "$6.50 福建炒虾面 Prawn Fried Hokkien Mee"
+   },
+   {
+    "label": null,
+    "amount": 9.0,
+    "quote": "$9.00 福建炒虾面 Prawn Fried Hokkien Mee"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "$6.50 / $9.00 福建炒虾面 Prawn Fried Hokkien Mee\n$13.00 虾婆福建面 Crayfish Fried Hokkien Mee\n$8.00 炸鱼福建面 Fried Fish Hokkien Mee",
+  "rejected": []
+ },
+ "img:29447115371623600_2": {
+  "hash": "ca534cac8bbc",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$6/$8/$10/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12",
+  "rejected": []
+ },
+ "img:29437135695954901_0": {
+  "hash": "d9dcfd59c0fc",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "img:29417927541209050_1": {
+  "hash": "dc7906eea08c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Hokkien Mee $6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "Hokkien Mee $6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "Hokkien Mee $6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "Hokkien Mee $6/$8/$10/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12",
+  "rejected": []
+ },
+ "img:29408905908777880_1": {
+  "hash": "fac86185af88",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "$6/$8/$10 炒福建虾面 Fried Hokkien Mee\n$9/$13 鲍鱼福建面 Abalone Hokkien Mee\n$9.50/$12 乌巴叶福建面 Opeh Leaf Hokkien Mee",
+  "rejected": []
+ },
+ "img:29400020026333135_1": {
+  "hash": "36823a88cda1",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "$6/$8/$10/$12"
+   },
+   {
+    "label": null,
+    "amount": 12.0,
+    "quote": "$6/$8/$10/$12"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "福建虾面 Hokkien Mee $6/$8/$10/$12",
+  "rejected": []
+ },
+ "img:29395258506809287_1": {
+  "hash": "b2f8b8772520",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6 / $8"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "$6 / $8"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "$6 / $8",
+  "rejected": []
+ },
+ "img:29178647905137016_2": {
+  "hash": "69f95127fd48",
+  "prices": [],
+  "confidence": "low",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:27194403996894760": {
+  "hash": "ea5d90740578",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "for $6 got you 2 prawns, 3 slices of sotong, maybe 8 strips of pork belly",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "null",
+  "rejected": []
+ },
+ "post:27269503236051502": {
+  "hash": "2a582d1725d8",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.5,
+    "quote": "At $6.50, i find the price very reasonable",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29331117033223435": {
+  "hash": "464e1938a96d",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "for S$6",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29331045656563906": {
+  "hash": "df5e15dfdc5b",
+  "prices": [],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29320790537589418": {
+  "hash": "794c6b5427ca",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "for $5"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29320555150946290": {
+  "hash": "a312bacdf252",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "Plates are S$5 or S$6",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Plates are S$5 or S$6",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29295405803461225": {
+  "hash": "ec26ee86d521",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6 got 3 prawns, pork belly but I find a little bit of sotong",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29286432047691934": {
+  "hash": "bf9e96774cea",
+  "prices": [
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "7 prawns for $10",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29283749201293552": {
+  "hash": "9df773193ce4",
+  "prices": [
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "ordered this $8 portion",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29264706233197849": {
+  "hash": "4a7aee1ed997",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Fujian fried shrimp noodles $6.00",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29263084806693325": {
+  "hash": "57300ee68988",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "At $6, it's such a satisfying meal.",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29249717411363398": {
+  "hash": "b0eb1d22cf38",
+  "prices": [
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "the S$10 portion",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29250812764587196": {
+  "hash": "9d118737b76e",
+  "prices": [
+   {
+    "label": "pack",
+    "amount": 8.0,
+    "quote": "Ordered the $8 pack to take away",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29249565201378619": {
+  "hash": "045c4a683a04",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6 with extra $1 egg",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29240537302281409": {
+  "hash": "3faae0a8564a",
+  "prices": [],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29239167122418427": {
+  "hash": "cc7336dd9f3c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Ordered both the $6 and $8 portions",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "Ordered both the $6 and $8 portions",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29237753152559824": {
+  "hash": "cb468cbfdb7b",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "pretty generous for S$5",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29237487792586360": {
+  "hash": "8c60b3a53cd0",
+  "prices": [],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29236603149341491": {
+  "hash": "ed1e95b0d7d0",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "S$6 / S$8 / S$10",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "S$6 / S$8 / S$10",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "S$6 / S$8 / S$10",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29225903237078149": {
+  "hash": "ce783194cfe0",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "I ordered the $6 plate",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29205514162450390": {
+  "hash": "c4eeeae149b5",
+  "prices": [],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29192676353734171": {
+  "hash": "8b354eabd00c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "My portion is $6",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29189227254079081": {
+  "hash": "8607060275e5",
+  "prices": [
+   {
+    "label": "medium",
+    "amount": 8.0,
+    "quote": "Level 2 Food Village HKM medium for $8",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29178672881801185": {
+  "hash": "1b91145f3baa",
+  "prices": [
+   {
+    "label": null,
+    "amount": 7.0,
+    "quote": "We ordered the $7 portion",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29168875129447627": {
+  "hash": "154817ea89b8",
+  "prices": [
+   {
+    "label": null,
+    "amount": 10.5,
+    "quote": "Shared this $10.50 portion"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29165542743114199": {
+  "hash": "a636a537e0e3",
+  "prices": [
+   {
+    "label": "small",
+    "amount": 6.0,
+    "quote": "$6 small plates comes with 3 fresh small prawns, pork belly and sotong.",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29154489337552873": {
+  "hash": "f91496470014",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "Ordered the $6 plate.",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29461162846885519": {
+  "hash": "0bb95916b9c9",
+  "prices": [
+   {
+    "label": null,
+    "amount": 5.0,
+    "quote": "Adequate ingredients (2 prawns, lots of 3 layer pork and sotong) for this $5 plate.",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29448669834801487": {
+  "hash": "9dd8312b3857",
+  "prices": [],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": [
+   {
+    "amount": 10.5,
+    "quote": "This is a $10.50 version.",
+    "why": "quote not found in the source"
+   }
+  ]
+ },
+ "post:29447115371623600": {
+  "hash": "4a84999fbc45",
+  "prices": [],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29417927541209050": {
+  "hash": "37046f82367c",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "$6 plate got 3 prawns",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29408905908777880": {
+  "hash": "ca8aaae218ba",
+  "prices": [
+   {
+    "label": null,
+    "amount": 10.0,
+    "quote": "HKM - 10 SGD",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29405208622480942": {
+  "hash": "768e4b79ae6d",
+  "prices": [
+   {
+    "label": null,
+    "amount": 7.5,
+    "quote": "from S$7.50",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29397658113235993": {
+  "hash": "5befb586b9ee",
+  "prices": [
+   {
+    "label": "Small",
+    "amount": 7.5,
+    "quote": "Price: small S$7.50"
+   },
+   {
+    "label": "Large",
+    "amount": 10.5,
+    "quote": "large S$10.50"
+   },
+   {
+    "label": "Big prawn",
+    "amount": 13.9,
+    "quote": "big prawn S$13.90",
+    "from": "post"
+   }
+  ],
+  "confidence": "high",
+  "as_of": null,
+  "board_text": "",
+  "rejected": []
+ },
+ "post:29395258506809287": {
+  "hash": "26b19baa18ce",
+  "prices": [
+   {
+    "label": null,
+    "amount": 6.0,
+    "quote": "the smaller of the two sizes ($6 & $8)",
+    "from": "post"
+   },
+   {
+    "label": null,
+    "amount": 8.0,
+    "quote": "the smaller of the two sizes ($6 & $8)",
+    "from": "post"
+   }
+  ],
+  "confidence": "medium",
   "as_of": null,
   "board_text": "",
   "rejected": []

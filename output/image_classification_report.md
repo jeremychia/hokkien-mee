@@ -1,10 +1,11 @@
 # Image Classification Report
 
-## noodles (count=2257, manual=115, auto=2142)
+## noodles (count=2329, manual=115, auto=2214)
 
 ### Highest Confidence (Auto)
 - 25841397518862088_2 (0.9994) output/images/25841397518862088_2.jpg [resnet_finetuned]
 - 26035554506113054_0 (0.9993) output/images/26035554506113054_0.jpg [resnet_finetuned]
+- 29462370106764793_1 (0.9987) output/images/29462370106764793_1.jpg [resnet_finetuned]
 - 25720089170992924_2 (0.9986) output/images/25720089170992924_2.jpg [resnet_finetuned]
 - 27546279621707194_2 (0.9984) output/images/27546279621707194_2.jpg [resnet_finetuned]
 - 27732562733078881_0 (0.9983) output/images/27732562733078881_0.jpg [resnet_finetuned]
@@ -12,12 +13,11 @@
 - 25819616414373532_3 (0.9980) output/images/25819616414373532_3.jpg [resnet_finetuned]
 - 25786183631050144_1 (0.9978) output/images/25786183631050144_1.jpg [resnet_finetuned]
 - 25914318161570023_0 (0.9976) output/images/25914318161570023_0.jpg [resnet_finetuned]
-- 27534017986266691_1 (0.9975) output/images/27534017986266691_1.jpg [resnet_finetuned]
 
 ### Lowest Confidence (Auto)
-- 26380601438275024_1 (0.5054) output/images/26380601438275024_1.jpg [resnet_finetuned]
 - 27172262782442215_0 (0.5049) output/images/27172262782442215_0.jpg [resnet_finetuned]
 - 27006905382311290_0 (0.5045) output/images/27006905382311290_0.jpg [resnet_finetuned]
+- 29264706233197849_3 (0.5042) output/images/29264706233197849_3.jpg [resnet_finetuned]
 - 28385689461099535_3 (0.5030) output/images/28385689461099535_3.jpg [resnet_finetuned]
 - 28635107346157744_1 (0.5029) output/images/28635107346157744_1.jpg [resnet_finetuned]
 - 26059050807096757_1 (0.5028) output/images/26059050807096757_1.jpg [resnet_finetuned]
@@ -26,11 +26,12 @@
 - 26617872951214537_2 (0.5004) output/images/26617872951214537_2.jpg [resnet_finetuned]
 - 27287617374240088_3 (0.5001) output/images/27287617374240088_3.jpg [resnet_finetuned]
 
-## storefront (count=851, manual=48, auto=803)
+## storefront (count=879, manual=48, auto=831)
 
 ### Highest Confidence (Auto)
 - 26792421793759651_0 (1.0000) output/images/26792421793759651_0.jpg [resnet_finetuned]
 - 27673565852311903_0 (1.0000) output/images/27673565852311903_0.jpg [resnet_finetuned]
+- 29270052842663188_1 (1.0000) output/images/29270052842663188_1.jpg [resnet_finetuned]
 - 25503890979279412_2 (1.0000) output/images/25503890979279412_2.jpg [resnet_finetuned]
 - 28692021503799661_1 (1.0000) output/images/28692021503799661_1.jpg [resnet_finetuned]
 - 29067819962886478_0 (1.0000) output/images/29067819962886478_0.jpg [resnet_finetuned]
@@ -38,11 +39,10 @@
 - 27430602919941532_1 (1.0000) output/images/27430602919941532_1.jpg [resnet_finetuned]
 - 27642432422091913_3 (1.0000) output/images/27642432422091913_3.jpg [resnet_finetuned]
 - 26620072730994559_4 (1.0000) output/images/26620072730994559_4.jpg [resnet_finetuned]
-- 25619192807749228_2 (1.0000) output/images/25619192807749228_2.jpg [resnet_finetuned]
 
 ### Lowest Confidence (Auto)
-- 28733143003020844_1 (0.5385) output/images/28733143003020844_1.jpg [resnet_finetuned]
 - 27042922635376231_4 (0.5362) output/images/27042922635376231_4.jpg [resnet_finetuned]
+- 29178672881801185_0 (0.5325) output/images/29178672881801185_0.jpg [resnet_finetuned]
 - 27880113358323817_1 (0.5273) output/images/27880113358323817_1.jpg [resnet_finetuned]
 - 28819291367739340_1 (0.5266) output/images/28819291367739340_1.jpg [resnet_finetuned]
 - 27068558626145965_3 (0.5264) output/images/27068558626145965_3.jpg [resnet_finetuned]
@@ -52,19 +52,19 @@
 - 25950841391251033_3 (0.5139) output/images/25950841391251033_3.jpg [resnet_finetuned]
 - 26278789105122925_4 (0.5133) output/images/26278789105122925_4.jpg [resnet_finetuned]
 
-## other (count=640, manual=45, auto=595)
+## other (count=657, manual=45, auto=612)
 
 ### Highest Confidence (Auto)
 - 27384685921199899_1 (0.9688) output/images/27384685921199899_1.jpg [resnet_finetuned]
 - 28368393192829162_2 (0.9465) output/images/28368393192829162_2.jpg [resnet_finetuned]
 - 26381658544835980_4 (0.9452) output/images/26381658544835980_4.jpg [resnet_finetuned]
 - 27559037533764736_1 (0.9434) output/images/27559037533764736_1.jpg [resnet_finetuned]
+- 29320790537589418_1 (0.9369) output/images/29320790537589418_1.jpg [resnet_finetuned]
 - 25482513641417146_3 (0.9356) output/images/25482513641417146_3.jpg [resnet_finetuned]
 - _2 (0.9346) output/images/_2.jpg [resnet_finetuned]
 - 25619192807749228_3 (0.9344) output/images/25619192807749228_3.jpg [resnet_finetuned]
 - 26468197632848737_0 (0.9311) output/images/26468197632848737_0.jpg [resnet_finetuned]
 - 28677557915246020_2 (0.9310) output/images/28677557915246020_2.jpg [resnet_finetuned]
-- 28028681626800322_1 (0.9300) output/images/28028681626800322_1.jpg [resnet_finetuned]
 
 ### Lowest Confidence (Auto)
 - 26240760585592444_1 (0.4184) output/images/26240760585592444_1.jpg [low confidence (0.42), resnet_finetuned]
@@ -78,7 +78,7 @@
 - 27370475469287611_0 (0.3735) output/images/27370475469287611_0.jpg [low confidence (0.37), resnet_finetuned]
 - 28597520379916441_3 (0.3376) output/images/28597520379916441_3.jpg [low confidence (0.34), resnet_finetuned]
 
-## Needs Manual Review (confidence < 0.65, count=489)
+## Needs Manual Review (confidence < 0.65, count=507)
 
 - 28597520379916441_3 (0.3376) output/images/28597520379916441_3.jpg → `other`
 - 27370475469287611_0 (0.3735) output/images/27370475469287611_0.jpg → `other`
@@ -103,11 +103,11 @@
 - 28789448380723639_0 (0.4473) output/images/28789448380723639_0.jpg → `other`
 - 27371335975868227_0 (0.4502) output/images/27371335975868227_0.jpg → `other`
 - 26980359341632561_1 (0.4504) output/images/26980359341632561_1.jpg → `other`
+- 29408905908777880_0 (0.4508) output/images/29408905908777880_0.jpg → `other`
 - 26197318813269955_3 (0.4517) output/images/26197318813269955_3.jpg → `other`
 - 26240760585592444_0 (0.4517) output/images/26240760585592444_0.jpg → `other`
 - 26815377824797381_0 (0.4529) output/images/26815377824797381_0.jpg → `other`
 - 26793333533668477_0 (0.4529) output/images/26793333533668477_0.jpg → `other`
 - 26711536278514870_4 (0.4543) output/images/26711536278514870_4.jpg → `other`
 - 26566358049699361_4 (0.4544) output/images/26566358049699361_4.jpg → `other`
-- 28890376720630804_0 (0.4547) output/images/28890376720630804_0.jpg → `other`
 
