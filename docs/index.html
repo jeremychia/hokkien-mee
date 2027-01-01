@@ -122,7 +122,7 @@
   </span>
   <button class="header-link header-btn" id="indexBtn" type="button" aria-haspopup="dialog" hidden>Price index</button>
   <span class="header-badge" id="dataBadge" aria-live="polite">Data: —</span>
-  <a class="header-link" href="https://www.facebook.com/groups/227074250721100/" target="_blank" rel="noopener">FB Group ↗</a>
+  <a class="header-link header-group" href="https://www.facebook.com/groups/227074250721100/" target="_blank" rel="noopener">FB Group ↗</a>
 </header>
 
 <!-- Main -->
@@ -135,8 +135,8 @@
         <div class="search-wrap">
           <svg class="search-icon"><use href="#icon-search"/></svg>
           <input class="search-input" id="searchInput" type="search"
-                 placeholder="Search by location…"
-                 autocomplete="off" aria-label="Search by location">
+                 placeholder="Search stalls or places…"
+                 autocomplete="off" aria-label="Search stalls or places">
         </div>
         <button class="locate-btn" id="locateBtn" title="Find Hokkien Mee near you">
           <svg><use href="#icon-locate"/></svg>
@@ -144,10 +144,6 @@
         </button>
       </div>
       <div class="search-hint" id="searchHint" role="status">Showing all stalls</div>
-      <div class="privacy-wrap">
-        <button class="privacy-trigger" id="privacyTrigger" aria-describedby="privacyTooltip" aria-label="Location privacy info">Privacy ⓘ</button>
-        <div class="privacy-tooltip" id="privacyTooltip" role="tooltip">When you tap “Near me”, your location is used on this device only to sort stalls by distance. It is not stored.</div>
-      </div>
     </div>
 
     <!-- Sort pills -->
@@ -197,6 +193,11 @@
   </aside>
 
   <div id="map"></div>
+  <!-- Phones: search sits on the map, where map apps put it, instead of behind the menu -->
+  <button class="map-search" id="mapSearch" type="button" aria-controls="sidebar">
+    <svg aria-hidden="true"><use href="#icon-search"/></svg>
+    <span class="map-search-text" id="mapSearchText">Search stalls or places</span>
+  </button>
 </main>
 
 <!-- Image lightbox -->
@@ -252,6 +253,15 @@
     </div>
   </div>
 </div>
+
+<!-- Stall details on phones: a sheet from the bottom keeps the map and the pin in view -->
+<section class="sheet" id="sheet" aria-label="Stall details" hidden>
+  <div class="sheet-bar">
+    <button class="sheet-handle" id="sheetHandle" type="button" aria-expanded="false" aria-label="Show more of this stall"></button>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Close stall details">×</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
 
 <!-- Map attribution -->
 <div class="map-attr">
@@ -317,18 +327,32 @@ const map = L.map('map', {
   zoom: 15,
   zoomControl: false,
   attributionControl: false,
+  // OneMap only draws Singapore: keep the view from drifting off it
+  minZoom: 11,
+  maxBounds: [[1.13, 103.55], [1.50, 104.13]],
+  maxBoundsViscosity: 1.0,
 });
 
-// On phones the popup fills the top-right corner and covers its close button, so put zoom bottom-left
-L.control.zoom({ position: window.matchMedia('(max-width: 768px)').matches ? 'bottomleft' : 'topright' }).addTo(map);
+// Phones show a stall in a bottom sheet instead of a map popup
+const phoneLayout = window.matchMedia('(max-width: 768px)').matches;
+L.control.zoom({ position: phoneLayout ? 'bottomleft' : 'topright' }).addTo(map);
 
-L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Original/{z}/{x}/{y}.png', {
+L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png', {
   maxZoom: 19,
 }).addTo(map);
 
 // ── Marker cluster ──────────────────────────────────────────────
+// Zoomed out, group wider so the island shows a handful of areas rather than dozens of badges
+const clusterRadius = zoom => zoom <= 12 ? 80 : zoom <= 14 ? 60 : 40;
+// One colour for every group, bigger for more stalls: a red group read as a warning
+const clusterIcon = group => {
+  const n = group.getChildCount();
+  const size = n < 10 ? 34 : n < 25 ? 42 : 50;
+  return L.divIcon({ html: `<span>${n}</span>`, className: 'hkm-cluster', iconSize: [size, size] });
+};
 const cluster = L.markerClusterGroup({
-  maxClusterRadius: 40,
+  maxClusterRadius: clusterRadius,
+  iconCreateFunction: clusterIcon,
   spiderfyOnMaxZoom: true,
   showCoverageOnHover: false,
   zoomToBoundsOnClick: true,
@@ -438,8 +462,6 @@ function setupAccessibility() {
   const ratingInfo = document.getElementById('ratingInfoBtn');
   setAria(ratingInfo, { 'aria-label': 'How ratings are calculated' });
 
-  const privacyTrigger = document.getElementById('privacyTrigger');
-  setAria(privacyTrigger, { 'aria-haspopup': 'true' });
 
   document.querySelectorAll('.sort-pill').forEach(btn => {
     setAria(btn, { role: 'button', 'aria-pressed': btn.classList.contains('active') ? 'true' : 'false' });
@@ -755,6 +777,7 @@ function buildPopupHtml(loc) {
     fullDataReady.then(() => {
       const popup = map.openPopups ? null : null;
       // Find and refresh any open popup for this location
+      if (sheetIdx !== null && locData[sheetIdx] === loc) renderSheet();
       map.eachLayer(layer => {
         if (layer.getPopup && layer.isPopupOpen && layer.isPopupOpen()) {
           const p = layer.getPopup();
@@ -1073,16 +1096,19 @@ MAP_DATA.locations.forEach((loc, i) => {
   locData[i] = loc;
 
   // Marker with custom HKM icon
+  // The cheapest plate, shown under the pin once the map is zoomed in to street level
+  const pinPrice = loc.price
+    ? `<span class="marker-price${priceIsStale(loc.price) ? ' stale' : ''}" aria-hidden="true">${money(loc.price.from)}</span>` : '';
   const marker = L.marker([loc.lat, loc.lng], {
     icon: L.divIcon({
-      html: `<div class="marker-icon">${HKM_MARKER_SVG}</div>`,
+      html: `<div class="marker-icon">${HKM_MARKER_SVG}</div>${pinPrice}`,
       className: '',
       iconSize: [36, 36],
       iconAnchor: [18, 18],
     }),
   });
 
-  marker.bindPopup(() => buildPopupHtml(loc), {
+  if (!phoneLayout) marker.bindPopup(() => buildPopupHtml(loc), {
     maxWidth: 360,
     minWidth: 250,
     maxHeight: Math.max(420, Math.min(640, window.innerHeight - 140)),
@@ -1097,6 +1123,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   );
 
   marker.on('click', () => {
+    if (phoneLayout) openSheet(i);
     setActiveLocation(i);
     scrollCardIntoView(i);
   });
@@ -1104,7 +1131,7 @@ MAP_DATA.locations.forEach((loc, i) => {
   // Markers are focusable buttons; give them the stall name (re-applied each time the cluster re-adds them)
   marker.on('add', () => {
     const el = marker.getElement();
-    if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${postCountLabel(postCount)}`);
+    if (el) el.setAttribute('aria-label', `${displayName(loc)}, ${loc.price ? `from ${money(loc.price.from)}, ` : ''}${postCountLabel(postCount)}`);
   });
   cluster.addLayer(marker);
   markerMap[i] = marker;
@@ -1158,7 +1185,7 @@ MAP_DATA.locations.forEach((loc, i) => {
     map.setView([loc.lat, loc.lng], 17, { animate: !prefersReducedMotion.matches });
     const delay = prefersReducedMotion.matches ? 0 : 350;
     setTimeout(() => {
-      marker.openPopup();
+      openStall(i);
       setActiveLocation(i);
     }, delay);
     if (window.innerWidth <= 768) {
@@ -1184,6 +1211,12 @@ MAP_DATA.locations.forEach((loc, i) => {
 ensureRovingCard();
 
 map.addLayer(cluster);
+
+// Street level is where a visitor compares stalls, so the pins carry their price there
+const PIN_PRICE_ZOOM = 16;
+const syncPinPrices = () => map.getContainer().classList.toggle('show-prices', map.getZoom() >= PIN_PRICE_ZOOM);
+map.on('zoomend', syncPinPrices);
+syncPinPrices();
 
 // ── Stats ───────────────────────────────────────────────────────
 document.getElementById('statStalls').textContent = MAP_DATA.locations.length;
@@ -1240,6 +1273,10 @@ function showSearchHint(text, state = '') {
   searchHint.className = 'search-hint' + (state ? ' ' + state : '');
 }
 let searchTimeout;
+// The privacy note shows when it applies: as the visitor shares their location
+const LOCATING_HINT = 'Finding you. Your location stays on this device and is not stored.';
+const LOCATED_HINT = 'Sorted by distance from you. Your location is not stored.';
+showSearchHint(`Showing all ${MAP_DATA.locations.length} stalls`);
 
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimeout);
@@ -1247,6 +1284,7 @@ searchInput.addEventListener('input', () => {
 });
 
 let priceMax = null;  // null = any; else a plain plate must cost at most this
+let lastFittedQuery = '';
 
 /** Whether a place passes the price filter (always, when it is off). */
 function priceOk(idx) {
@@ -1261,18 +1299,22 @@ function filterLocations() {
   const prev = locationList.querySelector('.no-results');
   if (prev) prev.remove();
 
+  // The map shows the same stalls as the list
   let visible = 0;
+  const matched = [];
   for (const [idx, card] of Object.entries(cardMap)) {
     const match = (!q || card.dataset.search.includes(q)) && priceOk(idx);
     card.style.display = match ? '' : 'none';
-    if (match) visible++;
+    const marker = markerMap[idx];
+    if (match && !cluster.hasLayer(marker)) cluster.addLayer(marker);
+    else if (!match && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+    if (match) { visible++; matched.push([locData[idx].lat, locData[idx].lng]); }
   }
-  // The price filter clears the map too (search only narrows the list).
-  for (const [idx, marker] of Object.entries(markerMap)) {
-    const show = priceOk(idx);
-    if (show && !cluster.hasLayer(marker)) cluster.addLayer(marker);
-    else if (!show && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+  // A new search moves the map to its matches
+  if (q && q !== lastFittedQuery && matched.length) {
+    map.fitBounds(matched, { padding: [60, 60], maxZoom: 16, animate: !prefersReducedMotion.matches });
   }
+  lastFittedQuery = q;
 
   const priceText = priceMax === null ? '' : ` with a plate up to $${priceMax}`;
   const unpriced = priceMax === null ? 0 : MAP_DATA.locations.filter(l => !l.price).length;
@@ -1280,7 +1322,7 @@ function filterLocations() {
     searchHint.textContent = `${visible} stall${visible !== 1 ? 's' : ''}${priceText}${q ? ` matching "${searchInput.value.trim()}"` : ''}${unpriced ? ` · ${unpriced} have no price listed` : ''}`;
     searchHint.className = 'search-hint';
   } else if (userLatLng) {
-    searchHint.textContent = 'Sorted by distance from you';
+    searchHint.textContent = LOCATED_HINT;
     searchHint.className = 'search-hint located';
   } else {
     searchHint.textContent = `Showing all ${MAP_DATA.locations.length} stalls`;
@@ -1426,6 +1468,7 @@ locateBtn.addEventListener('click', () => {
   locateBtn.setAttribute('aria-busy', 'true');
   locateBtn.setAttribute('aria-pressed', 'true');
   locateBtn.querySelector('.btn-label').textContent = 'Locating…';
+  showSearchHint(LOCATING_HINT, 'located');
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -1516,14 +1559,14 @@ document.querySelectorAll('#sortRow .sort-pill').forEach(pill => {
 });
 
 // Hover/focus tooltips: Esc dismisses them without moving focus (WCAG 1.4.13)
-document.querySelectorAll('.header-stat, .privacy-wrap').forEach(wrap => {
+document.querySelectorAll('.header-stat').forEach(wrap => {
   const reset = () => wrap.classList.remove('tip-dismissed');
   wrap.addEventListener('mouseleave', reset);
   wrap.addEventListener('focusout', reset);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  document.querySelectorAll('.header-stat, .privacy-wrap').forEach(wrap => {
+  document.querySelectorAll('.header-stat').forEach(wrap => {
     if (wrap.matches(':hover, :focus-within')) wrap.classList.add('tip-dismissed');
   });
 });
@@ -1588,7 +1631,7 @@ function sortByDistance() {
     renderCardMeta(idx);
   }
 
-  searchHint.textContent = 'Sorted by distance from you';
+  searchHint.textContent = LOCATED_HINT;
   searchHint.className = 'search-hint located';
   setSortPillsDisabled(true);
 }
@@ -1605,6 +1648,7 @@ function syncSidebarState() {
 }
 sidebarToggle.setAttribute('aria-controls', 'sidebar');
 sidebarToggle.addEventListener('click', () => {
+  closeSheet();  // the list and a stall's sheet never show at once
   sidebarEl.classList.toggle('open');
   syncSidebarState();  // un-inert before focusing (the observer runs a tick later)
   if (sidebarEl.classList.contains('open') && mobileQuery.matches) {
@@ -1615,9 +1659,24 @@ new MutationObserver(syncSidebarState).observe(sidebarEl, { attributes: true, at
 mobileQuery.addEventListener('change', syncSidebarState);
 syncSidebarState();
 
+const mapSearchText = document.getElementById('mapSearchText');
+document.getElementById('mapSearch').addEventListener('click', () => {
+  closeSheet();
+  sidebarEl.classList.add('open');
+  syncSidebarState();  // un-inert before focusing
+  searchInput.focus();
+});
+// The map's search box shows what the list is filtered by
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  mapSearchText.textContent = q || 'Search stalls or places';
+  mapSearchText.classList.toggle('has-query', !!q);
+});
+
 map.on('click', () => {
   if (window.innerWidth <= 768)
     document.getElementById('sidebar').classList.remove('open');
+  closeSheet();
 });
 
 // ── Lightbox ────────────────────────────────────────────────────
@@ -1635,7 +1694,7 @@ let lightboxReturnFocus = null;
 
 /** Make everything behind a modal dialog inert (dialogs live at the body root). */
 function setBackgroundInert(on) {
-  document.querySelectorAll('.header, .main, .map-attr').forEach(el => { el.inert = on; });
+  document.querySelectorAll('.header, .main, .map-attr, .sheet').forEach(el => { el.inert = on; });
 }
 
 function setMapInteractionLocked(locked) {
@@ -1751,6 +1810,62 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
 
+// ── Bottom sheet (phones) ───────────────────────────────────────
+const sheet = document.getElementById('sheet');
+const sheetBody = document.getElementById('sheetBody');
+const sheetHandle = document.getElementById('sheetHandle');
+let sheetIdx = null;
+
+/** Open a stall the way this layout shows it: a popup on the map, or the sheet on a phone. */
+function openStall(idx) {
+  if (phoneLayout) openSheet(idx);
+  else markerMap[idx].openPopup();
+}
+
+function renderSheet() {
+  sheetBody.innerHTML = buildPopupHtml(locData[sheetIdx]);
+  sheetBody.scrollTop = 0;
+}
+
+function setSheetExpanded(expanded) {
+  sheet.classList.toggle('expanded', expanded);
+  sheetHandle.setAttribute('aria-expanded', String(expanded));
+  sheetHandle.setAttribute('aria-label', expanded ? 'Show less of this stall' : 'Show more of this stall');
+}
+
+function openSheet(idx) {
+  sheetIdx = idx;
+  setSheetExpanded(false);
+  renderSheet();
+  sheet.hidden = false;
+  // Keep the pin in the strip of map above the sheet
+  const size = map.getSize();
+  const pin = map.latLngToContainerPoint([locData[idx].lat, locData[idx].lng]);
+  map.panBy([pin.x - size.x / 2, pin.y - (size.y - sheet.offsetHeight) / 2], { animate: !prefersReducedMotion.matches });
+  const title = sheetBody.querySelector('.tp-name');
+  if (title) title.focus({ preventScroll: true });
+}
+
+function closeSheet() {
+  if (sheet.hidden) return;
+  const hadFocus = sheet.contains(document.activeElement);
+  sheet.hidden = true;
+  sheetBody.innerHTML = '';
+  const marker = markerMap[sheetIdx];
+  sheetIdx = null;
+  if (hadFocus && marker && marker.getElement()) marker.getElement().focus({ preventScroll: true });
+}
+
+sheetHandle.addEventListener('click', () => setSheetExpanded(!sheet.classList.contains('expanded')));
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+// Scrolling the details up is the same gesture as pulling the sheet up
+sheetBody.addEventListener('scroll', () => { if (sheetBody.scrollTop > 24) setSheetExpanded(true); }, { passive: true });
+// Capture phase: runs before the dialogs' own Escape handlers, so Escape closes only the topmost layer
+document.addEventListener('keydown', (e) => {
+  const dialogOpen = document.querySelector('.lightbox.open, .report-modal-backdrop.open');
+  if (e.key === 'Escape' && !sheet.hidden && !dialogOpen) closeSheet();
+}, true);
+
 // ── Fit map to markers ──────────────────────────────────────────
 if (MAP_DATA.locations.length > 0) {
   const bounds = L.latLngBounds(MAP_DATA.locations.map(l => [l.lat, l.lng]));
@@ -1775,13 +1890,13 @@ const initialId = urlParams.get('id');
 map.whenReady(() => {
   if (initialId && initialId in idToIndex) {
     const idx = idToIndex[initialId];
+    const loc = locData[idx];
+    // Clustering stops at zoom 17, so the stall's own pin is on the map there
     setTimeout(() => {
-      const marker = markerMap[idx];
-      cluster.zoomToShowLayer(marker, () => {
-        marker.openPopup();
-        setActiveLocation(idx);
-        scrollCardIntoView(idx);
-      });
+      map.setView([loc.lat, loc.lng], 17, { animate: false });
+      openStall(idx);
+      setActiveLocation(idx);
+      scrollCardIntoView(idx);
     }, 500);
   }
 });
