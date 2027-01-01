@@ -363,6 +363,8 @@ The generated map (`docs/index.html`) includes:
 - 📊 **Metadata badge** — shows total posts, locations, and average rating with privacy tooltip
 - 📱 **Responsive** — works on mobile with collapsible sidebar; on a phone a stall opens in a sheet from the bottom, so the map and the pin stay in view
 - ♿ **Accessibility** — high-contrast mode, keyboard navigation, reduced motion support, ARIA labels
+- 🔎 **Readable without scripts** — the page ships a plain list of every stall (name, address, latest price with its month and source, rating, press) so search engines and AI tools that don't run JavaScript can read it. The script swaps it for the cards. Member names and post text are left out. An "About this map" section under the sidebar explains how places, names, prices and ratings are found.
+- 🧾 **Structured data and sitemap** — a schema.org list of open places (closed and moved ones are left out), a canonical link, and `docs/sitemap.xml` dated by the last rebuild. GitHub Pages serves a project site under a subpath, so submit the sitemap in Google Search Console: crawlers don't read a `robots.txt` there.
 
 ---
 
