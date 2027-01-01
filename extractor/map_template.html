@@ -1233,6 +1233,7 @@ searchInput.addEventListener('input', () => {
 });
 
 let priceMax = null;  // null = any; else a plain plate must cost at most this
+let lastFittedQuery = '';
 
 /** Whether a place passes the price filter (always, when it is off). */
 function priceOk(idx) {
@@ -1247,18 +1248,22 @@ function filterLocations() {
   const prev = locationList.querySelector('.no-results');
   if (prev) prev.remove();
 
+  // The map shows the same stalls as the list
   let visible = 0;
+  const matched = [];
   for (const [idx, card] of Object.entries(cardMap)) {
     const match = (!q || card.dataset.search.includes(q)) && priceOk(idx);
     card.style.display = match ? '' : 'none';
-    if (match) visible++;
+    const marker = markerMap[idx];
+    if (match && !cluster.hasLayer(marker)) cluster.addLayer(marker);
+    else if (!match && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+    if (match) { visible++; matched.push([locData[idx].lat, locData[idx].lng]); }
   }
-  // The price filter clears the map too (search only narrows the list).
-  for (const [idx, marker] of Object.entries(markerMap)) {
-    const show = priceOk(idx);
-    if (show && !cluster.hasLayer(marker)) cluster.addLayer(marker);
-    else if (!show && cluster.hasLayer(marker)) cluster.removeLayer(marker);
+  // A new search moves the map to its matches
+  if (q && q !== lastFittedQuery && matched.length) {
+    map.fitBounds(matched, { padding: [60, 60], maxZoom: 16, animate: !prefersReducedMotion.matches });
   }
+  lastFittedQuery = q;
 
   const priceText = priceMax === null ? '' : ` with a plate up to $${priceMax}`;
   const unpriced = priceMax === null ? 0 : MAP_DATA.locations.filter(l => !l.price).length;
