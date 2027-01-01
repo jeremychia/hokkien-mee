@@ -41,7 +41,7 @@ from mentions import RESOLVED, build_mention, with_canonical_places, write_menti
 from posts import load_posts
 from press import load_press
 from prices import load_prices
-from site_builder import build_site
+from site_builder import build_site, sitemap_xml
 from stall_names import load_chains, load_stall_names, sign_names_by_post
 
 # ---------------------------------------------------------------------------
@@ -51,6 +51,7 @@ INPUT_FILE = "output/group_posts.json"
 OUTPUT_MAP = "docs/index.html"
 OUTPUT_CSS = "docs/map.css"
 OUTPUT_DATA = "docs/data.json"
+OUTPUT_SITEMAP = "docs/sitemap.xml"
 OUTPUT_MENTIONS = "output/derived/mentions.jsonl"
 CSS_FILE = os.path.join(os.path.dirname(__file__), "map.css")
 
@@ -171,6 +172,8 @@ def main():
     with open(OUTPUT_DATA, "w", encoding="utf-8") as f:
         json.dump(full_data, f, ensure_ascii=False)
     shutil.copy2(CSS_FILE, OUTPUT_CSS)
+    with open(OUTPUT_SITEMAP, "w", encoding="utf-8") as f:
+        f.write(sitemap_xml(full_data["meta"]))
 
     print(f"Map saved to {OUTPUT_MAP}")
     print(f"Open in browser: file://{os.path.abspath(OUTPUT_MAP)}")

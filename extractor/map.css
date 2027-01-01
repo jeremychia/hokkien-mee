@@ -382,6 +382,16 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   flex-shrink: 0;
 }
 .sidebar-footer a { color: var(--primary); text-decoration: none; }
+.about { text-align: left; margin-top: 4px; }
+.about summary { text-align: center; cursor: pointer; }
+.about[open] { max-height: 40vh; overflow-y: auto; }
+.about p { margin: 6px 0; }
+
+/* Plain stall list for readers without scripts; the script replaces it with cards */
+.static-stalls { padding: 12px; font-size: 13px; line-height: 1.5; }
+.static-stalls ol { padding-left: 20px; }
+.static-stalls li { margin-bottom: 12px; }
+.static-stalls h3 { font-size: 14px; }
 
 .no-results {
   text-align: center;
