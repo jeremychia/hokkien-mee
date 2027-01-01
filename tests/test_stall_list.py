@@ -5,14 +5,17 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
 
-from site_builder import stall_list_html  # noqa: E402
+import json  # noqa: E402
+
+from site_builder import stall_list_html, structured_data_json  # noqa: E402
 
 META = {"geocoded_count": 1026, "generated_at": "2026-12-04T09:15:33+00:00"}
 
 
 def place(**fields):
     return {"id": "020fb497", "address": "80 CIRCUIT ROAD CIRCUIT ROAD MARKET AND FOOD CENTRE SINGAPORE 370080",
-            "postal": "370080", "stalls": [], "sentiment": {"score": None}, "post_count": 1, **fields}
+            "postal": "370080", "lat": 1.3278, "lng": 103.8871, "stalls": [], "sentiment": {"score": None},
+            "post_count": 1, **fields}
 
 
 class StallListTest(unittest.TestCase):
@@ -37,6 +40,20 @@ class StallListTest(unittest.TestCase):
         html = stall_list_html([place(), place(id="b")], META, "https://group")
         self.assertIn("This map lists 2 places", html)
         self.assertIn("Updated 4 Dec 2026.", html)
+
+
+class StructuredDataTest(unittest.TestCase):
+    def test_closed_and_moved_places_are_left_out_of_the_restaurant_list(self):
+        data = json.loads(structured_data_json([
+            place(id="open", notice={"status": "moving", "text": "Moving soon"}),
+            place(id="gone", notice={"status": "closed", "text": "Closed"}),
+            place(id="moved", notice={"status": "moved", "text": "Moved"}),
+        ]))
+        self.assertEqual([i["item"]["url"] for i in data["itemListElement"]],
+                         ["https://jeremychia.github.io/hokkien-mee/?id=open"])
+
+    def test_a_name_cannot_close_the_script_tag_it_sits_in(self):
+        self.assertNotIn("</script>", structured_data_json([place(stalls=[{"name": "</script>"}])]))
 
 
 if __name__ == "__main__":

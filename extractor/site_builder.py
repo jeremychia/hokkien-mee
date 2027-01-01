@@ -22,6 +22,7 @@ from stall_names import consolidate_stalls, foreign_sign_images, load_chains, pl
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "map_template.html")
 
 GROUP_URL = "https://www.facebook.com/groups/227074250721100/"
+SITE_URL = "https://jeremychia.github.io/hokkien-mee/"
 
 # Maximum number of images to include per post in the output (saves bandwidth)
 MAX_IMAGES_PER_POST = 10
@@ -126,14 +127,18 @@ def _readable_address(address, postal):
     return f"{text}, Singapore {postal}" if postal and postal not in text else text
 
 
+def _price_amount(price):
+    """'$6–$9', or 'from $6' for a long menu where only the entry price means anything."""
+    if price["to"] is None:
+        return f"from {_money(price['from'])}"
+    if price["to"] > price["from"]:
+        return f"{_money(price['from'])}–{_money(price['to'])}"
+    return _money(price["from"])
+
+
 def _price_text(price):
     """'$6–$9 (Oct 2026, from a price board photo)'."""
-    if price["to"] is None:
-        amount = f"from {_money(price['from'])}"
-    elif price["to"] > price["from"]:
-        amount = f"{_money(price['from'])}–{_money(price['to'])}"
-    else:
-        amount = _money(price["from"])
+    amount = _price_amount(price)
     month = _month(price.get("date"))
     approx = "" if price.get("date_precision") == "day" else "c. "
     source = PRICE_SOURCE_NAMES.get(price.get("source"), "another source")
@@ -183,6 +188,51 @@ def stall_list_html(locations, meta, group_url):
         items.append(f'<li id="stall-{esc(loc["id"])}">{"".join(lines)}</li>')
     return (f'<div class="static-stalls"><p class="static-summary">{summary}</p>'
             f'<ol>{"".join(items)}</ol></div>')
+
+
+# Whether a place with a user-reported notice still sells Hokkien mee there
+STILL_OPEN_BY_NOTICE = {"closed": False, "moved": False, "moving": True}
+
+
+def _still_open(loc):
+    status = (loc.get("notice") or {}).get("status")
+    if status is None:
+        return True
+    if status not in STILL_OPEN_BY_NOTICE:
+        print(f"  ! structured data: unknown notice status {status!r} at {loc['address']!r}, listed as open")
+        return True
+    return STILL_OPEN_BY_NOTICE[status]
+
+
+def structured_data_json(locations):
+    """schema.org list of the open places, for search engines; safe to put inside a <script> tag."""
+    items = []
+    for position, loc in enumerate((loc for loc in locations if _still_open(loc)), start=1):
+        stalls = loc.get("stalls") or []
+        street = _readable_address(loc["address"], None)
+        place = {
+            "@type": "Restaurant",
+            "name": stalls[0]["name"] if stalls else street,
+            "url": f"{SITE_URL}?id={loc['id']}",
+            "servesCuisine": "Hokkien mee",
+            "address": {"@type": "PostalAddress", "streetAddress": street, "addressCountry": "SG",
+                        **({"postalCode": loc["postal"]} if loc.get("postal") else {})},
+            "geo": {"@type": "GeoCoordinates", "latitude": round(loc["lat"], 6), "longitude": round(loc["lng"], 6)},
+        }
+        if loc.get("price"):
+            place["priceRange"] = _price_amount(loc["price"])
+        items.append({"@type": "ListItem", "position": position, "item": place})
+    data = {"@context": "https://schema.org", "@type": "ItemList",
+            "name": "Hokkien mee stalls in Singapore", "url": SITE_URL, "itemListElement": items}
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def sitemap_xml(meta):
+    """The one-page sitemap, dated by the last rebuild."""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f'  <url><loc>{SITE_URL}</loc><lastmod>{meta["generated_at"][:10]}</lastmod></url>\n'
+            '</urlset>\n')
 
 
 # ---------------------------------------------------------------------------
@@ -371,9 +421,10 @@ def build_site(geocoded_posts, total_posts, stall_names=None, postals=None, pres
 
     # Inject slim bootstrap
     html = html.replace("__MAP_DATA__", json.dumps(bootstrap_data, ensure_ascii=False))
-    html = html.replace("__STALL_LIST__", stall_list_html(
-        [{**loc, "price": price_summary(loc.get("prices")), "post_count": len(loc.get("posts", []))}
-         for loc in locations], meta, GROUP_URL))
+    shown = [{**loc, "price": price_summary(loc.get("prices")), "post_count": len(loc.get("posts", []))}
+             for loc in locations]
+    html = html.replace("__STALL_LIST__", stall_list_html(shown, meta, GROUP_URL))
+    html = html.replace("__STRUCTURED_DATA__", structured_data_json(shown))
     html = html.replace("__UPDATED_ISO__", meta["generated_at"][:10])
     html = html.replace("__UPDATED__", _day(meta["generated_at"]))
     html = html.replace("__GROUP_URL__", GROUP_URL)
