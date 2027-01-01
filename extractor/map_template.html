@@ -1463,7 +1463,13 @@ locateBtn.addEventListener('click', () => {
       userMarker.bindTooltip('You are here', { direction: 'top', offset: [0, -8] });
 
       sortByDistance();
-      map.setView([userLatLng.lat, userLatLng.lng], 14, { animate: !prefersReducedMotion.matches });
+      // Frame you and your nearest stalls, however near or far they are
+      const NEAREST_SHOWN = 5;
+      const nearest = MAP_DATA.locations.map((_, i) => i)
+        .sort((a, b) => locationDistances[a] - locationDistances[b]).slice(0, NEAREST_SHOWN)
+        .map(i => [locData[i].lat, locData[i].lng]);
+      map.fitBounds([[userLatLng.lat, userLatLng.lng], ...nearest],
+        { padding: [60, 60], maxZoom: 16, animate: !prefersReducedMotion.matches });
     },
     () => {
       locateBtn.classList.remove('loading');
