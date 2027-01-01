@@ -393,7 +393,8 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 
 /* ── Map ─────────────────────────────────────────────────────── */
 .map-search { display: none; }
-#map { flex: 1; min-width: 0; z-index: 0; }
+/* the sea colour of OneMap's Grey tiles, so the area they do not cover reads as sea */
+#map { flex: 1; min-width: 0; z-index: 0; background: #D1D1D1; }
 
 /* ── Leaflet Popup Overrides ─────────────────────────────────── */
 .leaflet-popup-content-wrapper {
