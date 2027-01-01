@@ -392,6 +392,7 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
 .no-results-emoji { font-size: 28px; margin-bottom: 8px; display: block; }
 
 /* ── Map ─────────────────────────────────────────────────────── */
+.map-search { display: none; }
 #map { flex: 1; min-width: 0; z-index: 0; }
 
 /* ── Leaflet Popup Overrides ─────────────────────────────────── */
@@ -636,6 +637,19 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   .lightbox-nav.prev { left: 10px; }
   .lightbox-nav.next { right: 10px; }
   .map-attr { font-size: 12px; }
+  .main { position: relative; }
+  .map-search {
+    display: flex; align-items: center; gap: 8px;
+    position: absolute; top: 10px; left: 12px; right: 12px; z-index: 1000;
+    height: 44px; padding: 0 14px;
+    border: 1px solid var(--border-control); border-radius: 999px;
+    background: var(--card); box-shadow: var(--shadow-lg);
+    color: var(--text-tertiary); font: 15px var(--font); text-align: left; cursor: pointer;
+  }
+  .map-search svg { flex: none; width: 18px; height: 18px; color: var(--text-secondary); }
+  .map-search-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .map-search-text.has-query { color: var(--text); font-weight: 600; }
+  .map-search:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   /* visually hidden on mobile but still the button's accessible name */
   .locate-btn span.btn-label {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
