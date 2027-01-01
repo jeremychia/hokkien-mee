@@ -171,11 +171,21 @@
     </div>
 
     <!-- Location cards -->
-    <div class="location-list" id="locationList"></div>
+    <div class="location-list" id="locationList">__STALL_LIST__</div>
 
     <!-- Footer -->
     <div class="sidebar-footer">
-      Data from <a href="__GROUP_URL__" target="_blank" rel="noopener">Hokkien Mee Hunting</a> on Facebook<span id="footerUpdated"></span>
+      Data from <a href="__GROUP_URL__" target="_blank" rel="noopener">Hokkien Mee Hunting</a> on Facebook<span id="footerUpdated">, updated <time datetime="__UPDATED_ISO__">__UPDATED__</time></span>
+      <details class="about">
+        <summary>About this map</summary>
+        <p>This map shows where to find Hokkien mee in Singapore. It is built from posts in the public <a href="__GROUP_URL__" target="_blank" rel="noopener">Hokkien Mee Hunting</a> Facebook group, where members share the plates they eat.</p>
+        <p><strong>Places.</strong> Each post is placed on the map from the address, check-in or hawker centre it names. Posts about the same place are grouped together.</p>
+        <p><strong>Stall names.</strong> Names come from the post text and from the signboards in members' photos.</p>
+        <p><strong>Prices.</strong> Prices come from food-site articles, price board photos and group posts. Each price shows the month it was seen, because stalls change their prices.</p>
+        <p><strong>Ratings.</strong> Ratings come from the words members use, such as "shiok" or "bland". A place needs at least 2 clear reviews to get one. They reflect members' opinions, not an official review.</p>
+        <p><strong>Updates.</strong> Last updated <time datetime="__UPDATED_ISO__">__UPDATED__</time>. To fix a wrong name, address or photo, open the stall and report a problem.</p>
+        <p><a href="https://github.com/jeremychia/hokkien-mee" target="_blank" rel="noopener">Source code on GitHub</a></p>
+      </details>
     </div>
   </aside>
 
@@ -1076,6 +1086,7 @@ function ensureRovingCard() {
 }
 
 const locationList = document.getElementById('locationList');
+locationList.replaceChildren();  // drop the plain stall list the page ships for readers without scripts
 
 MAP_DATA.locations.forEach((loc, i) => {
   const postCount = loc.post_count ?? (loc.posts || []).length;
