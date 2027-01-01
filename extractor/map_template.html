@@ -1357,7 +1357,14 @@ function filterLocations() {
   if (visible === 0 && (q || priceMax !== null)) {
     const msg = document.createElement('div');
     msg.className = 'no-results';
-    msg.innerHTML = '<span class="no-results-emoji">🔍</span>No stalls found';
+    msg.innerHTML = '<span class="no-results-emoji">🔍</span>No stalls found'
+      + '<button type="button" class="no-results-clear">Clear search and price</button>';
+    // An empty list needs a way back to every stall, not a dead end
+    msg.querySelector('.no-results-clear').addEventListener('click', () => {
+      searchInput.value = '';
+      document.querySelector('#priceRow [data-max=""]').click();  // also re-filters
+      searchInput.focus();
+    });
     locationList.appendChild(msg);
   }
 }

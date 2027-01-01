@@ -400,6 +400,13 @@ body { font-family: var(--font); color: var(--text); background: var(--bg); }
   font-size: 13px;
 }
 .no-results-emoji { font-size: 28px; margin-bottom: 8px; display: block; }
+.no-results-clear {
+  display: block; margin: 12px auto 0; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--primary); border-radius: 999px; background: var(--card);
+  color: var(--primary); font: 600 13px var(--font); cursor: pointer;
+}
+.no-results-clear:hover { background: var(--primary-light); }
+.no-results-clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ── Map ─────────────────────────────────────────────────────── */
 .map-search { display: none; }
