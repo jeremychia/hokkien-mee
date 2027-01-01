@@ -1761,13 +1761,13 @@ const initialId = urlParams.get('id');
 map.whenReady(() => {
   if (initialId && initialId in idToIndex) {
     const idx = idToIndex[initialId];
+    const loc = locData[idx];
+    // Clustering stops at zoom 17, so the stall's own pin is on the map there
     setTimeout(() => {
-      const marker = markerMap[idx];
-      cluster.zoomToShowLayer(marker, () => {
-        marker.openPopup();
-        setActiveLocation(idx);
-        scrollCardIntoView(idx);
-      });
+      map.setView([loc.lat, loc.lng], 17, { animate: false });
+      markerMap[idx].openPopup();
+      setActiveLocation(idx);
+      scrollCardIntoView(idx);
     }, 500);
   }
 });
